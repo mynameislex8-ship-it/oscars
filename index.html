@@ -20,7 +20,10 @@ var m=/[#&]saved=([^&]+)/.exec(location.hash);if(m)try{var b=JSON.parse(new Text
 var last=function(p){return p.split('/').pop()};
 window.claude={use:async function(n){if(n==='user')return{id:async function(){return'me'}};if(n==='db')return{collection:function(){return{get:async function(){return{metadata:{fromCache:false},docs:Object.keys(D).map(function(k){return{data:function(){return D[k]}}})}}}},doc:function(p){return{set:async function(v){D[last(p)]=v;keep()}}}};return null}};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')})();
+// a newer version replaces the app, never what is saved: at once just after opening, otherwise the next time the app is left or opened
+if('serviceWorker'in navigator){var W=navigator.serviceWorker,had=!!W.controller,t0=Date.now(),fresh=false,go=function(){if(fresh){fresh=false;location.reload()}};
+W.addEventListener('controllerchange',function(){if(!had){had=true;return}fresh=true;if(Date.now()-t0<8000||document.hidden)go()});
+W.register('sw.js').then(function(r){document.addEventListener('visibilitychange',function(){if(document.hidden)setTimeout(function(){if(document.hidden)go()},1500);else{t0=Date.now();fresh?go():r.update().catch(function(){})}})})}})();
 </script>
 <script>
 (function(){
