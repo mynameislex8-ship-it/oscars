@@ -37,7 +37,8 @@ function load(k){if(f[k].dataset.on)return;f[k].dataset.on=1;f[k].src='screens/'
 function size(){var w=innerWidth,wide=w>600,A=wide?0:document.getElementById("sf").offsetHeight,T=wide?0:A?22*w/390-A:Math.max(screen.height,screen.width)-innerHeight>40?22*w/390:0,h=innerHeight+T,s,H;if(wide){s=Math.min(1.35,(h-32)/844);H=844}else{s=w/390;H=h/s;if(H<654){H=654;s=h/H}}
 document.documentElement.classList.toggle('wide',wide);Object.keys(f).forEach(function(k){f[k].style.height=H+'px';f[k].style.transform='translate('+(w-390*s)/2+'px,'+(wide?(h-H*s)/2:-T)+'px) scale('+s+')'})}
 function show(k){load(k);if(k===now)return;var old=now;now=k;Object.keys(f).forEach(function(n){f[n].classList.toggle('on',n===k);f[n].tabIndex=n===k?0:-1});document.body.style.background=S[k][1];
-if(old==='odyssey'||old==='debut')if(k!=='watch')setTimeout(function(){if(now!==old)f[old].contentWindow.postMessage({oscarsShow:0},'*')},300)}
+// a film always opens on its poster, whatever was left open; only the way back from Where to watch keeps the details
+if((k==='odyssey'||k==='debut')&&old!=='watch')f[k].contentWindow.postMessage({oscarsShow:0,now:1},'*')}
 addEventListener('message',function(e){var d=e.data;if(!d||typeof d.oscarsScreen!=='string'||!now||f[now].contentWindow!==e.source)return;var k=TO[d.oscarsScreen.replace('.dc.html','')];if(!k)return;
 if(d.back&&trail.length)k=trail.pop();else if(k==='home')trail=[];else if((k==='odyssey'||k==='debut')&&now!=='watch')trail.push(now);show(k)});
 addEventListener('resize',size);size();
