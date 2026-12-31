@@ -22,13 +22,13 @@ The tapes on the Movies page show the expected nominations as stickers: when tho
 
 ## Every day (also when no event is due)
 
-A. Ceremony day: if today (Brasilia time) is the day of a ceremony in `EV`, send a phone notification with PushNotification: name and start time from `TIME` in `tools/newhome.py` ("Golden Globes tonight, 9:30 PM Brasília time"). Check the start time by search a few days before and correct `TIME` and `EV`. BAFTA's time was not confirmed on December 31, 2026: add it when it is. New York is 2 hours behind Brasilia in January and February, 1 hour from March 14, London 3 hours ahead.
+A. Ceremony day: if today (Brasilia time) is the day of a ceremony in `EV`, send a notification from the app with `tools/bell/send.js`: name and start time from `TIME` in `tools/newhome.py` ("Golden Globes tonight, 9:30 PM Brasília time"). Check the start time by search a few days before and correct `TIME` and `EV`. BAFTA's time was not confirmed on December 31, 2026: add it when it is. New York is 2 hours behind Brasilia in January and February, 1 hour from March 14, London 3 hours ahead.
 B. Predictions: until the Oscar nominations are out, search (WebSearch only) for the latest Gold Derby order per category. Its site forbids automatic reading: never fetch its pages. Change `home/goldderby.json` (order and date) only where a result states an order. `tools/order.py` does the rest.
 C. New movies: a movie that enters the predicted nominees and has no page gets one in the same run: facts, poster (English), page, tape design in `tools/tapes.py`, trailer in English or with English subtitles, ratings. Then `python3 tools/spines.py`.
 D. Release dates (`CIN` and `HOM` in `tools/extra.py`): cinema only for Brazil, from Brazilian sources; VOD dates are the US ones. Correct moved dates, add confirmed ones.
 E. After the Oscar nominations (January 21, 2027) only nominated movies stay in the lists. This happens by itself in `news.py` and `moods.py`. Scores, reviews and picks saved on the phone are never deleted.
 F. BAFTA and Actor Awards nominations and winners go into `home/news.json` like the others, with short category names. The trophy on the movie page is then lit and its pop-up appears by itself. Without results there is no pop-up.
-G. If anything in the app changed (a new movie, a new order, a date, nominations, winners): update all three places, look at the changed pages, run `bash tools/tests.sh` and `node tools/fchk.js`, then send ONE phone notification that says what changed, under 200 characters, in plain words. If nothing changed and no ceremony is today: no notification.
+G. If anything in the app changed (a new movie, a new order, a date, nominations, winners): update all three places, look at the changed pages, run `bash tools/tests.sh` and `node tools/fchk.js`, then send ONE notification from the app (`tools/bell/send.js`) that says what changed, under 200 characters, in plain words. If nothing changed and no ceremony is today: no notification.
 H. `tools/ship.sh` keeps a backup of the last 3 days.
 
 ## Checks are part of the update
