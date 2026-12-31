@@ -91,7 +91,7 @@ t.style.background=UP&&!OLD[now]?'none':c;
 document.documentElement.style.backgroundColor=document.body.style.backgroundColor=m;if(scrollY)scrollTo(0,0)}
 setInterval(strip,60);
 f.home.addEventListener('load',function(){document.getElementById('open').classList.add('off');['movies','picks','moods','soon','odyssey','debut','watch'].reduce(function(p,k){return p.then(function(){return new Promise(function(r){if(f[k].dataset.on)return r();f[k].addEventListener('load',r,{once:true});load(k);setTimeout(r,8000)})})},Promise.resolve()).then(spare)});
-show('home');
+function told(k){if(f[k]&&now&&k!==now){trail=[];show(k)}}if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.go)told(e.data.go)});show('home');var gm=/[#&]go=(soon|picks|movies|moods)/.exec(location.hash);if(gm){history.replaceState(null,'',location.pathname);setTimeout(function(){told(gm[1])},900)}
 })();
 ;
 /* My predictions: one private document per category for whoever is signed in */
