@@ -90,4 +90,4 @@ for l in T.split('\n'):
 FX={'Wild Horse Nine':1} # looks a little to one side
 W0={'The Only Living Pickpocket in New York':396,'Heart of the Beast':396,'To Hold a Mountain':396,'One in a Million':392,'By Any Means':392,'Linda Perry: Let It Die Here':392,'14th':400}
 TYPE={'Adult Supervision','Once upon a Time in the Middle East'} # their lettering is not in English: set in the app's own type
-FLAT={'I Play Rocky','Being Heumann','Remake','Tender Loving Care','Once upon a Time in Harlem','Paper Tiger','The Eyes of Ghana'} # lettering too dark for the page: one light colour
+FLAT={'I Play Rocky','Being Heumann','Remake','Once upon a Time in Harlem','Paper Tiger','The Eyes of Ghana'} # lettering too dark for the page: one light colour

@@ -86,7 +86,7 @@ Godzilla Minus Zero|0e4f94|a6d3ee
 The Sheep Detectives|4d7a1c|f7d62e
 Star Wars: The Mandalorian and Grogu|f0a42a|4c190f
 Heart of the Beast|2c5f42|e9d6a6
-The Odyssey|9c3f0d|ffcf8a
+The Odyssey|8c370a|ffcf8a
 The Debut|a3161b|ffd978'''
 C={a:(b,c) for a,b,c in (l.split('|') for l in T.split('\n'))}
 rg=lambda h:tuple(int(h.strip('#')[i:i+2],16)/255 for i in(0,2,4))

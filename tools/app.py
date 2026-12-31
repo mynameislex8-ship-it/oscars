@@ -6,6 +6,10 @@ F={'home':open('home/bold3.html').read(),'moods':open('home/mood.html').read(),'
 import json,sys; sys.path.insert(0,'tools'); import paint as PT
 FM=json.load(open('home/films-map.json')); shutil.copytree('out/films','app/films'); os.rename('app/films/film.html','app/screens/film.html')
 for k in('shortlists','watch'): assert 'height: 100vh' in F[k]
+TOUCH='''<script>(function(){var P=function(m){parent!==window&&parent.postMessage(m,'*')},dn=0,up=function(){if(dn){dn.style.scale='';dn=0}};
+addEventListener('pointerdown',function(e){var a=e.target.closest&&e.target.closest('a[href$=".dc.html"]:not(nav a)');if(!a)return;var i=a.querySelector('img,[style*=background],.i')||a,r=i.getBoundingClientRect(),m=/^film-([a-z0-9-]+)[.]/.exec(a.getAttribute('href'));P({oscarsTap:[r.left+r.width/2,r.top+r.height/2],film:m?m[1]:''});dn=a;a.style.transition='scale .16s ease-out';a.style.scale='.97'},{passive:true});['pointerup','pointercancel'].forEach(function(t){addEventListener(t,up,{passive:true})});
+addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d.oscarsIn)return;[].forEach.call(document.getElementById('app').children,function(x){if(x.tagName!=='NAV'&&x.offsetWidth&&getComputedStyle(x).transform==='none')x.animate([{transform:'translateX('+32*d.oscarsIn+'px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'})})})})()</script>'''
+for k in('home','movies','moods','picks','soon'): assert F[k].count('</body>')==1; F[k]=F[k].replace('</body>',TOUCH+'</body>')
 for k,h in F.items(): open(f'app/screens/{k}.html','w').write(h)
 statue=base64.b64encode(open('home/oscar.webp','rb').read()).decode()
 open('app/index.html','w').write('''<!DOCTYPE html>
@@ -16,7 +20,7 @@ open('app/index.html','w').write('''<!DOCTYPE html>
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2b0f0a}body{transition:background .2s}
 .board{position:fixed;inset:0}
 .board iframe{position:absolute;top:0;left:0;width:390px;border:0;transform-origin:0 0;visibility:hidden;opacity:0;background:#2b0f0a}
-.board iframe.on{visibility:visible;opacity:1;transition:opacity .15s ease-out;z-index:1}
+.board iframe.on{visibility:visible;opacity:1;z-index:1}.board iframe.was{visibility:visible;opacity:1;z-index:0}.board iframe.was.up{z-index:2}
 .wide .board iframe{border-radius:32px}
 #open{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:radial-gradient(60% 45% at 50% 46%,#7a5a1c,#2b0f0a);transition:opacity .3s ease-out}#open i{width:115px;height:360px;background:url(data:image/webp;base64,STATUE) center/contain no-repeat}#open.off{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -38,17 +42,29 @@ document.documentElement.classList.toggle('wide',wide);Object.keys(f).forEach(fu
 // the words of a film and its pictures come separately: only the words change with the news
 var PK={};function get(u,v){return fetch('films/'+u+'.json'+(window.FILMV?'?v='+v:'')).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function data(s){var m=FB[s],k='words-'+m[3];PK[k]=PK[k]||get(k,m[4]).catch(function(){PK[k]=0;throw 0});return Promise.all([PK[k],get(s,m[2])]).then(function(r){return Object.assign({oscarsFilm:'data'},r[0][s],r[1])}).catch(function(){return{oscarsFilm:'none'}})}
-function film(s){var m=FB[s],x,d,t,was=now,done=false;if(!m)return;cur=s;if(f.film)f.film.remove();x=f.film=document.createElement('iframe');x.title=m[0];x.tabIndex=-1;x.style.background=m[1];x.dataset.on=1;S.film=[m[0],m[1]];
-x._go=function(){if(done||f.film!==x)return;done=true;clearTimeout(t);if(now===was){if(now!=='film')trail.push(now);show('film')}};x.src='screens/film.html'+m[1];b.appendChild(x);size();t=setTimeout(x._go,900);
-x._j=data(s)}
-addEventListener('message',function(e){var x=f.film,d=e.data;if(!x||!d||e.source!==x.contentWindow)return;if(d.oscarsFilm==='get')x._j.then(function(j){if(f.film===x&&!x._sent){x._sent=1;x.contentWindow.postMessage(j,'*');if(j.oscarsFilm==='none')x._go()}});if(d.oscarsFilm==='shown')x._go()});
-function show(k){load(k);if(k===now)return;var old=now;now=k;Object.keys(f).forEach(function(n){f[n].classList.toggle('on',n===k);f[n].tabIndex=n===k?0:-1});document.body.style.background=S[k][1];
+// one empty film page always stands ready, so a tapped film only has to be filled in
+function spare(){if(f.spare||!FB)return;var x=document.createElement('iframe');x.title='Film';x.tabIndex=-1;x.dataset.on=1;x.src='screens/film.html';f.spare=x;b.appendChild(x);size()}
+function film(s){var m=FB[s],x,d,t,was=now,done=false;if(!m)return;cur=s;if(f.film)f.film.remove();x=f.spare||document.createElement('iframe');delete f.spare;f.film=x;x.title=m[0];x.tabIndex=-1;x.style.background=m[1];x.dataset.on=1;S.film=[m[0],m[1]];
+x._go=function(){if(done||f.film!==x)return;done=true;clearTimeout(t);if(now===was){if(now!=='film')trail.push(now);show('film')}};x._j=warm===s&&warmed||data(s);if(!x.isConnected){x.src='screens/film.html'+m[1];b.appendChild(x)}size();t=setTimeout(x._go,900);if(x._ready)fill(x)}
+var warm='',warmed=0;function fill(x){x._j.then(function(j){if(f.film===x&&!x._sent){x._sent=1;x.contentWindow.postMessage(j,'*');if(j.oscarsFilm==='none')x._go()}})}
+addEventListener('message',function(e){var x=f.film,d=e.data;if(d&&d.oscarsFilm==='get'&&f.spare&&e.source===f.spare.contentWindow){f.spare._ready=1;return}if(!x||!d||e.source!==x.contentWindow)return;if(d.oscarsFilm==='get')fill(x);if(d.oscarsFilm==='shown')x._go()});
+// going somewhere: a film grows out of the poster that was tapped and shrinks back into it; the five tabs slide the way they lie in the bar
+var TABS=['home','movies','moods','picks','soon'],TAP=null,AN=[],calm=matchMedia('(prefers-reduced-motion:reduce)'),EA='cubic-bezier(.22,1,.36,1)';
+function move(old,k,back){var a=f[old],z=f[k],i=TABS.indexOf(old),j=TABS.indexOf(k),end=function(){a.classList.remove('was','up')};AN.forEach(function(x){x.finish()});AN=[];if(calm.matches||!z.animate)return;
+a.classList.add('was');var w=innerWidth,h=innerHeight,o=TAP||[w/2,h*.45],at=function(s){return{scale:String(s),translate:(o[0]*(1-s)).toFixed(1)+'px '+(o[1]*(1-s)).toFixed(1)+'px'}},put=function(x,q,t,e){var m=x.animate(q,{duration:t,easing:e||EA,fill:'both'});m.onfinish=function(){m.cancel()};AN.push(m);return m},last;
+if(i>=0&&j>=0){z.contentWindow.postMessage({oscarsIn:j>i?1:-1},'*');last=put(z,[{opacity:0},{opacity:1}],200,'ease-out')}
+else if(back){a.classList.add('up');last=put(a,[at(1),at(.86)],240,'cubic-bezier(.3,0,.8,.15)');put(a,[{opacity:1},{opacity:1,offset:.25},{opacity:0}],240,'linear');put(z,[at(1.03),at(1)],320)}
+else{last=put(z,[at(.84),at(1)],380);put(z,[{opacity:0},{opacity:1}],130,'linear');put(a,[at(1),at(1.03)],380)}
+last.addEventListener('finish',end);last.addEventListener('cancel',end)}
+function show(k,back){load(k);if(k===now)return;var old=now;now=k;Object.keys(f).forEach(function(n){f[n].classList.toggle('on',n===k);f[n].tabIndex=n===k?0:-1});if(old)move(old,k,back);if(k==='film')setTimeout(spare,900);document.body.style.background=S[k][1];
 // a film always opens on its poster, whatever was left open; only the way back from Where to watch keeps the details
 if((k==='odyssey'||k==='debut')&&old!=='watch')f[k].contentWindow.postMessage({oscarsShow:0,now:1},'*')}
 addEventListener('message',function(e){var d=e.data;if(!d||typeof d.oscarsScreen!=='string'||!now||f[now].contentWindow!==e.source)return;var z=/^film-([a-z0-9-]+)[.]dc[.]html$/.exec(d.oscarsScreen);if(z){film(z[1]);return}var k=TO[d.oscarsScreen.replace('.dc.html','')];if(!k)return;
-if(d.back&&trail.length)k=trail.pop();else if(k==='home')trail=[];else if((k==='odyssey'||k==='debut')&&now!=='watch')trail.push(now);show(k)});
+var bk=!!d.back;if(d.back&&trail.length)k=trail.pop();else if(k==='home')trail=[];else if((k==='odyssey'||k==='debut')&&now!=='watch')trail.push(now);show(k,bk)});
+// where the finger landed, and a head start on that film's pictures
+addEventListener('message',function(e){var d=e.data,r;if(!d||!d.oscarsTap||!now||f[now].contentWindow!==e.source)return;r=f[now].getBoundingClientRect();TAP=[r.left+d.oscarsTap[0]*r.width/390,r.top+d.oscarsTap[1]*r.width/390];if(d.film&&FB[d.film]&&warm!==d.film){warm=d.film;warmed=data(warm)}});
 addEventListener('resize',size);size();
-f.home.addEventListener('load',function(){document.getElementById('open').classList.add('off');['movies','picks','moods','soon','odyssey','debut','shortlists','watch'].reduce(function(p,k){return p.then(function(){return new Promise(function(r){if(f[k].dataset.on)return r();f[k].addEventListener('load',r,{once:true});load(k);setTimeout(r,8000)})})},Promise.resolve())});
+f.home.addEventListener('load',function(){document.getElementById('open').classList.add('off');['movies','picks','moods','soon','odyssey','debut','shortlists','watch'].reduce(function(p,k){return p.then(function(){return new Promise(function(r){if(f[k].dataset.on)return r();f[k].addEventListener('load',r,{once:true});load(k);setTimeout(r,8000)})})},Promise.resolve()).then(spare)});
 show('home');
 })();
 '''.replace('ODY_',PT.make(*PT.C['The Odyssey'])['bg']).replace('DEB_',PT.make(*PT.C['The Debut'])['bg']).replace('STATUE',statue).replace('FILMS_',json.dumps({v[0]:[k,v[1],*v[2:]] for k,v in FM.items()},ensure_ascii=False,separators=(',',':')))+open('tools/store.js').read()+'''</script></body></html>''')

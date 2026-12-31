@@ -78,11 +78,26 @@ def art(f):
         if f in FD.FLAT: a=g.getchannel('A'); g=Image.new('RGBA',g.size,'#fdf1de'); g.putalpha(a)
         k=min(312/g.width,92/g.height,math.sqrt(17500/(g.width*g.height))); wd,ht=g.width*k,g.height*k; g=g.resize((round(wd*2.5),round(ht*2.5)),Image.LANCZOS) if wd*2.5<g.width else g; lg=(uri(enc(g,86)),round(wd),round(ht))
     return p,b,lg,md,fy,story
+def smooth(x,a,b): x=np.clip((x-a)/(b-a),0,1); return x*x*(3-2*x)
+def bare(g):
+    "only the white letters, without the light burning behind them"
+    n=np.asarray(g).astype(float); a=n[...,3]/255*smooth(n[...,:3].min(2)*n[...,3]/255,205,240); return Image.fromarray(np.dstack([np.full(a.shape+(3,),255.),a*255]).astype(np.uint8),'RGBA')
+def dune(g):
+    "the light flare inside the E becomes its plain middle bar"
+    g=Image.open(f"films/l/{ID['Dune: Part Three']}").convert('RGBA'); g=g.crop(g.getbbox()); n=np.asarray(g).astype(float); a=n[...,3]/255; t_=np.arange(a.shape[0])[:,None]>95; a=np.where(t_,smooth(a,.12,.5),a*smooth(n[...,:3].max(2),90,170)*smooth(a,.5,.9)); a[18:62,520:624]=0; a[18:62,633:]=0; a[36:42,646:698]=1
+    o=np.zeros(n.shape); o[...,:3]=(45,20,8); o[...,3]=a*255; return Image.fromarray(o.astype(np.uint8),'RGBA')
+def outline(g,c,w,low=1):
+    "the lettering keeps its own colours and gets an edge, like a sticker"
+    from PIL import ImageFilter; w=max(3,round(g.width*w)); o=Image.new('RGBA',(g.width+4*w,g.height+4*w)); o.paste(g,(2*w,2*w)); a=o.getchannel('A').point(lambda v:255 if v>110 else 0).filter(ImageFilter.MaxFilter(2*w+1)).filter(ImageFilter.GaussianBlur(1.1)); a.paste(0,(0,round(a.height*low),a.width,a.height)); e=Image.new('RGBA',o.size,c); e.putalpha(a); return Image.alpha_composite(e,o)
+SPECIAL={'Project Hail Mary':bare,'Coyote vs. Acme':lambda g:outline(g,'#2a0d06',.011),'Spider-Man: Brand New Day':lambda g:outline(g,'#fff6ea',.007,.735),'Dune: Part Three':dune}
+CREAM={'A Fox under a Pink Moon'}
 def letters(f,lg,L):
     "lettering that would vanish on the page's colour is printed in the colour of the text"
-    if not lg or f in('Toy Story 5','Star Wars: The Mandalorian and Grogu','Spider-Man: Brand New Day','I Love Boosters'): return lg
+    if not lg or f in('Toy Story 5','Star Wars: The Mandalorian and Grogu','I Love Boosters'): return lg
     g=Image.open(io.BytesIO(base64.b64decode(lg[0].split(',')[1]))).convert('RGBA'); q=[c for c in g.resize((120,50)).getdata() if c[3]>150]; b=PT.rg(L['bg'])
-    seen=sum(pal.con(tuple(v/255 for v in c[:3]),b)>2.1 for c in q)/len(q)
+    if f in SPECIAL:
+        h=SPECIAL[f](g); h=h.crop(h.getbbox()); k=min(312/h.width,92/h.height,math.sqrt(17500/(h.width*h.height))); return (uri(enc(h,88)),round(h.width*k),round(h.height*k))
+    seen=0 if f in CREAM else sum(pal.con(tuple(v/255 for v in c[:3]),b)>2.1 for c in q)/len(q)
     if seen>.62: return lg
     a=g.getchannel('A'); g=Image.new('RGBA',g.size,L['cr']); g.putalpha(a); return (uri(enc(g,86)),*lg[1:])
 def title(f):
@@ -180,9 +195,11 @@ def stage():
     im=Image.fromarray(np.dstack([c.clip(0,255),al]).astype(np.uint8),'RGBA'); im.save('home/stage-any.webp',quality=80,method=6)
 CSS=one.CSS+'''
 .lg .ty{display:block;width:342px;margin:0 auto;font:200 46px/1.02 Fr,serif;letter-spacing:-.02em;color:var(--cr);text-wrap:balance}.lg .ty strong{font-weight:800}.lg .ty small{display:block;font:500 15px/20px Jost,sans-serif;letter-spacing:.02em;margin-bottom:3px;color:var(--mu)}.lg img{display:block;margin:0 auto}.by{white-space:nowrap}
+.tr,.shf .tr,#oscars .osc{filter:none!important}.day #oscars .pic:after{background:linear-gradient(180deg,rgba(var(--rgb),.12),rgba(var(--rgb),0) 20% 66%,rgba(var(--rgb),.55) 84%,var(--bg) 97%)!important}#story .mid.mid{padding-bottom:22px}#oscars .sg:last-child,.pp .sg:last-child{padding-bottom:30px!important}.sg:last-child:has(>.nr){padding-bottom:24px!important}
+#you .rv textarea{min-height:46px;transition:height .18s ease-out,border-color .2s}
 .tp button{transition:color .2s}.on0 .tp button{color:var(--ti)!important}
 .own .shot{height:calc(680px + max(0px,-1*var(--d,0px)))}.own .pin:not(.up){height:calc(1029px + 2*max(0px,-1*var(--d,0px)))}
-#oscars .stg{background:url(STAGE_) center/cover}#cast .ph{background:var(--still) center/cover no-repeat}#oscars .hd3 h2,#oscars .hd3 h2 *{color:#fff1d6}#cast .ph.np{height:120px;background:none}#cast .ph.np:before{display:none}
+#oscars .stg{background:url(STAGE_) center/cover}#cast .ph{background:center/cover no-repeat}#oscars .hd3 h2,#oscars .hd3 h2 *{color:#fff1d6}#cast .ph.np{height:120px;background:none}#cast .ph.np:before{display:none}
 .ca3.cc li{display:block!important;text-align:center!important}.ca3.cc b{display:block;text-align:center}
 .sc>.ms:first-child{border-left:0!important}.nq{overflow:hidden;text-overflow:ellipsis}
 #wait{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:400 17px/24px Jost,sans-serif;color:#fdf1de;padding:40px}'''
@@ -203,8 +220,8 @@ function draw(){if(!A)return;""")
 SH='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Film</title><style>:root{--bg:#2b0f0a}CSS_</style></head><body><div id="wait" role="status"></div><script type="text/plain" id="js">JS_</script><script>
 (function(){var js=document.getElementById('js').textContent,on=false;function ask(){if(!on)parent.postMessage({oscarsFilm:'get'},'*')}var h=location.hash;if(/^#[0-9a-f]{6}$/.test(h))document.documentElement.style.setProperty('--bg',h);
 addEventListener('message',function(e){var d=e.data;if(!d||e.source!==parent||on)return;if(d.oscarsFilm==='none'){document.getElementById('wait').textContent='This film is not on your phone yet. Connect to the internet and open it again.';return}if(d.oscarsFilm!=='data')return;on=true;
-var s=document.createElement('style'),k,c='';for(k in d.root)c+='--'+k+':'+d.root[k]+';';s.textContent=':root{'+c+'--art:url('+d.art+');--still:url('+d.still+')}';document.head.appendChild(s);document.title=d.t;document.body.innerHTML=d.body.replace('LOGO_',d.logo);
-s=document.createElement('script');s.textContent='const SLUG='+JSON.stringify(d.slug)+',START=0;'+js;document.body.appendChild(s);dispatchEvent(new Event('load'));dispatchEvent(new Event('resize'));document.documentElement.style.removeProperty('--bg');document.fonts.ready.then(function(){requestAnimationFrame(function(){parent.postMessage({oscarsFilm:'shown'},'*')})})});
+var s=document.createElement('style'),k,c='';for(k in d.root)c+='--'+k+':'+d.root[k]+';';s.textContent=':root{'+c+'}'+(d.still?'#cast .ph{background-image:url('+d.still+')!important}':'')+'.shot .im,.dpo{background-image:url('+d.art+')!important}';document.head.appendChild(s);document.title=d.t;document.body.innerHTML=d.body.replace('LOGO_',d.logo);
+s=document.createElement('script');s.textContent='const SLUG='+JSON.stringify(d.slug)+',START=0;'+js;document.body.appendChild(s);dispatchEvent(new Event('load'));dispatchEvent(new Event('resize'));document.documentElement.style.removeProperty('--bg');var im=new Image,go=function(){if(go){go=0;requestAnimationFrame(function(){requestAnimationFrame(function(){parent.postMessage({oscarsFilm:'shown'},'*')})})}};im.src=d.art;setTimeout(function(){go&&go()},500);Promise.all([document.fonts.ready,im.decode?im.decode().catch(function(){}):0]).then(function(){go&&go()})});
 ask();setTimeout(ask,600);setTimeout(ask,2500)})()</script></body></html>'''
 CACHE=json.loads(open('films/cache.json').read()) if os.path.exists('films/cache.json') and '--fresh' not in sys.argv else {}
 def main():
@@ -222,8 +239,12 @@ def main():
         V=[hashlib.sha256(open(f'{O}/words-{i}.json','rb').read()).hexdigest()[:8] for i in range(8)]
         json.dump({r[0]:[SL[r[0]],r[1],hashlib.sha256(open(f'{O}/{SL[r[0]]}.json','rb').read()).hexdigest()[:8],j%8,V[j%8]] for j,r in enumerate(R)},open('home/films-map.json','w'),ensure_ascii=False)
     print(len(R),'films',round(sum(r[2] for r in R)/1e6,1),'MB, largest',max(r[2] for r in R)//1000,'KB')
+def picture(h):
+    "the poster is written once into the page's own rules: read back from a variable it would be decoded on every frame"
+    m=re.search(r'--art:(url\(data:[^)]*\));?',h); return h.replace(m[0],'',1).replace('</style></head>','.shot .im,.dpo,#cast .ph{background-image:'+m[1]+'!important}</style></head>',1)
 def official(h,f):
     "The Odyssey and The Debut have a page of their own; only their strip is made here once the nominations are out"
+    h=picture(h)
     # ratings of today
     z=RT[f]
     for nm,v in (('IMDb',z.get('im')),('Letterboxd',z.get('lb')),('Metacritic',z.get('mc'))):

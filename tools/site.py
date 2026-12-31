@@ -33,13 +33,13 @@ r("addEventListener('resize',size);size();","""addEventListener('resize',size);s
 var MID={moods:'MO_',movies:'MV_',picks:'MP_'};
 // the strip behind the clock takes the colour of the page under it
 var C={moods:'M_',movies:'V_',picks:'P_',soon:'S_',odyssey:S.odyssey[1],debut:S.debut[1],shortlists:'#2b0f0a',watch:'#2b0f0a'};
-function strip(){var t=document.getElementById('top'),a=document.getElementById('sf').offsetHeight;t.style.height=(innerWidth>600?0:a)+'px';if(!now)return;var c=now==='film'?S.film[1]:C[now];if(now==='home')try{var h=f.home.contentDocument.getElementById('h');c=h.classList.contains('dk')||h.parentNode.scrollTop>40?'#2b0f0a':getComputedStyle(h).getPropertyValue('--f')||'#2b0f0a'}catch(e){c='#2b0f0a'}c=c||'#2b0f0a';
+function strip(){var t=document.getElementById('top'),a=document.getElementById('sf').offsetHeight;t.style.height=(innerWidth>600?0:a)+'px';if(!now)return;if(now!==strip.k||cur!==strip.c){if(strip.k&&t.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)t.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});strip.k=now;strip.c=cur}else if(now!=='home'&&strip.w===innerWidth)return;strip.w=innerWidth;var c=now==='film'?S.film[1]:C[now];if(now==='home')try{var h=f.home.contentDocument.getElementById('h');c=h.classList.contains('dk')||h.parentNode.scrollTop>40?'#2b0f0a':getComputedStyle(h).getPropertyValue('--f')||'#2b0f0a'}catch(e){c='#2b0f0a'}c=c||'#2b0f0a';
 // the phone shades the clock area with the page's own colour, so that colour is always the one on screen
 var m=now==='soon'?'#14223a':/^linear/.test(c)?MID[now]:c;// on a light page the clock is white, so the colour behind it is a shade deeper; a poster melts into it without an edge
 var d=document.getElementById('px');d.style.color=m;var q=getComputedStyle(d).color.match(/\d+/g).map(Number),l=.2126*Math.pow(q[0]/255,2.2)+.7152*Math.pow(q[1]/255,2.2)+.0722*Math.pow(q[2]/255,2.2);if(l>.3)m='rgb('+q.slice(0,3).map(function(v){return Math.round(v*.8)}).join()+')';
 var P=now==='film'||now==='odyssey'||now==='debut';if(P&&a)t.style.height=a+44+'px';t.style.background=P?'linear-gradient('+m+' '+a*.66+'px,'+c+'00)':l>.3?'linear-gradient('+m+' 55%,'+c+')':c;
 document.documentElement.style.backgroundColor=document.body.style.backgroundColor=m;if(scrollY)scrollTo(0,0)}
-document.body.style.transition='none';setInterval(strip,120);""".replace('M_',G('moods')).replace('V_',G('movies')).replace('P_',G('picks')).replace('S_','#14223a').replace('MO_',T['moods'][6]).replace('MV_',T['movies'][6]).replace('MP_',T['picks'][5]))
+setInterval(strip,60);""".replace('M_',G('moods')).replace('V_',G('movies')).replace('P_',G('picks')).replace('S_','#14223a').replace('MO_',T['moods'][6]).replace('MV_',T['movies'][6]).replace('MP_',T['picks'][5]))
 SHIM='''<script>
 // saving on this phone only; nothing is sent anywhere
 window.FILMV=1;
