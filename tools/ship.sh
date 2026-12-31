@@ -1,0 +1,10 @@
+# build everything, check that an update keeps what is saved, put it on the web address (branch main), then keep the workshop (branch source) in step
+set -e
+cd "$(dirname "$0")/.."; H=$PWD; R=${OSCARS_MAIN:-/home/user/oscars}; W=${OSCARS_SOURCE:-/home/user/oscars-source}; M="${1:-Update the app}
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JP23T1MZqbzS3t2yEBtBLD"
+python3 tools/news.py; bash tools/all.sh; node tools/upd.js
+cd "$R"; git pull -q --rebase; rm -rf films screens; cp -r "$H/site/." .; git add -A; git diff --cached --quiet && echo "nothing new on the web address" || { git commit -qm "$M"; git push -q origin main; git log --oneline -1; }
+cd "$H"; if [ "$H" != "$W" ]; then git -C "$W" pull -q --rebase || true; python3 tools/snapshot.py "$W"; fi
+cd "$W"; git add -A; git diff --cached --quiet && echo "workshop unchanged" || { git commit -qm "$M"; git push -q origin source; echo "workshop kept"; }

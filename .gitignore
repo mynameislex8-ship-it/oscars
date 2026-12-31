@@ -1,0 +1,10 @@
+__pycache__/
+app/
+site/
+out/board/
+out/index.html
+reh/
+trace/
+*.pyc
+home/a-*.png
+films/s-*
