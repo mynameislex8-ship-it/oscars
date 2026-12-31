@@ -14,7 +14,7 @@ TOUCH+='<style>nav:after{content:"";position:absolute;left:0;right:0;top:calc(10
 for k in('home','movies','moods','picks','soon'): assert F[k].count('</body>')==1; F[k]=F[k].replace('</body>',TOUCH+'</body>')
 TOP={'moods':'.top{height:calc(392px + var(--ut,0px));background:radial-gradient(230px 230px at 50% calc(128px + var(--ut,0px)),#b8434a,#7c2430 58%,#5b1722)}.top>:not(.ln){translate:0 var(--ut,0px)}.sheet .x{top:calc(30px + var(--ut,0px));margin-top:calc(30px + var(--ut,0px))}.sheet .hd3{padding-top:calc(24px + var(--ut,0px))}nav{--nb:#3a1017;--ni:#fff0d8}',
 'picks':'.th{height:calc(500px + var(--ut,0px))}.dn{height:calc(438px + var(--ut,0px))}.th>*,.dn>:not(.hf),.dn>.hf>*{translate:0 var(--ut,0px)}.th:before{height:calc(300px + var(--ut,0px))}.dn:after{margin-top:var(--ut,0px)}.sheet{padding-top:calc(28px + var(--ut,0px))}nav{--nb:#362551;--ni:#f6ead8}.rose nav{--nb:#5b1722}.duo nav{--nb:#2c1330}',
-'soon':'.led{height:calc(492px + var(--uf,0px));background:radial-gradient(330px 330px at 50% calc(262px + var(--uf,0px)),#fff6df,#ecdcb6 62%,#cdb786)}.led:before{margin-top:var(--uf,0px)}.led>*{translate:0 var(--uf,0px)}.led:after{content:"";position:absolute;left:0;right:0;top:0;height:var(--uf,0px);background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'390\' height=\'29\'%3E%3Cpath d=\'M0 0h23v29H0zM367 0h23v29h-23z\' fill=\'%2314223a\'/%3E%3Cg fill=\'%23f3e6c5\'%3E%3Crect x=\'6\' y=\'8\' width=\'11\' height=\'16\' rx=\'3\'/%3E%3Crect x=\'373\' y=\'8\' width=\'11\' height=\'16\' rx=\'3\'/%3E%3C/g%3E%3C/svg%3E")}nav{--nb:#14223a;--ni:#f3e6c5}',
+'soon':'.top{padding-top:calc(var(--ut,0px))}nav{--nb:#f3e6c5;--ni:#14223a}',
 'home':'.sheet{padding-top:calc(28px + var(--ut,0px))}.sheet.bl{padding:0}.sheet.bl .x{top:calc(30px + var(--ut,0px));margin-top:calc(30px + var(--ut,0px))}.sheet.bl .mq{height:calc(340px + var(--ut,0px));margin-top:calc(-56px - var(--ut,0px))}.sheet.bl .mq svg{height:100%;width:100%}.sheet.bl .mq h2{margin-top:var(--ut,0px)!important}'}
 for k,c in TOP.items(): assert F[k].count('</head>')>=1; F[k]=F[k].replace('</head>','<style>'+c+'</style></head>',1)
 F['home']=F['home'].replace('viewBox="0 0 390 340" width="390" height="340" aria-hidden="true"><defs>','viewBox="0 0 390 340" preserveAspectRatio="none" width="390" height="340" aria-hidden="true"><defs>')
@@ -49,7 +49,7 @@ var b=document.getElementById('b'),f={},now='',trail=[];
 Object.keys(S).forEach(function(k){var x=document.createElement('iframe');x.title=S[k][0];x.tabIndex=-1;f[k]=x;b.appendChild(x)});
 function load(k){if(f[k].dataset.on)return;f[k].dataset.on=1;f[k].src='screens/'+k+'.html'}
 // inside a viewer with its own top bar the room kept for the clock is not needed
-function size(){var w=innerWidth,wide=w>600,T=!wide&&Math.max(screen.height,screen.width)-innerHeight>60?22*w/390:0,h=innerHeight+T,s,H;if(wide){s=Math.min(1.35,(h-32)/844);H=844}else{s=w/390;H=h/s;if(H<654){H=654;s=h/H}}
+function size(){var w=innerWidth,wide=w>600,T=!wide&&Math.max(screen.height,screen.width)-innerHeight>60?22*w/390:0,h=innerHeight+T,s,H;if(wide){s=Math.min(1.35,(h-32)/844);H=844}else{s=w/390;H=Math.ceil(h/s);if(H<654){H=654;s=h/H}}
 document.documentElement.classList.toggle('wide',wide);Object.keys(f).forEach(function(k){f[k].style.height=H+'px';f[k].style.transform='translate('+(w-390*s)/2+'px,'+(wide?(h-H*s)/2:-T)+'px) scale('+s+')'})}
 // the words of a film and its pictures come separately: only the words change with the news
 var PK={};function get(u,v){return fetch('films/'+u+'.json'+(window.FILMV?'?v='+v:'')).then(function(r){if(!r.ok)throw 0;return r.json()})}
@@ -80,7 +80,7 @@ else if(under){n=under;under='';x.style.background=x._bg||'';if(p===2){if(now!==
 // where the finger landed, and a head start on that film's pictures
 addEventListener('message',function(e){var d=e.data,r;if(!d||!d.oscarsTap||!now||f[now].contentWindow!==e.source)return;r=f[now].getBoundingClientRect();TAP=[r.left+d.oscarsTap[0]*r.width/390,r.top+d.oscarsTap[1]*r.width/390];if(d.film&&FB[d.film]&&warm!==d.film){warm=d.film;warmed=data(warm)}});
 // a tape coming off the shelf in the shop asks for the front of its box
-addEventListener('message',function(e){var s=e.data&&e.data.oscarsCover;if(!s||!FB[s]||!f.movies||e.source!==f.movies.contentWindow)return;if(warm!==s){warm=s;warmed=data(s)}warmed.then(function(j){if(j.art)e.source.postMessage({oscarsCover:s,img:j.mini||j.art},'*')})});
+addEventListener('message',function(e){var s=e.data&&e.data.oscarsCover;if(!s||!FB[s]||!['movies','home'].some(function(k){return f[k]&&e.source===f[k].contentWindow}))return;if(warm!==s){warm=s;warmed=data(s)}warmed.then(function(j){if(j.art)e.source.postMessage({oscarsCover:s,img:j.mini||j.art},'*')})});
 addEventListener('resize',size);size();
 f.home.addEventListener('load',function(){document.getElementById('open').classList.add('off');['movies','picks','moods','soon','odyssey','debut','watch'].reduce(function(p,k){return p.then(function(){return new Promise(function(r){if(f[k].dataset.on)return r();f[k].addEventListener('load',r,{once:true});load(k);setTimeout(r,8000)})})},Promise.resolve()).then(spare)});
 show('home');

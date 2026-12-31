@@ -14,11 +14,11 @@ def enc(im,q=74): o=io.BytesIO(); im.save(o,'WEBP',quality=q,method=5); return o
 MONTH='January February March April May June July August September October November December'.split()
 THEATRE={x[2]:x for x in E.CIN}; ATHOME={x[2]:x for x in E.HOM}; MO3={'Jan':'January','Feb':'February','Mar':'March'}
 def release(f):
-    d=ATHOME.get(f) or THEATRE.get(f)
+    d=THEATRE.get(f) or ATHOME.get(f)
     if d:
         day=d[0]; w=(f'{MO3[d[1]]} {day}' if day.isdigit() else (day.capitalize()+' '+MO3[d[1]]).strip()); n=d[3]
         n=n if n.startswith('Expected') else 'US cinemas in January, day not confirmed' if f=='Tangles' else 'Brazil cinemas in February, day not confirmed' if f=='Wicker' else n+', '+w
-        return ('At home soon' if f in ATHOME else 'In cinemas soon'),n
+        return ('In cinemas soon' if f in THEATRE else 'At home soon'),n
     r=(M.get(f) or {}).get('released') or ''
     if r:
         y,m,d=map(int,r[:10].split('-')); return ('Out now' if (y,m,d)<=(2026,12,30) else 'Coming soon'),f'{"Since " if (y,m,d)<=(2026,12,30) else ""}{MONTH[m-1]} {d}, {y}'
@@ -160,9 +160,8 @@ def page(f):
             q=one.split(R2,f); o+=f'<div class="sg"><h3>{"Also in the running" if n else "In the running"}</h3>'+(one.roles(R2,f,wr) if any(q[:2]) else '')+(f'<div class="g2 w">{"".join(f"<div>{one.cic(c)}<span>{esc(c)}</span></div>" for c,*_ in one.order([z for z in q[2] if "Screenplay" not in z[0]]))}</div>' if q[2] else '')+'</div>'
         return o or '<div class="sg"><h3>Not nominated</h3></div>'
     cnt=n or len(P)+len(R); lab=('expected<br><strong>nomination'+('s' if n!=1 else '')+'</strong>') if n else 'Oscar<br><strong>nominations</strong>' if NW.NOM else 'in the<br><strong>running</strong>'; TK=one.won('Oscars',f)+tickets()
-    aws=[('Oscars',str(cnt),('expected nomination'+('s' if n!=1 else '')) if n else 'in the running, not expected to be nominated')]+[(x['name'],x['count'],'nomination'+('s' if x['count']!='1' else '')) for x in shows]
-    shelf=f'<div class="shf" style="grid-template-columns:repeat({len(aws)},1fr)" role="group" aria-label="Awards">'+''.join(f'<button data-p="{i}" aria-haspopup="dialog"><span class="tr" aria-hidden="true">{one.TRO[nm]}</span><b>{one.N2(c)}</b><span class="nm2">{esc(nm)}</span>{one.wins(nm,f)}</button>' for i,(nm,c,_) in enumerate(aws))+'</div>'
-    sheet='<div class="ov" hidden><div class="sh3" role="dialog" aria-modal="true" aria-label="Nominations"><button class="xx" aria-label="Close">'+ic('M5 5l14 14M19 5L5 19')+'</button><div class="sr">'+''.join(f'<div class="pp" hidden><div class="ph3"><span class="tr" aria-hidden="true">{one.TRO[nm]}</span><div><b class="n3">{one.N2(c)}</b><h2>{W(nm)}</h2><p>{e}</p></div></div><div class="big3">{h}</div></div>' for (nm,c,e),h in zip(aws,[TK]+[one.won(x['name'],f)+one.noms(x,f) for x in shows]))+'</div></div></div>'
+    import season
+    shelf,sheet=season.shelf(f,cnt,('expected nomination'+('s' if n!=1 else '')) if n else 'Oscar nominations' if NW.NOM else 'in the running, not expected to be nominated',TK,[c['c'] for c in D for k in 'pro' for i in c[k] if i['f']==f],one,W,ic)
     c=X.cast(f); names=[g(x) for x in (m.get('cast') or [])]
     if c: ca='<ul class="ca3">'+''.join(f'<li><span>{esc(a_)}</span><b class="w">{W(b_)}</b></li>' for a_,b_ in c)+'</ul>'
     elif names: ca='<ul class="ca3 cc">'+''.join(f'<li><b class="w">{W(z)}</b></li>' for z in names)+'</ul>'
@@ -191,18 +190,26 @@ def page(f):
         if not os.path.exists(f'{O}/{SL[f]}.json') or open(f'{O}/{SL[f]}.json').read()!=A: open(f'{O}/{SL[f]}.json','w').write(A)
     return f,L['bg'],os.path.getsize(f'{O}/{SL[f]}.json'),dict(t=f,slug=SL[f],bg=L['bg'],root=root,body=NW.words(body)),keep
 def stage():
-    "the curtain and the lights, with see-through edges so it sits on any colour"
+    "only the lights, no curtain: warm beams, see-through so it sits on any colour; and the golden glow around the statue"
     src=open('tools/backs.py').read().split("for k in 'od':")[0]; ns={}; exec(src,ns); body=open('tools/backs.py').read().split("for k in 'od':")[1]
-    body="for k in 'o':"+body.split('    # C:')[0].replace("save(fade(A,bg),f'A-{k}')",'pass').replace("save(fade(C,bg,.02,.68),f'B-{k}')",'pass')+'\n    # chosen'+body.split('# chosen')[1].split("    save(fade(c")[0]
-    exec(body,ns); np=ns['np']; y=ns['y']; c=ns['c']; k=np.clip((y-.66)/.34,0,1)**1.3; t=np.clip(1-y/.09,0,1)*.8; al=(1-np.maximum(k,t))*255
-    im=Image.fromarray(np.dstack([c.clip(0,255),al]).astype(np.uint8),'RGBA'); im.save('home/stage-any.webp',quality=80,method=6)
+    body="for k in 'o':"+body.split('    # C:')[0].replace("save(fade(A,bg),f'A-{k}')",'pass').replace("save(fade(C,bg,.02,.68),f'B-{k}')",'pass'); exec(body,ns)
+    np=ns['np']; x=ns['x']; y=ns['y']; I=np.clip(np.clip(ns['B'],0,1.6)*.62+ns['pool']*1.1+ns['d']*np.clip(ns['B'],0,1)*1.6,0,.94)
+    out=np.clip((y-.62)/.38,0,1)**1.2; top=np.clip(1-y/.16,0,1); edge=np.clip(1-np.maximum(out,top*.9),0,1); dark=0*edge; I=I*edge
+    a=I+dark*(1-I); rgb=np.array([255,224,164.])*(I/np.maximum(a,1e-4))[...,None]+np.array([10,7,12.])*((dark*(1-I))/np.maximum(a,1e-4))[...,None]
+    Image.fromarray(np.dstack([rgb.clip(0,255),a*255]).astype(np.uint8),'RGBA').save('home/stage-any.webp',quality=84,method=6)
+    from PIL import ImageFilter
+    H=340; o=Image.open('home/oscar.webp').convert('RGBA'); o=o.resize((round(o.width*H/o.height),H)); m=Image.new('L',(o.width+200,H+200),0); m.paste(o.getchannel('A'),(100,100))
+    g=lambda r,k:np.asarray(m.filter(ImageFilter.GaussianBlur(r)),float)/255*k
+    al=1-(1-np.clip(g(7,.95),0,1))*(1-np.clip(g(22,1.0),0,1))*(1-np.clip(g(46,1.15),0,1)); h=np.clip(g(7,1),0,1)[...,None]
+    c=np.array([255,176,40.])*(1-h)+np.array([255,222,120.])*h
+    Image.fromarray(np.dstack([c,al*255*.92]).astype(np.uint8),'RGBA').save('home/oscar-glow.webp',quality=86,method=6)
 CSS=one.CSS+'''
 .lg .ty{display:block;width:342px;margin:0 auto;font:200 46px/1.02 Fr,serif;letter-spacing:-.02em;color:var(--cr);text-wrap:balance}.lg .ty strong{font-weight:800}.lg .ty small{display:block;font:500 15px/20px Jost,sans-serif;letter-spacing:.02em;margin-bottom:3px;color:var(--mu)}.lg img{display:block;margin:0 auto}.by{white-space:nowrap}
 .tr,.shf .tr,#oscars .osc{filter:none!important}.day #oscars .pic:after{background:linear-gradient(180deg,rgba(var(--rgb),.12),rgba(var(--rgb),0) 20% 66%,rgba(var(--rgb),.55) 84%,var(--bg) 97%)!important}#story .mid.mid{padding-bottom:22px}#oscars .sg:last-child,.pp .sg:last-child{padding-bottom:30px!important}.sg:last-child:has(>.nr){padding-bottom:24px!important}
 #you .rv textarea{min-height:46px;transition:height .18s ease-out,border-color .2s}
 .tp button{transition:color .2s}.on0 .tp button{color:var(--ti)!important}
 .own .shot{height:calc(680px + max(0px,-1*var(--d,0px)))}.own .pin:not(.up){height:calc(1029px + 2*max(0px,-1*var(--d,0px)))}
-#oscars .stg{background:url(STAGE_) center/cover}#cast .ph{background:center/cover no-repeat}#oscars .hd3 h2,#oscars .hd3 h2 *{color:#fff1d6}#cast .ph.np{height:120px;background:none}#cast .ph.np:before{display:none}
+#oscars .stg{background:url(STAGE_) center/cover}#cast .ph{background:center/cover no-repeat}.day #oscars .hd3 h2,.day #oscars .hd3 h2 *,.day #oscars .big,.day #oscars .big *{color:var(--cr)!important}#cast .ph.np{height:120px;background:none}#cast .ph.np:before{display:none}
 .ca3.cc li{display:block!important;text-align:center!important}.ca3.cc b{display:block;text-align:center}
 .sc>.ms:first-child{border-left:0!important}.nq{overflow:hidden;text-overflow:ellipsis}
 #wait{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:400 17px/24px Jost,sans-serif;color:#fdf1de;padding:40px}'''

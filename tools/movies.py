@@ -152,6 +152,7 @@ if __name__=='__main__':
         if cr(a,e)<3: e=max(('#fff1d6','#17110f'),key=lambda c:cr(a,c))
         x.update(mn=(lambda m:int(m[1] or 0)*60+int(m[2] or 0) if m else 0)(re.fullmatch(r'(?:(\d+)h ?)?(?:(\d+)m?(?:in)?)?',(x['t'] or '').strip())),bi=max(('#17110f','#fff1d6'),key=lambda c:cr(x['bg'],c)),bgc=a,acc=e,ink=max(('#17110f','#fff1d6'),key=lambda c:cr(e,c)))
     one=lambda x:{'Horror':'Thriller','Romance':'Drama'}.get(next((p for p in PRI if p in x['k']),'Drama'),next((p for p in PRI if p in x['k']),'Drama'))
+    json.dump(R,open('home/tapes.json','w'),ensure_ascii=False)
     A=[]
     for t,k in AIS:
         l=[x['f'] for x in R if (x['n']>1 if k=='new' else one(x)==k)]

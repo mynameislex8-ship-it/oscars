@@ -5,7 +5,7 @@ import json,re,sys,datetime
 J=json.load(open('home/news.json')); PRE=json.load(open('home/predictions.json')); E=J['events']
 get=lambda ev,kind:next((e for e in E if e['event']==ev and e['kind']==kind),None)
 NOM=get('Oscar nominations announced','nominations'); WIN=get('The 99th Oscars','winners')
-SHOW={'Critics Choice':'Critics Choice Awards','Golden Globes':'Golden Globes','Oscars':'The 99th Oscars'}
+SHOW={'BAFTA':'BAFTA Film Awards','Actor Awards':'Actor Awards','Critics Choice':'Critics Choice Awards','Golden Globes':'Golden Globes','Oscars':'The 99th Oscars'}
 key=lambda c,f,n:(f+'|'+n) if n and c in('Director','Actor','Actress','Supporting Actor','Supporting Actress','Original Song') else f
 bare=lambda s:s.strip('“”"').lower().replace('’',"'")
 def data():
@@ -31,7 +31,7 @@ def data():
 def won(show,film):
     e=get(SHOW[show],'winners'); return [item(c,n) for c,f,n in e['rows'] if f==film] if e else []
 def item(c,p):
-    c=re.sub(r' in a (Motion Picture|Musical)','',re.sub(r'^Best ','',c)); c=c.replace(' – ',', ').replace('Male Actor','Actor').replace('Female Actor','Actress').replace('Hair and Makeup','Makeup & Hairstyling')
+    c=re.sub(r' in a (Motion Picture|Musical)','',re.sub(r'^Best ','',c)); c=re.sub('^Outstanding Performance by an? ','',c).replace('Cast in a Motion Picture','Cast').replace(' in a Leading Role',''); c=re.sub(r'^(.*?) in a Supporting Role',r'Supporting \1',c).replace(' – ',', ').replace('Male Actor','Actor').replace('Female Actor','Actress').replace('Hair and Makeup','Makeup & Hairstyling')
     return c+(' · '+re.sub(r'\s*\(.*','',p).strip('"“”') if p and not c.startswith(('Motion','Picture')) else '')
 def words(h):
     "expected becomes official, in every text of the app"

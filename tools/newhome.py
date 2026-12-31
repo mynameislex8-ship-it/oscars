@@ -12,6 +12,8 @@ def field(f):
     return [hx(h,.3,min(.7,max(.5,s))),'#ffd08a','#fff3e2']
 D=json.load(open('home/data.json')); COL={f:field(f) for f in {c['p'][0]['f'] for c in D}}
 # o: 1 = the Oscars' own dates. Checked Dec 30, 2026
+# when a ceremony starts, in Brasilia time (UTC-3). New York is 2 hours behind it in January and February, 1 hour from March 14. Only confirmed times
+TIME={'Critics Choice Awards':'9 PM','Golden Globes':'9:30 PM','Actor Awards':'10 PM','The 99th Oscars':'8 PM'}
 EV=[(1,3,0,0,'Critics Choice Awards','Ceremony'),(1,6,0,0,'Actor Awards nominations','Formerly the SAG Awards'),(1,7,0,0,'BAFTA longlists',''),(1,7,0,0,'Directors Guild nominations','Feature film'),(1,8,0,0,'Writers Guild nominations',''),(1,10,0,0,'Golden Globes','Ceremony'),(1,11,(1,15),1,'Oscar nominations voting','Opens January 11, closes January 15'),(1,19,0,0,'BAFTA nominations',''),(1,21,0,1,'Oscar nominations announced',''),(1,30,0,0,'Directors Guild Awards','Ceremony'),
 (2,13,0,0,'Writers Guild Awards','Ceremony'),(2,16,0,1,'Oscar nominees luncheon',''),(2,21,0,0,'BAFTA Film Awards','Ceremony'),(2,25,(3,4),1,'Oscar final voting','Opens February 25, closes March 4'),(2,27,0,0,'Producers Guild Awards','Ceremony'),(2,28,0,0,'Actor Awards','Ceremony'),
 (3,6,0,0,'Independent Spirit Awards','Ceremony'),(3,14,0,1,'The 99th Oscars','Ceremony at the Dolby Theatre')]

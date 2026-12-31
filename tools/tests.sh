@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/354872677911/scratchpad; run(){ n=tr/t-$1-$2.txt; shift 2; timeout 170 node "$@" > $n 2>&1; echo "exit $?" >> $n; }
+(run homelink 0 tools/homelink.js; run menuc 0 tools/menuc.js; run tick 0 tools/tick.js; run upd 0 tools/upd.js)& (run ident 0 tools/ident.js; run tapem 0 tools/tapem.js; run drp 0 tools/drp.js; run lookfor 0 tools/lookfor.js)& (run ges 01 tools/ges.js 0,1; run ges 234 tools/ges.js 2,3,4)& (run save 0 tools/save.js; run fav 0 tools/fav.js; run apt 0 tools/apt.js; run shop 0 tools/shop.js)& wait; echo finished

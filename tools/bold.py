@@ -20,7 +20,7 @@ COM=CI.CSS+'''.sheet.bl{padding:0;background:#14223a}.sheet.bl{--xs:#14223a}.she
 .scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden}.hero{position:relative;height:756px;overflow:hidden}
 .nx{width:100%;height:64px;padding:0 24px;background:#fbead0;color:#2b0f0a;display:flex;align-items:center;gap:14px}.nx .d{font:400 48px/48px 'Instrument Serif',serif;letter-spacing:-.03em}.nx .w{flex:1;font-size:14px;line-height:18px}.nx b{display:block;font:400 22px/22px 'Instrument Serif',serif}
 '''
-SHELL='const EV=%s,NEWS=%s;'%(json.dumps(N.EV),json.dumps(H.NW.E,ensure_ascii=False))+PS.JS+r'''const s=document.getElementById('s'),MN=['January','February','March'],ar=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,still=matchMedia('(prefers-reduced-motion: reduce)').matches,calm=still?'instant':'smooth';
+SHELL='const TM=%s,EV=%s,NEWS=%s;'%(json.dumps(N.TIME),json.dumps(N.EV),json.dumps(H.NW.E,ensure_ascii=False))+PS.JS+r'''const s=document.getElementById('s'),MN=['January','February','March'],ar=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,still=matchMedia('(prefers-reduced-motion: reduce)').matches,calm=still?'instant':'smooth';
 const bar=()=>{const h=document.getElementById('h'),v=document.querySelector('nav').style,low=document.getElementById('s').scrollTop>h.offsetHeight*.45,dk=h.classList.contains('dk'),g=n=>h.style.getPropertyValue(n).trim();v.setProperty('--nb',low?'#2b0f0a':dk&&h.dataset.ln||g('--f')||'#2b0f0a');v.setProperty('--ni',low?'#fbead0':dk?'#fff8ea':g('--k')||'#fbead0')};new MutationObserver(bar).observe(document.getElementById('h'),{attributes:true});document.getElementById('s').addEventListener('scroll',bar,{passive:true});setTimeout(bar);
 const tall=()=>document.getElementById('app').style.setProperty('--dh',Math.max(-60,Math.min(190,844-innerHeight+(parseFloat(document.documentElement.style.getPropertyValue('--up'))||0)))+'px');tall();addEventListener('resize',tall);
 const $=i=>document.getElementById(i),mod=(a,n)=>(a%n+n)%n;let cur=0;
@@ -103,7 +103,7 @@ const end=e=>{if(!drag)return;drag=0;const a=e.clientX-x0,b=e.clientY-y0;fl[cur]
 document.fonts.ready.then(()=>{if(!still){ang[0]=-160;lay();fl[0].getBoundingClientRect();ang[0]=0}go(0)});
 '''+CALJS)
 # ---------------------------------------------------------------- 3: the envelope
-import motif as MO, hashlib, os, colorsys
+import motif as MO, hashlib, os, colorsys, cats as CT
 GN=json.load(open('home/genres.json')); LIN={}
 for c in N.D:
     f=c['p'][0]['f']; w=MO.world([GN.get(f) or (c['c'] if c['c'].startswith(('Animated','Documentary')) else 'Drama')])
@@ -132,7 +132,7 @@ O['3']=('The envelope',H.OSC+COM+'''.cd .rc{flex:1;min-width:0;height:177px;disp
 .op .fp{transform:rotateX(178deg);z-index:0}.op .cd{transform:none}.op .se1{opacity:0;pointer-events:none;transform:scale(1.25)}.op .ti{transform:translateY(var(--ty)) scale(var(--ts));transform-origin:0 50%}
 .ft[hidden]{display:none!important}.ft{position:absolute;left:24px;right:24px;bottom:16px;height:52px;display:flex;justify-content:center;align-items:center;z-index:7}.ft .a{height:52px;padding:0 24px;border-radius:26px;background:var(--k);color:#fff8ea;font-size:16px;font-weight:500}
 .sl{height:64px;padding:0 24px;background:#c01a2b;color:#fff8ea;display:flex;align-items:center;justify-content:space-between;font:400 24px/64px 'Instrument Serif',serif}.sl span{display:flex}nav{background:#2b0f0a!important}
-@media (prefers-reduced-motion:reduce){.env,.cd,.fp,.ti{transition:none!important}}'''+C2.CSS+'''
+@media (prefers-reduced-motion:reduce){.env,.cd,.fp,.ti{transition:none!important}}'''+C2.CSS+CT.CSS+'''
 .hero{height:calc(756px - var(--dh,0px))!important}.pk{top:calc(-1*var(--dh,0px))!important}.fp{top:calc(-1*var(--dh,0px))!important;transform-origin:50% var(--dh,0px)!important}.se1{top:calc(512px - var(--dh,0px))!important}.nx{--n:#2b4a78;--v:#5b3a8a;--c:#a82f33;--l:#8a6d2b;height:72px!important;padding:0 20px!important}.nx .d{flex:none;width:50px;height:52px;border-radius:13px;background:var(--k);color:#fff8ea;text-align:center;font:400 32px/27px 'Instrument Serif',serif!important;padding-top:4px;letter-spacing:-.03em}.nx .d small{display:block;font:500 13px/16px Jost,sans-serif;letter-spacing:0}.ti{top:max(92px,calc(150px - var(--dh,0px)*.5))!important}.cd{height:calc(556px - var(--dh,0px))!important}
 .pk{transition:transform .55s cubic-bezier(.45,0,.3,1)}.op .pk{transform:translateY(44px)}.fp{clip-path:inset(var(--dh,0px) -20px -30px)}
 .cd{padding-bottom:110px!important}.cd ol,.cd .ten{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin-top:14px;padding-bottom:26px;-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}.cd ol::-webkit-scrollbar{display:none}
@@ -161,7 +161,7 @@ $('a').onclick=()=>{open_([cur]);const q=E[cur%E.length],l=LIN[D[cur].p[0].f];sh
 // a swipe across the card never opens a movie
 let sw=0;env.addEventListener('click',e=>{if(sw&&e.target.closest('.cd a')){e.preventDefault();e.stopImmediatePropagation()}},true);env.addEventListener('click',e=>{if(!sw&&!env.classList.contains('op')&&!e.target.closest('button'))flip(true)});env.addEventListener('pointerdown',()=>{sw=0},true);addEventListener('keydown',e=>{if(e.target.closest('input,.sheet'))return;if(e.key==='ArrowLeft')go(cur-1,-1);if(e.key==='ArrowRight')go(cur+1,1)});swipe($('h'),(a,b)=>{sw=1;if(Math.abs(a)>Math.abs(b))go(cur+(a<0?1:-1),a<0?1:-1)});
 document.fonts.ready.then(()=>go(0));
-'''+CALJS)
+'''+CT.data(N.D)+CT.JS+CALJS)
 if __name__=='__main__':
-    films={i['f'] for c in N.D for i in c['p']+c['r']}
+    films={i['f'] for c in N.D for i in c['p']+c['r']+c['o']}
     for k,(t,c,b,j) in O.items(): open(f'home/bold{k}.html','w').write(H.page(c+CALCSS,b,j,t,films))

@@ -1,5 +1,5 @@
 "poster and details are one page: the picture and the title never change, they only move with the finger"
-import json,re
+import json,re,sys
 import home as H, motif as m, details as DT, detail as DD_
 TRL=json.load(open('tools/trailers.json'))
 def trl(f):
@@ -119,7 +119,7 @@ body:after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;back
 #you .rr .l{font:300 20px/26px Fr,serif;letter-spacing:-.025em}#you .rr .l strong{font-weight:800}
 .w,.w strong{font-family:Fr,serif!important}.bd h2.w{font-size:32px;line-height:38px;letter-spacing:-.04em}.nr b.w{font-size:17px;line-height:24px;font-weight:300}.ca3 b.w{font-size:17px;font-weight:300}
 #more .sg:last-child .g2>div{font-size:17px;line-height:22px}#story .sc b{letter-spacing:-.015em;font-size:23px}#story .sc small{font-weight:400;font-size:12px}.dy3 b,#more .dy3 b{letter-spacing:-.03em!important}
-#oscars .pic:after{background:linear-gradient(180deg,rgba(var(--rgb),.5),rgba(var(--rgb),.3) 24%,rgba(var(--rgb),.5) 52%,var(--bg))}#oscars .hd3 h2{text-shadow:0 1px 10px rgba(0,0,0,.55)}#cast .ph:before{background:linear-gradient(180deg,var(--bg),rgba(var(--rgb),.2) 34%,rgba(var(--rgb),.1) 60%,rgba(var(--rgb),.92) 88%)}
+#oscars .pic:after{background:linear-gradient(180deg,rgba(var(--rgb),.5),rgba(var(--rgb),.3) 24%,rgba(var(--rgb),.5) 52%,var(--bg))}#oscars .hd3 h2{text-shadow:none}#cast .ph:before{background:linear-gradient(180deg,var(--bg),rgba(var(--rgb),.2) 34%,rgba(var(--rgb),.1) 60%,rgba(var(--rgb),.92) 88%)}
 /* fine detail: small letters drawn for small sizes, looser spacing, even gaps */
 .w,.go,.dy3 div,#story .wn,#story .top .av b{font-optical-sizing:auto;letter-spacing:-.012em}.nr b.w,.ca3 b.w,.g2.w>div{letter-spacing:-.008em}
 .hud{height:112px}.hud:before{background:linear-gradient(180deg,var(--bg) 70%,rgba(var(--rgb),0))}.sg+.sg{margin-top:-1px}
@@ -160,10 +160,9 @@ body:after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;back
 #oscars .osc{top:64px}#oscars .hd3{height:380px;padding-top:96px}#more .bd{padding-top:236px!important}#cast .bd{padding-top:44px!important;padding-bottom:0!important}#cast .ph{flex:none;height:400px;margin-bottom:0}
 .hud{height:98px}.hud:before{background:linear-gradient(180deg,var(--bg) 76%,rgba(var(--rgb),0))}
 .car>section .pat{-webkit-mask-image:linear-gradient(180deg,transparent,#000 170px calc(100% - 110px),transparent)!important;mask-image:linear-gradient(180deg,transparent,#000 170px calc(100% - 110px),transparent)!important}
-#cast .go svg{transform:rotate(-90deg)}#cast .pat{-webkit-mask-image:linear-gradient(180deg,transparent,#000 90px 280px,transparent 385px)!important;mask-image:linear-gradient(180deg,transparent,#000 90px 280px,transparent 385px)!important}
+#oscars .bd{isolation:isolate}#oscars .bd:before{content:"";position:absolute;z-index:-1;left:0;top:-40px;width:390px;height:548px;background:url(GLOW_) -60px 4px/309px 540px no-repeat,url(FILMB_) 0 8px/390px 540px no-repeat;pointer-events:none}#cast .go svg{transform:rotate(-90deg)}#cast .pat{-webkit-mask-image:linear-gradient(180deg,transparent,#000 90px 280px,transparent 385px)!important;mask-image:linear-gradient(180deg,transparent,#000 90px 280px,transparent 385px)!important}
 /* awards: three trophies on a lit shelf, each one opens its nominations */
-.t-cc,.t-gg{display:block;height:var(--h);background:center/100% 100% no-repeat}.t-cc{width:calc(var(--h)*.327);background-image:url(CC_)}.t-gg{width:calc(var(--h)*.281);background-image:url(GG_)}
-.shf{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:24px;position:relative}.shf:before{content:"";position:absolute;left:0;right:0;top:128px;height:1px;background:linear-gradient(90deg,transparent,var(--am) 14% 86%,transparent)}
+TROPHIES_
 .shf button{display:flex;flex-direction:column;align-items:center;color:var(--cr);text-align:center;padding:0 0 4px;border-radius:12px}.tr{display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}.shf .tr{--h:112px;height:128px;width:100%;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(56px 76px at 50% 62%,rgba(var(--amr),.34),transparent);filter:none}.shf .tr i{filter:drop-shadow(0 5px 6px rgba(0,0,0,.5));transition:transform .15s}.shf button:active .tr i{transform:scale(.95)}
 .shf b{display:block;height:38px;overflow:visible;font:850 38px/38px Fr,serif;letter-spacing:-.02em;margin-top:16px;color:var(--am)}.shf b i,.n3 i{font-style:normal;font-weight:200}.nr li>b.w{flex:0 1 auto;min-width:min-content;text-wrap:balance}.nr li>span:last-child{flex:0 1 auto;min-width:min-content;max-width:124px}.wn2{display:inline-block;margin-top:5px;padding:1px 10px 2px;border-radius:11px;background:var(--am);color:var(--bg);font:500 13px/19px Jost,sans-serif}.nm2{font:400 15px/20px Jost,sans-serif;margin-top:4px;white-space:nowrap}
 .ov,.ov .nr span,.ov .nm2{font-family:Jost,sans-serif}.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,0);transition:background .3s}.ov[hidden]{display:none}.ov.on{background:rgba(0,0,0,.62)}.sh3{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - 64px);display:flex;flex-direction:column;background:var(--bg);color:var(--cr);border-radius:24px 24px 0 0;transform:translateY(100%);transition:transform .28s cubic-bezier(.4,0,.7,.2);overflow:hidden}.ov.on .sh3{transition:transform .46s cubic-bezier(.32,.72,0,1)}.fly{position:fixed!important;z-index:21;pointer-events:none;transform-origin:0 0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}.sh3:before{content:"";position:absolute;inset:0;opacity:.13;background-image:var(--tex);background-size:var(--ts);pointer-events:none}.ov.on .sh3{transform:none}
@@ -189,7 +188,7 @@ body:after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;back
 '''
 import base64
 PNG=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'home/{n}.webp','rb').read()).decode()
-CSS=H.FONTS+H.OSC+CSS.replace('DD',str(D)).replace('NOISE_',DD_.NOISE).replace('CC_',PNG('critics')).replace('GG_',PNG('globe'))
+CSS=H.FONTS+H.OSC+CSS.replace('DD',str(D)).replace('GLOW_',PNG('oscar-glow')).replace('FILMB_',PNG('film-back')).replace('NOISE_',DD_.NOISE).replace('TROPHIES_',__import__('season').css()).replace('/* one page, one scroll:',__import__('season').SHCSS+'\n/* one page, one scroll:',1)
 JS=r'''
 let D=DD;const S=document.getElementById('scr'),$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],calm=matchMedia('(prefers-reduced-motion: reduce)'),say=m=>parent!==window&&parent.postMessage(m,'*');
 let me={w:false,l:false,b:false,t:'',r:0};
@@ -346,12 +345,10 @@ def won(show,film):
 def wins(show,film):
     import news; n=len(news.won(show,film)); return f'<span class="wn2">{n} won</span>' if n else ''
 def aws(f): return [('Oscars',f['ne'],'expected')]+[(x['name'],x['count'],'') for x in f['shows'][:2]]
-def shelf(f):
-    return '<div class="shf" role="group" aria-label="Nominations">'+''.join(f'<button data-p="{i}" aria-haspopup="dialog"><span class="tr" aria-hidden="true">{TRO[n]}</span><b>{N2(c)}</b><span class="nm2">{esc(n)}</span>{wins(n,f["t"])}</button>' for i,(n,c,_) in enumerate(aws(f)))+'</div>'
-def sheet(f,writer):
-    body=[f'<div class="sg">{roles(f["rows"],f["t"],writer)}</div>{craft2(f["rows"])}']+[noms(x,f['t']) for x in f['shows'][:2]]
-    body=[won(n,f['t'])+h for (n,*_),h in zip(aws(f),body)]
-    return '<div class="ov" hidden><div class="sh3" role="dialog" aria-modal="true" aria-label="Nominations"><button class="xx" aria-label="Close">'+ic('M5 5l14 14M19 5L5 19')+'</button><div class="sr">'+''.join(f'<div class="pp" hidden><div class="ph3"><span class="tr" aria-hidden="true">{TRO[n]}</span><div><b class="n3">{N2(c)}</b><h2>{W(n)}</h2><p>{"expected nominations" if e else "nominations"}</p></div></div><div class="big3">{h}</div></div>' for (n,c,e),h in zip(aws(f),body))+'</div></div></div>'
+def awards(f,writer):
+    import season; body=won('Oscars',f['t'])+f'<div class="sg">{roles(f["rows"],f["t"],writer)}</div>{craft2(f["rows"])}'; return season.shelf(f['t'],f['ne'],'expected nominations',body,[],sys.modules[__name__],W,ic)
+def shelf(f,writer=''): return awards(f,writer)[0]
+def sheet(f,writer): return awards(f,writer)[1]
 def noms(x,title):
     "every nomination from another award, printed on its own ticket"
     rows=[[y.split(' · ')[0],' · '.join(y.split(' · ')[1:]),1,0] for y in x['items']]; top,ppl,rest=split(rows,title)

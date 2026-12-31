@@ -3,7 +3,7 @@
 The workshop is the branch `source` of this repository; the web address serves the branch `main`. Work in a clone of `source` (e.g. `/home/user/oscars-source`), with a clone of `main` in `/home/user/oscars`.
 
 1. Read `home/news.json` (what is already in the app) and the calendar `EV` in `tools/newhome.py` (month, day, end, Oscars, name).
-2. Which calendar events are due, that is dated yesterday or earlier or today, of the kind nominations or ceremony, and not yet in `news.json`? Voting periods and the luncheon have no results. If none is due: change nothing, build nothing, stop.
+2. Which calendar events are due, that is dated yesterday or earlier or today, of the kind nominations or ceremony, and not yet in `news.json`? Voting periods and the luncheon have no results. If none is due, still do the part "Every day" below.
 3. For each due event search the web for the official result. Use the organisation's own page or a major trade paper (Variety, The Hollywood Reporter, Deadline, AP, BBC). At least two independent sources must agree. If the results are not out yet, or the sources do not agree, leave it out and try again next time. Never guess, never fill gaps from predictions.
 4. Add one entry to `events` (format at the top of `tools/news.py`):
    - `event` exactly as in the calendar, `kind` `nominations` or `winners`, `date` of the day it happened, `source` one link.
@@ -19,3 +19,14 @@ The workshop is the branch `source` of this repository; the web address serves t
 
 
 The tapes on the Movies page show the expected nominations as stickers: when those numbers or the list of films change, run `python3 tools/spines.py` before `tools/all.sh`. A new film needs its own design in `tools/tapes.py`.
+
+## Every day (also when no event is due)
+
+A. Ceremony day: if today (Brasilia time) is the day of a ceremony in `EV`, send a phone notification with PushNotification: name and start time from `TIME` in `tools/newhome.py` ("Golden Globes tonight, 9:30 PM Brasília time"). Check the start time by search a few days before and correct `TIME` and `EV`. BAFTA's time was not confirmed on December 31, 2026: add it when it is. New York is 2 hours behind Brasilia in January and February, 1 hour from March 14, London 3 hours ahead.
+B. Predictions: until the Oscar nominations are out, search (WebSearch only) for the latest Gold Derby order per category. Its site forbids automatic reading: never fetch its pages. Change `home/goldderby.json` (order and date) only where a result states an order. `tools/order.py` does the rest.
+C. New movies: a movie that enters the predicted nominees and has no page gets one in the same run: facts, poster (English), page, tape design in `tools/tapes.py`, trailer in English or with English subtitles, ratings. Then `python3 tools/spines.py`.
+D. Release dates (`CIN` and `HOM` in `tools/extra.py`): cinema only for Brazil, from Brazilian sources; VOD dates are the US ones. Correct moved dates, add confirmed ones.
+E. After the Oscar nominations (January 21, 2027) only nominated movies stay in the lists. This happens by itself in `news.py` and `moods.py`. Scores, reviews and picks saved on the phone are never deleted.
+F. BAFTA and Actor Awards nominations and winners go into `home/news.json` like the others, with short category names. The trophy on the movie page is then lit and its pop-up appears by itself. Without results there is no pop-up.
+G. If anything in the app changed (a new movie, a new order, a date, nominations, winners): update all three places, look at the changed pages, run `bash tools/tests.sh` and `node tools/fchk.js`, then send ONE phone notification that says what changed, under 200 characters, in plain words. If nothing changed and no ceremony is today: no notification.
+H. `tools/ship.sh` keeps a backup of the last 3 days.
