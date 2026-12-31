@@ -1,4 +1,4 @@
-const V='oscars-8424d15b65',L=["./", "apple-touch-icon.png", "favicon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "screens/debut.html", "screens/film.html", "screens/home.html", "screens/moods.html", "screens/movies.html", "screens/odyssey.html", "screens/picks.html", "screens/shortlists.html", "screens/soon.html", "screens/watch.html"];
+const V='oscars-95b4ec10d8',L=["./", "apple-touch-icon.png", "favicon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "screens/debut.html", "screens/film.html", "screens/home.html", "screens/moods.html", "screens/movies.html", "screens/odyssey.html", "screens/picks.html", "screens/soon.html", "screens/watch.html"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('oscars-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
