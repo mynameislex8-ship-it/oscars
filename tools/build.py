@@ -213,10 +213,10 @@ for i in range(14): open(f'out/board/films/pictures-{i}.json','w').write(json.du
 for x in [f'words-{i}.json' for i in range(8)]+['film.html']: shutil.copy('out/films/'+x,'out/board/films/'+x)
 o.t=re.sub(r'(<iframe [^>]*></iframe></section>)(?!.*</section>)',lambda m:m[1]+'\n<section class="board"><h2 id="fh">Any other movie: Digger</h2><iframe id="ff" src="films/film.html" title="Digger" width="390" height="844" style="width:390px;height:844px;border-radius:44px"></iframe></section>',o.t,count=1,flags=re.S)
 assert 'id="ff"' in o.t
-for k in ('49034927','fe148b0b'):   # the two rating previews only showed a rating on the poster
+for k in ('49034927','fe148b0b','8cdcae28'):   # two rating previews and the old shortlists page, which the person deleted
     o.t,c=re.subn(r'<section class="board"><h2>[^<]*</h2><iframe src="about:blank#%s[^>]*></iframe></section>\s*'%k,'',o.t); assert c==1
     u=[x for x in M if x.startswith(k)][0]; del M[u]; H=re.sub(r'(<script type="__bundler/page_order">)(.*?)(</script>)',lambda m:m[1]+json.dumps([x for x in json.loads(m[2]) if x!=u])+m[3],H,count=1,flags=re.S)
-files={'Main':0,'Mood':1,'Picks':2,'Soon':3,'Movies':4,'Results':5,'Film':6,'Poster':7,'Watch':8,'Debut':9,'DebutPoster':10}
+files={'Main':0,'Mood':1,'Picks':2,'Soon':3,'Movies':4,'Film':5,'Poster':6,'Watch':7,'Debut':8,'DebutPoster':9}
 o.r('</body>','''<script>
 (function(){var FB=%s,cur='digger';
 // the words of a film and its pictures come separately: only the words change with the news
@@ -235,5 +235,5 @@ var at={Film:1,Debut:1,Poster:0,DebutPoster:0}[h];if(at!==undefined)f[i].content
 '''%(json.dumps({v[0]:[k,v[1],*v[2:]] for k,v in FM.items()},ensure_ascii=False),json.dumps(files))+open('tools/store.js').read()+'''</script>
 </body>''')
 assert H.count('<title>Oscars app screens</title>')==1
-H=H.replace('<title>Oscars app screens</title>','<title>Oscars app screens</title>\n  <meta name="claude:search" content="Overview board of ten phone screens for an Oscars film app: home page with categories and an awards calendar, shortlists, film details, posters, where to watch and star ratings. The screens are tappable, so you can like, rate, review and switch lists. Dark brown and deep red look with film posters, serif titles and amber accents. Also: mobile app mockup, UI design, awards season tracker.">',1)
+H=H.replace('<title>Oscars app screens</title>','<title>Oscars app screens</title>\n  <meta name="claude:search" content="Overview board of nine phone screens for an Oscars film app: home page with categories and an awards calendar, film details, posters, where to watch and star ratings. The screens are tappable, so you can like, rate, review and switch lists. Dark brown and deep red look with film posters, serif titles and amber accents. Also: mobile app mockup, UI design, awards season tracker.">',1)
 H=put(put(H,'manifest',M),'template',o.t); os.makedirs('out',exist_ok=True); open('out/index.html','w').write(H); open('out/board/index.html','w').write(H); print('MB',round(len(H)/1e6,2))

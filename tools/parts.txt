@@ -430,3 +430,9 @@ tools/tapeperf.js
 vhs/wear-0.webp
 vhs/wear-1.webp
 vhs/wear-2.webp
+tools/homelink.js
+tools/order.py
+tools/ideas.py
+tools/ideas.js
+home/goldderby.json
+home/predictions.thatcher.json

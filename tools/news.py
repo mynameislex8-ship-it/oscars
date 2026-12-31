@@ -19,14 +19,14 @@ def data():
             i=next((x for x in old if bare(key(cat,x['f'],x.get('n') or ''))==bare(key(cat,f,n))),None); i=dict(i) if i else {'f':f,**({'n':n} if n else {})}
             i.pop('w',None); new.append(i)
         rank={id(x):k for k,x in enumerate(old)}; pos=lambda x:next((k for k,y in enumerate(old) if y['f']==x['f'] and y.get('n')==x.get('n')),99); new.sort(key=pos)
-        lost=[{k:v for k,v in x.items() if k!='w'} for x in old if not any(y['f']==x['f'] and y.get('n')==x.get('n') for y in new)]
+        _=[{k:v for k,v in x.items() if k!='w'} for x in old if not any(y['f']==x['f'] and y.get('n')==x.get('n') for y in new)]
         if WIN:
             w=[(f,n) for cat,f,n in WIN['rows'] if cat==c['c']]
             for x in new:
                 if any(bare(key(c['c'],x['f'],x.get('n') or ''))==bare(key(c['c'],*z)) for z in w): x['w']=1
             new.sort(key=lambda x:-x.get('w',0))
         elif new: new[0]['w']=1
-        c['p'],c['r'],c['o'],c['s']=new,lost,[],0
+        c['p'],c['r'],c['o'],c['s']=new,[],[],0   # the person's wish: what was not nominated leaves the app; what they saved about it stays on the phone
     return D
 def won(show,film):
     e=get(SHOW[show],'winners'); return [item(c,n) for c,f,n in e['rows'] if f==film] if e else []
@@ -36,8 +36,8 @@ def item(c,p):
 def words(h):
     "expected becomes official, in every text of the app"
     if not NOM: return h
-    for a,b in (('Expected nominations are predictions, December 2026. Official nominations come out January 21.','These are the official nominations, announced January 21.'),('expected<br><strong>nomination','Oscar<br><strong>nomination'),('expected<br>nominations','Oscar<br>nominations'),('expected nomination','nomination'),('expected Oscar nomination','Oscar nomination'),('Also expected','Also nominated'),('Predicted nominees','Nominees'),('See all and runners-up','See all nominees'),('Runners-up','Not nominated'),('In the running for ','Not nominated for '),('in the running, not expected to be nominated','not nominated'),('Winner: Variety, December 24. Order:','Expected winner: Variety, December 24. Order before the nominations:'),('You and the experts agree on','You guessed')): h=h.replace(a,b)
-    if WIN: h=h.replace('Expected winner: Variety, December 24. Order before','Order before').replace('Expected winner','Winner')
+    for a,b in (('Expected nominations are predictions, December 2026. Official nominations come out January 21.','These are the official nominations, announced January 21.'),('expected<br><strong>nomination','Oscar<br><strong>nomination'),('expected<br>nominations','Oscar<br>nominations'),('expected nomination','nomination'),('expected Oscar nomination','Oscar nomination'),('Also expected','Also nominated'),('Predicted nominees','Nominees'),('See all and runners-up','See all nominees'),('Runners-up','Not nominated'),('In the running for ','Not nominated for '),('in the running, not expected to be nominated','not nominated'),('You and the experts agree on','You guessed')): h=h.replace(a,b)
+    if WIN: h=h.replace('Expected winner','Winner')
     return h
 def save(): json.dump(data(),open('home/data.json','w'),ensure_ascii=False,separators=(',',':'))
 save()
