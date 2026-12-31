@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Oscars</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sealed</title>
 <meta name="claude:search" content="A phone app for the Oscars race: award categories with a drawn poster each, an awards calendar, film pages with ratings, films by mood, films coming soon and your own ranked predictions. Rich theatre look in gold, sapphire, purple and burgundy. Also: Academy Awards tracker, prediction ballot, film diary.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Oscars"><meta name="theme-color" content="#2b0f0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sealed"><meta name="theme-color" content="#2b0f0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.png">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2b0f0a}body{transition:background .2s}
 .board{position:fixed;inset:0}
@@ -17,7 +17,9 @@ html,body{height:var(--full,100%)}.board,#open{position:absolute;inset:0 0 auto;
 window.FILMV=1;
 (function(){var K='oscars-app',D={};try{D=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 function keep(){localStorage.setItem(K,JSON.stringify(D))}
-var m=/[#&]saved=([^&]+)/.exec(location.hash);if(m)try{var b=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)}))),n=0;Object.keys(b).forEach(function(k){if(/^[a-z0-9-]{1,80}$/.test(k)&&!D[k]&&b[k]&&typeof b[k]==='object'){D[k]=b[k];n++}});if(n)keep()}catch(e){}
+var m=/[#&]saved=([^&]+)/.exec(location.hash);if(m||!localStorage.getItem(K))localStorage.setItem('sealed','1');
+window.MOVE=function(){return location.href.split('#')[0]+'#saved='+btoa(Array.from(new TextEncoder().encode(JSON.stringify(D)),function(c){return String.fromCharCode(c)}).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+if(m)try{var b=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)}))),n=0;Object.keys(b).forEach(function(k){if(/^[a-z0-9-]{1,80}$/.test(k)&&!D[k]&&b[k]&&typeof b[k]==='object'){D[k]=b[k];n++}});if(n)keep()}catch(e){}
 var last=function(p){return p.split('/').pop()};
 window.claude={use:async function(n){if(n==='user')return{id:async function(){return'me'}};if(n==='db')return{collection:function(){return{get:async function(){return{metadata:{fromCache:false},docs:Object.keys(D).map(function(k){return{data:function(){return D[k]}}})}}}},doc:function(p){return{set:async function(v){D[last(p)]=v;keep()}}}};return null}};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
@@ -57,15 +59,15 @@ if(i>=0&&j>=0){z.contentWindow.postMessage({oscarsIn:j>i?1:-1},'*');last=put(z,[
 else if(back){a.classList.add('up');last=put(a,[at(1),at(.86)],240,'cubic-bezier(.3,0,.8,.15)');put(a,[{opacity:1},{opacity:1,offset:.25},{opacity:0}],240,'linear');put(z,[at(1.03),at(1)],320)}
 else{last=put(z,[at(.84),at(1)],380);put(z,[{opacity:0},{opacity:1}],130,'linear');put(a,[at(1),at(1.03)],380)}
 last.addEventListener('finish',end);last.addEventListener('cancel',end)}
-function show(k,back){load(k);if(k===now)return;var old=now;now=k;Object.keys(f).forEach(function(n){f[n].classList.toggle('on',n===k);f[n].tabIndex=n===k?0:-1});if(old)move(old,k,back);if(k==='film')setTimeout(spare,900);document.body.style.background=S[k][1];
+function show(k,back){load(k);if(k===now)return;var old=now;now=k;if(k==='home')TB=[];else if(old&&!back&&TABS.indexOf(old)>=0&&TABS.indexOf(k)>=0)TB.push(old);Object.keys(f).forEach(function(n){f[n].classList.toggle('on',n===k);f[n].tabIndex=n===k?0:-1});if(old)move(old,k,back);if(k==='film')setTimeout(spare,900);document.body.style.background=S[k][1];
 // a film always opens on its poster, whatever was left open; only the way back from Where to watch keeps the details
 if((k==='odyssey'||k==='debut')&&old!=='watch')f[k].contentWindow.postMessage({oscarsShow:0,now:1},'*')}
 addEventListener('message',function(e){var d=e.data;if(!d||typeof d.oscarsScreen!=='string'||!now||f[now].contentWindow!==e.source)return;var z=/^film-([a-z0-9-]+)[.]dc[.]html$/.exec(d.oscarsScreen);if(z){film(z[1]);return}var k=TO[d.oscarsScreen.replace('.dc.html','')];if(!k)return;
 var bk=!!d.back;if(d.back&&trail.length)k=trail.pop();else if(k==='home')trail=[];else if((k==='odyssey'||k==='debut')&&now!=='watch')trail.push(now);show(k,bk)});
 // a page being swiped away: the page before it waits underneath, and takes over without a second move
-var SK=0,under='';addEventListener('message',function(e){var p=e.data&&e.data.oscarsPeek,x=now&&f[now],n;if(p===undefined||p==='ok'||!x||x.contentWindow!==e.source)return;
-n=now==='watch'?'odyssey':now==='shortlists'?'home':trail[trail.length-1]||'home';if(p===1){AN.forEach(function(q){q.finish()});load(n);under=n;f[n].classList.add('was');x._bg=x.style.background;x.style.background='transparent';e.source.postMessage({oscarsPeek:'ok'},'*')}
-else if(under){n=under;under='';x.style.background=x._bg||'';if(p===2){if(now!=='watch')trail.pop();if(n==='home')trail=[];SK=1;show(n,true);SK=0;x.style.background='transparent';setTimeout(function(){x.style.background=x._bg||''},200)}f[n].classList.remove('was')}});
+var SK=0,under='',TB=[];addEventListener('message',function(e){var p=e.data&&e.data.oscarsPeek,x=now&&f[now],n;if(p===undefined||p==='ok'||!x||x.contentWindow!==e.source)return;
+n=now==='watch'?'odyssey':now==='shortlists'?'home':TABS.indexOf(now)>=0?TB[TB.length-1]||'home':trail[trail.length-1]||'home';if(p===1){AN.forEach(function(q){q.finish()});load(n);under=n;f[n].classList.add('was');x._bg=x.style.background;x.style.background='transparent';e.source.postMessage({oscarsPeek:'ok'},'*')}
+else if(under){n=under;under='';x.style.background=x._bg||'';if(p===2){if(now!=='watch'&&TABS.indexOf(now)<0)trail.pop();if(n==='home')trail=[];if(TABS.indexOf(now)>=0)TB.pop();SK=1;show(n,true);SK=0;x.style.background='transparent';setTimeout(function(){x.style.background=x._bg||''},200)}f[n].classList.remove('was')}});
 // where the finger landed, and a head start on that film's pictures
 addEventListener('message',function(e){var d=e.data,r;if(!d||!d.oscarsTap||!now||f[now].contentWindow!==e.source)return;r=f[now].getBoundingClientRect();TAP=[r.left+d.oscarsTap[0]*r.width/390,r.top+d.oscarsTap[1]*r.width/390];if(d.film&&FB[d.film]&&warm!==d.film){warm=d.film;warmed=data(warm)}});
 // a tape coming off the shelf in the shop asks for the front of its box
