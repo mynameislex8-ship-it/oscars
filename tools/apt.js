@@ -20,6 +20,6 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
     await F('debut').locator('.bk').evaluate(e => e.click()); await W(900); await F('debut').locator('.bk').evaluate(e => e.click()); await W(500); ok(t + ' back returns to soon', await on('soon'));
     await F('soon').locator('nav a[href^="Picks"]').tap(); await W(500); await F('picks').locator('[data-i="3"]').tap(); await W(500); await F('picks').locator('[data-a]').first().tap(); await W(700); ok(t + ' pick saved', !!DB['data/users/u1/actress']); await S(6);
     await F('picks').locator('.x').first().tap(); await W(400); await F('picks').locator('nav a[href^="Main"]').tap(); await W(400); ok(t + ' home', await on('home'));
-    await F('home').evaluate(() => { s.scrollTop = cal.offsetTop; }); await W(300); await S(7); await F('home').locator('[data-d="11"]').first().tap(); await W(200); ok(t + ' calendar explains voting', /choose the nominees/.test(await F('home').locator('#now').innerText()));
+    await S(7); ok(t + ' home ends at the envelopes', await F('home').evaluate(() => !document.querySelector('.cal,.nx'))); await F('home').locator('nav a[href^="Soon"]').tap(); await W(600); await F('soon').locator('#gd [data-d="11"]').tap(); await W(700); ok(t + ' calendar explains voting', /choose the nominees/.test(await F('soon').locator('#day').innerText()));
   })); await b.close(); srv.close();
 })();
