@@ -1,22 +1,12 @@
-"the same app for its own web address: gold statue icon, full screen, saves on the phone, works offline"
+"the same app for its own web address: envelope icon, full screen, saves on the phone, works offline"
 import os,shutil,hashlib,json,re
 from PIL import Image,ImageDraw,ImageFilter
 O='site'; shutil.rmtree(O,ignore_errors=True); shutil.copytree('app',O)
-# ---- icon: the statue in its light, on the app's dark red-brown
-def icon(n,pad=.09):
-    N=1024; im=Image.new('RGB',(N,N),'#2b0f0a'); px=Image.new('L',(N,N),0); d=ImageDraw.Draw(px)
-    for r in range(620,0,-4): d.ellipse((512-r,440-r,512+r,440+r),fill=int(255*(1-r/620)**1.5))
-    im.paste(Image.new('RGB',(N,N),'#a8241f'),(0,0),px)
-    ray=Image.new('L',(N,N),0); d=ImageDraw.Draw(ray); import math
-    for k in range(0,32,2):
-        a,b=[2*math.pi*(k+j)/32+.05 for j in(0,1)]; d.polygon([(512,440),(512+1100*math.cos(a),440+1100*math.sin(a)),(512+1100*math.cos(b),440+1100*math.sin(b))],fill=34)
-    im.paste(Image.new('RGB',(N,N),'#ffc545'),(0,0),ray)
-    s=Image.open('home/oscar.webp').convert('RGBA'); h=int(N*(1-2*pad)); s=s.resize((int(s.width*h/s.height),h),Image.LANCZOS); x,y=(N-s.width)//2,int(N*pad)
-    sh=Image.new('L',(N,N),0); sh.paste(s.getchannel('A').point(lambda v:v*150//255),(x,y+16)); im.paste(Image.new('RGB',(N,N),'#160503'),(0,0),sh.filter(ImageFilter.GaussianBlur(20))); im.paste(s,(x,y),s)
-    return im.resize((n,n),Image.LANCZOS)
+# ---- icon: the envelope with the statue in the wax (tools/icons.py draws it, home/sealed.png is the finished picture)
+def icon(n,pad=0): return Image.open('home/sealed.png').convert('RGB').resize((n,n),Image.LANCZOS)
 icon(180).save(O+'/apple-touch-icon.png'); icon(192,.12).save(O+'/icon-192.png'); icon(512,.12).save(O+'/icon-512.png'); icon(64,.04).save(O+'/favicon.png'); icon(512).save('home/icon.png')
 # no start_url: the installed app keeps the address it was added from
-json.dump({'name':'Oscars','short_name':'Oscars','display':'standalone','orientation':'portrait','background_color':'#2b0f0a','theme_color':'#2b0f0a','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'}]},open(O+'/manifest.webmanifest','w'))
+json.dump({'name':'Sealed','short_name':'Sealed','display':'standalone','orientation':'portrait','background_color':'#2b0f0a','theme_color':'#2b0f0a','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'}]},open(O+'/manifest.webmanifest','w'))
 h=open(O+'/index.html').read()
 T=json.load(open('home/tops.json')); G=lambda k:'linear-gradient(90deg,'+','.join(c for i,c in enumerate(T[k]) if not(k=='picks' and i==6))+')'
 SO='linear-gradient(90deg,#14223a 5.9%,'+T['soon'][3]+' 5.9% 94.1%,#14223a 94.1%)'
@@ -49,7 +39,9 @@ SHIM='''<script>
 window.FILMV=1;
 (function(){var K='oscars-app',D={};try{D=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 function keep(){localStorage.setItem(K,JSON.stringify(D))}
-var m=/[#&]saved=([^&]+)/.exec(location.hash);if(m)try{var b=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)}))),n=0;Object.keys(b).forEach(function(k){if(/^[a-z0-9-]{1,80}$/.test(k)&&!D[k]&&b[k]&&typeof b[k]==='object'){D[k]=b[k];n++}});if(n)keep()}catch(e){}
+var m=/[#&]saved=([^&]+)/.exec(location.hash);if(m||!localStorage.getItem(K))localStorage.setItem('sealed','1');
+window.MOVE=function(){return location.href.split('#')[0]+'#saved='+btoa(Array.from(new TextEncoder().encode(JSON.stringify(D)),function(c){return String.fromCharCode(c)}).join('')).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'')};
+if(m)try{var b=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)}))),n=0;Object.keys(b).forEach(function(k){if(/^[a-z0-9-]{1,80}$/.test(k)&&!D[k]&&b[k]&&typeof b[k]==='object'){D[k]=b[k];n++}});if(n)keep()}catch(e){}
 var last=function(p){return p.split('/').pop()};
 window.claude={use:async function(n){if(n==='user')return{id:async function(){return'me'}};if(n==='db')return{collection:function(){return{get:async function(){return{metadata:{fromCache:false},docs:Object.keys(D).map(function(k){return{data:function(){return D[k]}}})}}}},doc:function(p){return{set:async function(v){D[last(p)]=v;keep()}}}};return null}};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
@@ -63,6 +55,13 @@ W.register('sw.js').then(function(r){document.addEventListener('visibilitychange
 // name of each screen'''
 r('<script>\n(function(){\n// name of each screen',SHIM)
 open(O+'/index.html','w').write(h)
+# the app got a new name and icon: whoever has the old icon on the phone gets one card that hands over a link with everything saved
+im=__import__('io').BytesIO(); icon(168).save(im,'WEBP',quality=88); im=__import__('base64').b64encode(im.getvalue()).decode()
+CARD="""<style>.mvc{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgba(23,8,5,.62);opacity:0;transition:opacity .25s}.mvc.in{opacity:1}.mvc>div{width:100%;background:#fff1d6;color:#2b0f0a;padding:28px 24px 36px;transform:translateY(100%);transition:transform .36s cubic-bezier(.2,.8,.2,1)}.mvc.in>div{transform:none}.mvc header{display:flex;gap:18px;align-items:center}.mvc img{width:84px;height:84px;border-radius:19px;flex:none}.mvc h2{font:300 34px/34px Fr,serif;margin:0;letter-spacing:-.01em}.mvc h2 strong{font-weight:800}.mvc p{font-size:16px;line-height:23px;margin:18px 0 0}.mvc ol{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid rgba(43,15,10,.3)}.mvc li{display:flex;gap:14px;font-size:16px;line-height:22px;padding:11px 0;border-bottom:1px solid rgba(43,15,10,.3)}.mvc li b{font:700 22px/22px Fr,serif;width:14px;color:#c01a2b}.mvc button{display:block;text-align:center;justify-content:center;padding:0;width:100%;height:52px;margin-top:20px;background:#c01a2b;color:#fff8ea;font:500 17px/52px Jost,sans-serif;border:0;border-radius:26px}.mvc button+button{margin-top:4px;background:none;color:#2b0f0a;height:44px;line-height:44px;margin-bottom:-12px}</style><script>(function(){var W=parent,L;try{L=W.localStorage;if(W===window||!W.MOVE||L.getItem('sealed')||!(W.STAND||W.navigator.standalone||W.matchMedia('(display-mode: standalone)').matches))return;var a=JSON.parse(L.getItem('sealed-later')||'[]'),day=new Date().toDateString();if(a.length>2||a.indexOf(day)>=0)return}catch(e){return}
+setTimeout(function(){var c=document.createElement('div');c.className='mvc';c.setAttribute('role','dialog');c.setAttribute('aria-label','New name and icon');c.innerHTML='<div><header><img alt="" src="data:image/webp;base64,IMG_"><h2>The app is now called <strong>Sealed</strong></h2></header><p>To get the new icon, add the app to your phone again. This link brings your picks, scores and reviews with it.</p><ol><li><b>1</b>Copy your link and paste it in Safari</li><li><b>2</b>Tap Share, then Add to Home Screen</li><li><b>3</b>Check your picks, then delete the old icon</li></ol><button>Copy my link</button><button>Not now</button></div>';document.getElementById('app').appendChild(c);c.offsetWidth;c.classList.add('in');var b=c.querySelectorAll('button');
+b[0].onclick=function(){var u=W.MOVE(),ok=function(){b[0].textContent='Copied, now paste it in Safari';b[1].textContent='Close'},old=function(){var t=document.createElement('textarea');t.value=u;c.appendChild(t);t.select();document.execCommand('copy');t.remove();ok()};try{W.navigator.clipboard.writeText(u).then(ok,old)}catch(e){old()}};
+b[1].onclick=function(){a.push(day);L.setItem('sealed-later',JSON.stringify(a));c.classList.remove('in');setTimeout(function(){c.remove()},380)}},1600)})()</script>""".replace('IMG_',im)
+q=open(O+'/screens/home.html').read(); i=q.rindex('</body>'); open(O+'/screens/home.html','w').write(q[:i]+CARD+q[i:])
 fs=sorted(os.path.relpath(os.path.join(d,x),O) for d,_,l in os.walk(O) for x in l); v=hashlib.sha256(b''.join(open(O+'/'+x,'rb').read() for x in fs)).hexdigest()[:10]
 open(O+'/sw.js','w').write("const V='oscars-%s',L=%s;\n"%(v,json.dumps(['./']+[x for x in fs if x!='index.html' and not x.startswith('films/')]))+'''self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('oscars-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

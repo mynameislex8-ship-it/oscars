@@ -18,14 +18,14 @@ for k,c in TOP.items(): assert F[k].count('</head>')>=1; F[k]=F[k].replace('</he
 F['home']=F['home'].replace('viewBox="0 0 390 340" width="390" height="340" aria-hidden="true"><defs>','viewBox="0 0 390 340" preserveAspectRatio="none" width="390" height="340" aria-hidden="true"><defs>')
 GES='<script>'+open('tools/gesture.js').read()+'</script>'
 for k in F:
-    if k!='movies': i=F[k].rindex('</body>'); F[k]=F[k][:i]+GES+F[k][i:]
+    i=F[k].rindex('</body>'); F[k]=F[k][:i]+GES+F[k][i:]
 fi=open('app/screens/film.html').read(); i=fi.rindex('</body>') if '</body>' in fi else len(fi); open('app/screens/film.html','w').write(fi[:i]+GES+fi[i:])
 for k,h in F.items(): open(f'app/screens/{k}.html','w').write(h)
 statue=base64.b64encode(open('home/oscar.webp','rb').read()).decode()
 open('app/index.html','w').write('''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oscars</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sealed</title>
 <meta name="claude:search" content="A phone app for the Oscars race: award categories with a drawn poster each, an awards calendar, film pages with ratings, films by mood, films coming soon and your own ranked predictions. Rich theatre look in gold, sapphire, purple and burgundy. Also: Academy Awards tracker, prediction ballot, film diary.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Oscars"><meta name="theme-color" content="#2b0f0a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sealed"><meta name="theme-color" content="#2b0f0a">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2b0f0a}body{transition:background .2s}
 .board{position:fixed;inset:0}
@@ -66,15 +66,15 @@ if(i>=0&&j>=0){z.contentWindow.postMessage({oscarsIn:j>i?1:-1},'*');last=put(z,[
 else if(back){a.classList.add('up');last=put(a,[at(1),at(.86)],240,'cubic-bezier(.3,0,.8,.15)');put(a,[{opacity:1},{opacity:1,offset:.25},{opacity:0}],240,'linear');put(z,[at(1.03),at(1)],320)}
 else{last=put(z,[at(.84),at(1)],380);put(z,[{opacity:0},{opacity:1}],130,'linear');put(a,[at(1),at(1.03)],380)}
 last.addEventListener('finish',end);last.addEventListener('cancel',end)}
-function show(k,back){load(k);if(k===now)return;var old=now;now=k;Object.keys(f).forEach(function(n){f[n].classList.toggle('on',n===k);f[n].tabIndex=n===k?0:-1});if(old)move(old,k,back);if(k==='film')setTimeout(spare,900);document.body.style.background=S[k][1];
+function show(k,back){load(k);if(k===now)return;var old=now;now=k;if(k==='home')TB=[];else if(old&&!back&&TABS.indexOf(old)>=0&&TABS.indexOf(k)>=0)TB.push(old);Object.keys(f).forEach(function(n){f[n].classList.toggle('on',n===k);f[n].tabIndex=n===k?0:-1});if(old)move(old,k,back);if(k==='film')setTimeout(spare,900);document.body.style.background=S[k][1];
 // a film always opens on its poster, whatever was left open; only the way back from Where to watch keeps the details
 if((k==='odyssey'||k==='debut')&&old!=='watch')f[k].contentWindow.postMessage({oscarsShow:0,now:1},'*')}
 addEventListener('message',function(e){var d=e.data;if(!d||typeof d.oscarsScreen!=='string'||!now||f[now].contentWindow!==e.source)return;var z=/^film-([a-z0-9-]+)[.]dc[.]html$/.exec(d.oscarsScreen);if(z){film(z[1]);return}var k=TO[d.oscarsScreen.replace('.dc.html','')];if(!k)return;
 var bk=!!d.back;if(d.back&&trail.length)k=trail.pop();else if(k==='home')trail=[];else if((k==='odyssey'||k==='debut')&&now!=='watch')trail.push(now);show(k,bk)});
 // a page being swiped away: the page before it waits underneath, and takes over without a second move
-var SK=0,under='';addEventListener('message',function(e){var p=e.data&&e.data.oscarsPeek,x=now&&f[now],n;if(p===undefined||p==='ok'||!x||x.contentWindow!==e.source)return;
-n=now==='watch'?'odyssey':now==='shortlists'?'home':trail[trail.length-1]||'home';if(p===1){AN.forEach(function(q){q.finish()});load(n);under=n;f[n].classList.add('was');x._bg=x.style.background;x.style.background='transparent';e.source.postMessage({oscarsPeek:'ok'},'*')}
-else if(under){n=under;under='';x.style.background=x._bg||'';if(p===2){if(now!=='watch')trail.pop();if(n==='home')trail=[];SK=1;show(n,true);SK=0;x.style.background='transparent';setTimeout(function(){x.style.background=x._bg||''},200)}f[n].classList.remove('was')}});
+var SK=0,under='',TB=[];addEventListener('message',function(e){var p=e.data&&e.data.oscarsPeek,x=now&&f[now],n;if(p===undefined||p==='ok'||!x||x.contentWindow!==e.source)return;
+n=now==='watch'?'odyssey':now==='shortlists'?'home':TABS.indexOf(now)>=0?TB[TB.length-1]||'home':trail[trail.length-1]||'home';if(p===1){AN.forEach(function(q){q.finish()});load(n);under=n;f[n].classList.add('was');x._bg=x.style.background;x.style.background='transparent';e.source.postMessage({oscarsPeek:'ok'},'*')}
+else if(under){n=under;under='';x.style.background=x._bg||'';if(p===2){if(now!=='watch'&&TABS.indexOf(now)<0)trail.pop();if(n==='home')trail=[];if(TABS.indexOf(now)>=0)TB.pop();SK=1;show(n,true);SK=0;x.style.background='transparent';setTimeout(function(){x.style.background=x._bg||''},200)}f[n].classList.remove('was')}});
 // where the finger landed, and a head start on that film's pictures
 addEventListener('message',function(e){var d=e.data,r;if(!d||!d.oscarsTap||!now||f[now].contentWindow!==e.source)return;r=f[now].getBoundingClientRect();TAP=[r.left+d.oscarsTap[0]*r.width/390,r.top+d.oscarsTap[1]*r.width/390];if(d.film&&FB[d.film]&&warm!==d.film){warm=d.film;warmed=data(warm)}});
 // a tape coming off the shelf in the shop asks for the front of its box

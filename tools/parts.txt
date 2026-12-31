@@ -407,3 +407,6 @@ tools/tp.js
 tools/tps.sh
 tools/swipe.js
 tools/icons.py
+home/sealed.png
+tools/card.js
+tools/tick.js
