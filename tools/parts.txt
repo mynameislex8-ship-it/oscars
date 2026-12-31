@@ -419,3 +419,8 @@ tools/trcheck.py
 tools/trl.js
 tools/save.js
 tools/copyt.js
+tools/mid.js
+tools/tapem.js
+tools/drp.js
+tools/backup.sh
+tools/menuc.js

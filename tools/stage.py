@@ -103,7 +103,11 @@ let h='';for(const m in MO){const i=MO[m][1],r=l.filter(e=>e[1]==m);if(!r.length
 for(const e of r){if(e===a){const[o,z]=go_(a[2]);h+='';b+=`<${o} class="nx" style="grid-column:span 2;margin:0 0 6px">${po(a[2],176)}<span><span class="k">${a[0]?(/^\d/.test(a[0])?MO[m][0]+' '+a[0]:a[0][0].toUpperCase()+a[0].slice(1)+' '+MO[m][0]):MO[m][0]}</span><h2>${esc(a[2])}</h2>${q(a[2])}<span class="p">${a[3]}</span></span></${z}>`}
 else if(e[2]=='*'){end();b+=/ceremony/.test(e[3])?`<div class="fin" style="grid-column:span 2"><div><b>${e[0]}</b><p>${e[3]}</p></div><i class="osc"></i></div>`:`<div class="tk"><b>${e[0]}</b><span>${e[3]}</span><i class="osc"></i></div>`}else run.push(e)}end();
 h+=`<section class="rm r${i}" style="--dt:${CL[i]}"><svg class="ln" viewBox="0 0 390 260" width="390" height="260" aria-hidden="true"><path d="${LA[i]}"/></svg><h2 class="big">${MO[m][0]}</h2><div class="gd">${b}</div></section>`}
-R.innerHTML=h;document.getElementById('s').scrollTop=0}
+R.innerHTML=h;document.getElementById('s').scrollTop=0;hue()}
+// the menu always has the colour that lies right above it, also halfway through a month
+const NC=[['#2d4a76','#182844','#f3e6c5'],['#74232e','#40121a','#f3e6c5'],['#d3b86f','#a98c47','#14223a']],hx=(c,i)=>parseInt(c.substr(1+2*i,2),16);
+function hue(){const s=document.getElementById('s'),v=document.querySelector('nav'),y=s.scrollTop+v.offsetTop;let m=null,t=0;for(const e of R.children){const o=R.offsetTop+e.offsetTop;if(!m||o<=y){m=e;t=Math.max(0,Math.min(1,(y-o)/e.offsetHeight))}}if(!m)return;const[a,b,k]=NC[+m.className.slice(-1)];v.style.setProperty('--nb','rgb('+[0,1,2].map(i=>Math.round(hx(a,i)+(hx(b,i)-hx(a,i))*t)).join()+')');v.style.setProperty('--ni',k)}
+document.getElementById('s').addEventListener('scroll',hue,{passive:true});addEventListener('resize',hue);
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>show(b.dataset.k));show(location.hash=='#h'?'h':'c');'''
 page=H.page(scss,sbody,sjs,'Coming soon',{x[2] for x in E.CIN+E.HOM})
 if 'display:block;flex:none;height:var(--h)' not in page: page=page.replace('</style>',H.OSC+'</style>',1)
