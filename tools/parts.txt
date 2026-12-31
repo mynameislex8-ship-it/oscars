@@ -406,3 +406,4 @@ tools/ges.js
 tools/tp.js
 tools/tps.sh
 tools/swipe.js
+tools/icons.py
