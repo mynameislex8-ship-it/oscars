@@ -410,3 +410,12 @@ tools/icons.py
 home/sealed.png
 tools/card.js
 tools/tick.js
+tools/posters.js
+tools/trailers.py
+tools/trailers.json
+tools/lookfor.js
+tools/pick.py
+tools/trcheck.py
+tools/trl.js
+tools/save.js
+tools/copyt.js

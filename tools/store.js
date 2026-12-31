@@ -66,12 +66,13 @@ function show(w){w.postMessage({oscarsMine:'data',mine:Object.assign({},held,mar
 async function put(f){
   await load;
   if(!ok||mbusy[f])return;
-  mbusy[f]=true;
+  mbusy[f]=true;var good=true;
   while(f in mnext){
-    var v=mnext[f];delete mnext[f];
-    for(var i=0;i<3;i++){try{await hold(f,v);break}catch(e){await new Promise(function(r){setTimeout(r,1000)})}}
+    if(!window.FILMV)await new Promise(function(r){setTimeout(r,500)});
+    var v=mnext[f];delete mnext[f];good=false;
+    for(var i=0;i<3;i++){try{await hold(f,v);good=true;break}catch(e){await new Promise(function(r){setTimeout(r,1000)})}}
   }
-  mbusy[f]=false;
+  mbusy[f]=false;mine().forEach(function(x){x.contentWindow.postMessage({oscarsMine:'saved',film:f,ok:good},'*')});
 }
 window.addEventListener('message',function(e){
   var d=e.data;
@@ -79,9 +80,9 @@ window.addEventListener('message',function(e){
   if(!mine().some(function(x){return x.contentWindow===e.source}))return;
   if(d.oscarsMine==='get'){var w=e.source;show(w);load.then(function(){show(w)});return}
   if(typeof d.film!=='string'||!/^[a-z0-9-]{1,60}$/.test(d.film)||!d.v||typeof d.v!=='object')return;
-  marks[d.film]=mnext[d.film]={w:!!d.v.w,l:!!d.v.l,b:!!d.v.b,t:String(d.v.t||'').slice(0,2000)};
+  marks[d.film]=mnext[d.film]={w:!!d.v.w,l:!!d.v.l,b:!!d.v.b,t:String(d.v.t===undefined?((marks[d.film]||held[d.film]||{}).t||''):d.v.t).slice(0,2000)};
   mine().forEach(function(x){if(x.contentWindow!==e.source)show(x.contentWindow)});
-  put(d.film);
+  if(d.v.t===undefined&&!ok)load.then(function(){var m=marks[d.film],h=held[d.film];if(m&&h&&!m.t&&h.t){m.t=h.t;mnext[d.film]=m}put(d.film)});else put(d.film);
 });
 window.addEventListener('message',function(e){
   var d=e.data;

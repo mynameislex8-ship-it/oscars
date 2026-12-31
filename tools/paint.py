@@ -10,7 +10,7 @@ Project Hail Mary|b3560f|f9d67c
 Possible Love|2d6390|cfe2f4
 I Play Rocky|efefed|141414
 Digger|d0430e|fbe6cf
-Elsinore|8a5527|f0d3a3
+Elsinore|7a4a72|f9cfb4
 All of a Sudden|46609c|e2d3f5
 Dune: Part Three|f4be59|542a15
 Club Kid|b8336e|f9d712
@@ -40,17 +40,17 @@ Minotaur|5c6580|dfe3ee
 Ben’Imana|1f3466|f2b56b
 Coward|3f6470|f2d236
 Filipiñana|3f6aa3|ecf02a
-Adult Supervision|2f5f8c|f0cba8
+Adult Supervision|dba11c|2c2312
 The Dreamed Adventure|eab760|1c3a3a
 Once upon a Time in the Middle East|a3262a|f3ddb8
 Rehearsals for a Revolution|c3dfdf|9c1f0a
 Woman Unknown|9d0706|eccaa6
-NAZA|322e29|f0ede6
+NAZA|4a5058|f3ead8
 Once upon a Time in Harlem|97401a|bfdcb0
 American Doctor|f6db99|4e3621
 Steal This Story, Please!|3c5a3a|f2e0cc
 Ask E. Jean|2c3a66|e9e7ea
-The Bend in the River|b34a2a|f6cfae
+The Bend in the River|7d5236|f6d9ae
 Birds of War|66bfcf|7d122c
 14th|e1e0dc|141414
 A Fox under a Pink Moon|1f5264|eab0ac

@@ -37,13 +37,19 @@ setInterval(strip,60);""".replace('MO_',T['moods'][6]).replace('MV_',T['movies']
 SHIM='''<script>
 // saving on this phone only; nothing is sent anywhere
 window.FILMV=1;
-(function(){var K='oscars-app',D={};try{D=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
-function keep(){localStorage.setItem(K,JSON.stringify(D))}
+(function(){var K='oscars-app',D=read(),DB=null;
+function read(){try{var o=JSON.parse(localStorage.getItem(K));return o&&typeof o==='object'?o:{}}catch(e){try{localStorage.setItem(K+'-broken-'+Date.now(),localStorage.getItem(K))}catch(x){}return{}}}
+// two saved states become one: the newer entry wins, and a written review never gives way to an empty one unless the person emptied it (gone)
+function text(v){return v&&v.mine&&v.mine.t||''}
+function join(b){var n=0;Object.keys(b||{}).forEach(function(k){var x=b[k],y=D[k];if(!/^[a-z0-9-]{1,80}$/.test(k)||!x||typeof x!=='object')return;if(!y){D[k]=x;n++;return}var w=(x.at||0)>(y.at||0)?x:y,l=w===x?y:x;if(text(l)&&!text(w)&&w.mine&&!w.gone){w.mine.t=text(l);if(w===y)n++}if(w===x){D[k]=x;n++}});return n}
+function second(){if(!DB)return Promise.resolve();return new Promise(function(r){try{var t=DB.transaction('k','readwrite');t.objectStore('k').put(JSON.parse(JSON.stringify(D)),'all');t.oncomplete=t.onerror=t.onabort=r}catch(e){r()}})}
+function keep(){var s=JSON.stringify(D);localStorage.setItem(K,s);if(localStorage.getItem(K)!==s)throw new Error('not saved')}
+var ready=new Promise(function(r){var z=setTimeout(r,2500);function end(){clearTimeout(z);r()}try{var q=indexedDB.open('sealed-copy',1);q.onupgradeneeded=function(){q.result.createObjectStore('k')};q.onerror=end;q.onsuccess=function(){DB=q.result;var g=DB.transaction('k').objectStore('k').get('all');g.onerror=end;g.onsuccess=function(){try{if(join(g.result))keep()}catch(e){}second();end()}}}catch(e){end()}});
 var m=/[#&]saved=([^&]+)/.exec(location.hash);if(m||!localStorage.getItem(K))localStorage.setItem('sealed','1');
 window.MOVE=function(){return location.href.split('#')[0]+'#saved='+btoa(Array.from(new TextEncoder().encode(JSON.stringify(D)),function(c){return String.fromCharCode(c)}).join('')).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'')};
-if(m)try{var b=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)}))),n=0;Object.keys(b).forEach(function(k){if(/^[a-z0-9-]{1,80}$/.test(k)&&!D[k]&&b[k]&&typeof b[k]==='object'){D[k]=b[k];n++}});if(n)keep()}catch(e){}
+if(m)try{if(join(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)})))))keep()}catch(e){}
 var last=function(p){return p.split('/').pop()};
-window.claude={use:async function(n){if(n==='user')return{id:async function(){return'me'}};if(n==='db')return{collection:function(){return{get:async function(){return{metadata:{fromCache:false},docs:Object.keys(D).map(function(k){return{data:function(){return D[k]}}})}}}},doc:function(p){return{set:async function(v){D[last(p)]=v;keep()}}}};return null}};
+window.claude={use:async function(n){if(n==='user')return{id:async function(){return'me'}};if(n==='db')return{collection:function(){return{get:async function(){await ready;return{metadata:{fromCache:false},docs:Object.keys(D).map(function(k){return{data:function(){return D[k]}}})}}}},doc:function(p){return{set:async function(v){join(read());var o=D[last(p)],x=Object.assign({},v,{at:Date.now()});if(x.mine&&!text(x)&&(text(o)||o&&o.gone))x.gone=1;D[last(p)]=x;keep();second()}}}};return null}};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 // a newer version replaces the app, never what is saved: at once just after opening, otherwise the next time the app is left or opened
 if('serviceWorker'in navigator){var W=navigator.serviceWorker,had=!!W.controller,t0=Date.now(),fresh=false,go=function(){if(fresh){fresh=false;location.reload()}};

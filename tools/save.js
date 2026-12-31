@@ -1,0 +1,15 @@
+// a review is really typed, the app is left or killed at different moments, and a newer version arrives: nothing may be lost. node tools/save.js
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os');(async()=>{let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,v?'':x||'')};
+const one=async(film,how,from,to)=>{let root=from;const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0].replace('/oscars/','/');fs.readFile(path.join(root,u==='/'?'index.html':u),(e,d)=>{r.writeHead(e?404:200,{'content-type':{'.js':'text/javascript','.png':'image/png','.json':'application/json'}[path.extname(u)]||'text/html'});r.end(d)})}).listen(0);
+const dir=fs.mkdtempSync(os.tmpdir()+'/sv-'),U='http://localhost:'+srv.address().port+'/oscars/';const go=()=>chromium.launchPersistentContext(dir,{viewport:{width:393,height:852},hasTouch:true,isMobile:true});
+let c=await go(),p=c.pages()[0];const on=js=>p.evaluate(js=>document.querySelector('iframe.on').contentWindow.eval(js),js),open=async()=>{await on(`parent.postMessage({oscarsScreen:'${film}.dc.html'},'*')`);await p.waitForTimeout(2000)};
+await p.goto(U);await p.waitForTimeout(4500);await open();await on('glide(D)');await p.waitForTimeout(900);
+const F=()=>p.frames().find(f=>f.url().includes(film==='Debut'?'debut':film==='Poster'?'odyssey':'film.html')&&f!==p.mainFrame());let fr=null;for(const f of p.frames())if(await f.evaluate(()=>window.frameElement&&window.frameElement.classList.contains('on')).catch(()=>0))fr=f;
+await fr.locator('[data-r="4"]').first().dispatchEvent('click');await fr.locator('textarea').focus();await p.keyboard.type('great movie, really',{delay:15});
+if(how==='wait')await p.waitForTimeout(1500);if(how==='home'){await on("parent.postMessage({oscarsScreen:'Main.dc.html'},'*')");await p.waitForTimeout(1000)}
+if(how==='kill'){await p.waitForTimeout(150)}
+const s0=await p.evaluate(()=>localStorage.getItem('oscars-app'));await p.waitForTimeout(how==='kill'?0:300);await c.close();root=to;
+for(const step of['reopened','opened again after the update']){c=await go();p=c.pages()[0];await p.goto(U);await p.waitForTimeout(9500);await open();const r=await on("JSON.stringify([me.r,me.t,document.querySelector('textarea').value])").catch(e=>e.message.slice(0,90));ok(`${film}, ${how}, ${step}`,r===JSON.stringify([4,'great movie, really','great movie, really']),r+' | saved: '+await p.evaluate(()=>localStorage.getItem('oscars-app'))+' | before: '+s0);await c.close()}
+srv.close();fs.rmSync(dir,{recursive:true,force:true})};
+const J=[['film-la-bola-negra','wait'],['film-la-bola-negra','home'],['film-la-bola-negra','kill'],['Debut','wait'],['Poster','kill'],['film-the-further-mis-adventures-of-cliff-booth','wait']];
+await Promise.all(J.slice(0,3).map(j=>one(...j,process.argv[2]||'old/site','site')));await Promise.all(J.slice(3).map(j=>one(...j,process.argv[2]||'old/site','site')));console.log(bad,'faults');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})

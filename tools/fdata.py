@@ -8,7 +8,7 @@ Project Hail Mary|.67|.3|A science teacher wakes up alone on a spaceship. He is 
 Possible Love|o|.16|Four strangers cross paths by chance. What grows between them shakes the relationships they already have.
 I Play Rocky|.73|.4|A struggling actor writes the greatest underdog story of all, then has to fight for the right to play Rocky himself.
 Digger|o|.62|The most powerful man in the world sets off a disaster, then races to prove he is the one who can save everybody.
-Elsinore|s|.35|The true story of Ian Charleson, a gifted actor who steps on stage as Hamlet while facing his own mortality.
+Elsinore|o|.35|The true story of Ian Charleson, a gifted actor who steps on stage as Hamlet while facing his own mortality.
 All of a Sudden|o|.62|Two scholars write to each other about chance and risk. When one of them falls ill, the letters become something far closer.
 Dune: Part Three|o|.74|Paul Atreides is Emperor now. Plots close in and a holy war spreads across the galaxy, in a future only he can see.
 Club Kid|.82|.42|A New York party promoter lives for the night, until the ten-year-old son he never knew about turns up at his door.
@@ -43,12 +43,12 @@ The Dreamed Adventure|s|.35|On Bulgaria’s border, a man looks for a fuel-smugg
 Once upon a Time in the Middle East|s|.3|Xu Fu is head chef of the Dragon Restaurant, a Chinese kitchen in the Middle East that feeds everyone who comes through the door.
 Rehearsals for a Revolution|o|.5|Pegah Ahangarani tells her own life, and more than 40 years of Iran, through five people who taught her to resist.
 Woman Unknown|.65|.45|Marie was the housekeeper. Now she is planning a grand dinner for her engagement to the master of the house, and her past is coming too.
-NAZA|.75|.35|Filmed at night from the rooftops of Tel Aviv, an investigation into the systems behind the bombing of Gaza.
+NAZA|s|.35|Filmed at night from the rooftops of Tel Aviv, an investigation into the systems behind the bombing of Gaza.
 Once upon a Time in Harlem|o|.62|In 1972 William Greaves brought the last stars of the Harlem Renaissance together for one party, and filmed all of it.
 American Doctor|o|.68|Three American doctors work in a hospital in Gaza under siege, then go home to speak up for the patients they left behind.
 Steal This Story, Please!|s|.35|Journalist Amy Goodman has reported from the world’s hardest places for decades. This is the story behind Democracy Now!
 Ask E. Jean|s|.35|From Miss Cheerleader USA to fearless columnist: the life of E. Jean Carroll, told with her own sharp wit.
-The Bend in the River|.78|.6|Robb Moss has filmed the same five friends for almost fifty years. The young river guides are now in their seventies.
+The Bend in the River|s|.6|Robb Moss has filmed the same five friends for almost fifty years. The young river guides are now in their seventies.
 Birds of War|o|.75|A journalist from Lebanon and a cameraman from Syria fall in love, through 13 years of revolution, war and exile.
 14th|.62|.3|Ava DuVernay asks scholars and lawmakers one question: who gets to belong in America? The answer starts with the 14th Amendment.
 A Fox under a Pink Moon|o|.25|Soraya is 16, an artist from Afghanistan. For five years she has been trying to leave Iran and reach her mother in Austria.
@@ -63,7 +63,7 @@ Paper Tiger|.71|.35|Two brothers chase the American Dream and end up in a scheme
 Queen at Sea|o|.75|An older woman is losing her words to dementia. Her husband and her daughter both want what is best for her, and cannot agree on it.
 Your Mother Your Mother Your Mother|o|.2|A deeply religious hitman in Houston loses his wife, and will do anything to keep his children safe.
 Behemoth!|s|.35|A musician from a family of musicians comes home to Los Angeles. A love letter to the music of the movies.
-Backrooms|o|.32|A gap of light opens in an architect’s basement. Behind it is a yellow maze that does not want to end.
+Backrooms|s|.32|A gap of light opens in an architect’s basement. Behind it is a yellow maze that does not want to end.
 Wuthering Heights|.67|.2|On the Yorkshire moors, Cathy and Heathcliff love each other in a way that destroys everything around them.
 I Love Boosters|o|.15|A crew of shoplifters takes on a ruthless fashion queen, one stolen outfit at a time.
 Michael|o|.2|From the smallest voice of the Jackson 5 to the biggest star in the world: the early life of Michael Jackson.
@@ -92,5 +92,5 @@ W0={'The Only Living Pickpocket in New York':396,'Heart of the Beast':396,'To Ho
 TYPE={'Adult Supervision','Once upon a Time in the Middle East'} # their lettering is not in English: set in the app's own type
 FLAT={'I Play Rocky','Being Heumann','Remake','Once upon a Time in Harlem','Paper Tiger','The Eyes of Ghana'} # lettering too dark for the page: one light colour
 # a clean still in place of a poster full of names, awards and slogans: where in the still the picture is cut (0-1)
-STILL={'La Bola Negra': 0.45, 'You Can See Everything': 0.42, 'Fjord': 0.4, 'Ben’Imana': 0.5, 'The Dreamed Adventure': 0.64, 'To Hold a Mountain': 0.74, 'Maserati: The Brothers': 0.57, 'The Only Living Pickpocket in New York': 0.66, 'Rose': 0.62, 'Wildwood': 0.36, 'Heart of the Beast': 0.68}
-W0.update({'Michael':392,'American Doctor':392})
+STILL={'Minotaur':.37,'Backrooms':.80,'Maserati: The Brothers':.63,'NAZA':.5,'The Bend in the River':.47,'One in a Million':.655,'La Bola Negra': 0.45, 'You Can See Everything': 0.42, 'Fjord': 0.4, 'Ben’Imana': 0.5, 'The Dreamed Adventure': 0.64, 'To Hold a Mountain': 0.74, 'The Only Living Pickpocket in New York': 0.66, 'Rose': 0.62, 'Wildwood': 0.36, 'Heart of the Beast': 0.68}
+W0.update({'Elsinore':391,'Michael':392,'American Doctor':392})
