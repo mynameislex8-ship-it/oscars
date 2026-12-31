@@ -30,4 +30,4 @@ I={
 }
 JS="const CI="+json.dumps(I)+""";const seal=(i,n=44,disc=0)=>`<span class="ci" aria-hidden="true" style="width:${n}px;height:${n}px${disc?';background:#253b5c':''}"><svg width="${disc?n*.6:n*.8}" height="${disc?n*.6:n*.8}" viewBox="0 0 24 24">${CI[D[i].c]||CI[D[i].c.replace('Best ','')]}</svg></span>`;
 """
-CSS=".ci{flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}.ci svg{fill:none;stroke:#bda15b;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.ci .f{fill:#bda15b;stroke:none}\n.sheet.bl{background:#253b5c;color:#fff8ea}.sheet.bl .row{border-color:rgba(255,248,234,.2)}.sheet.bl .x{background:#19283e;color:#fff8ea}.sheet.bl :focus-visible{outline-color:#bda15b}\n"
+CSS=".ci{flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center}.ci svg{fill:none;stroke:#bda15b;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.ci .f{fill:#bda15b;stroke:none}\n.sheet.bl{background:#253b5c;color:#fff8ea}.sheet.bl .row{border-color:rgba(255,248,234,.2)}.sheet.bl :focus-visible{outline-color:#bda15b}\n"

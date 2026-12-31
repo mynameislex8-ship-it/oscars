@@ -25,7 +25,8 @@ nav{position:absolute;left:0;right:0;bottom:0;height:88px;padding:12px 24px 0;di
 nav a{flex:1;white-space:nowrap;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;border:1px solid #8f4c2e;background:#2b0f0a}nav a.on{background:#ffc06a;border-color:#ffc06a;color:#2b0f0a}
 .sheet{position:absolute;inset:0;z-index:9;background:#2b0f0a;transform:translateY(100%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;overflow-y:auto;padding:28px 24px 48px}
 .sheet.in{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-.x{position:sticky;top:0;float:right;width:44px;height:44px;border-radius:22px;background:#4a1d12;display:flex;align-items:center;justify-content:center;z-index:2;margin:-6px -6px 0 0}
+/* one close sign in the whole app, drawn like the back arrow: a thin line, no circle, its edge exactly 24 from the side */
+.x{position:sticky;top:2px;float:right;width:44px;height:44px;background:none;display:flex;align-items:center;justify-content:center;z-index:6;margin:2px -15px 0 0}.x svg{position:relative}.sheet:not(.bl)>.x+h2{position:relative;top:4px}.x:before{content:"";position:absolute;right:-9px;top:calc(-30px - var(--ut,0px));width:390px;height:calc(98px + var(--ut,0px));background:linear-gradient(var(--xs,#2b0f0a) 62%,transparent);opacity:0;transition:opacity .2s;pointer-events:none}.sc .x:before{opacity:1}.x:focus{outline:0}.kb .x:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 .sheet h2{font-size:42px;line-height:1;padding-right:50px;margin-bottom:22px;text-wrap:balance}
 .sheet h2:not(:first-of-type){margin-top:44px;padding-top:28px;border-top:1px solid #7a3b22}
 .lab{font:italic 400 21px/26px 'Instrument Serif',serif;color:#ffc06a;margin:26px 0 8px;display:flex;justify-content:space-between;align-items:baseline}.lab:first-of-type{margin-top:0}
@@ -44,7 +45,7 @@ function po(f,w,st=''){if(IMG[f])return `<span class="po" style="--w:${w}px;${st
 const h=hs(f),p=PAL[h%10],L=Math.max(...f.split(/[ -]/).map(x=>x.length)),k=Math.min(.21,1.72/L,f.length>26?.125:f.length>16?.155:1);
 return `<span class="po" style="--w:${w}px;--b:${p[0]};--f:${p[1]};--k:${k};${st}"><svg viewBox="0 0 100 148" preserveAspectRatio="none" aria-hidden="true">${ART[(h>>>5)%7](p[2])}</svg><b>${esc(f)}</b></span>`}
 const top3=c=>{const u=[...new Set([...c.p,...c.r].map(i=>i.f))];return u.slice(0,3)};
-const X='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const X='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('sheet'))t.classList.toggle('sc',t.scrollTop>24)},true);addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('kb')});
 const person=c=>['Director','Actor','Actress','Supporting Actor','Supporting Actress'].includes(c.c);
 const main=i=>i.n&&!/^[A-Z][a-z]+( [A-Z][a-z]+)?$/.test(i.n)||i.per?i.n:i.f;
 const T=(c,i)=>person(c)||c.c=='Original Song'?[i.n,i.f]:[i.f,i.n||''];

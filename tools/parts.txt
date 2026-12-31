@@ -424,3 +424,9 @@ tools/tapem.js
 tools/drp.js
 tools/backup.sh
 tools/menuc.js
+tools/ident.js
+tools/wear.py
+tools/tapeperf.js
+vhs/wear-0.webp
+vhs/wear-1.webp
+vhs/wear-2.webp
