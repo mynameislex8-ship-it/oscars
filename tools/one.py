@@ -4,7 +4,7 @@ import home as H, motif as m, details as DT, detail as DD_
 D=349
 CSS=DD_.small('''*{box-sizing:border-box;scrollbar-width:none;-webkit-tap-highlight-color:transparent}*::-webkit-scrollbar{display:none}body{margin:0;background:var(--bg)}button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}a{color:inherit;text-decoration:none}h1,h2,h3,p,ul{margin:0;padding:0;font-weight:400;list-style:none}
 :focus-visible{outline:2px solid var(--am);outline-offset:2px}
-#scr{width:390px;height:100vh;height:100dvh;position:relative;overflow:hidden auto;background:var(--bg);color:var(--cr);font:400 15px/22px Jost,sans-serif;scroll-snap-type:y mandatory}
+#scr{width:390px;height:100vh;height:100dvh;position:relative;overflow:hidden auto;background:var(--bg);color:var(--cr);font:400 15px/22px Jost,sans-serif}
 .flow{position:relative;height:calc(DDpx + 100vh);height:calc(DDpx + 100dvh);margin-top:calc(-1*var(--d,0px))}
 .sn{position:absolute;left:0;width:1px;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}.s0{top:min(0px,var(--d,0px));height:1px}.s1{top:DDpx;bottom:0}
 .pin{position:absolute;left:0;top:min(0px,var(--d,0px));width:390px;height:calc(973px + 2*max(0px,-1*var(--d,0px)));pointer-events:none}
@@ -165,7 +165,7 @@ body:after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;back
 #cast .pat{opacity:.13;-webkit-mask-image:linear-gradient(180deg,#000 280px,transparent 400px)!important;mask-image:linear-gradient(180deg,#000 280px,transparent 400px)!important}
 /* one page, one scroll: the details simply stand below the poster */
 .flow{display:flow-root;height:auto!important;min-height:calc(DDpx + 100vh);min-height:calc(DDpx + 100dvh)}.de{position:relative!important;top:0!important;margin-top:DDpx;height:auto!important}.car{height:auto!important;overflow:visible!important}.pin{height:calc(959px + 2*max(0px,-1*var(--d,0px)))}.pin.up{height:auto!important;bottom:0}.hw{position:sticky;top:0;height:0}.de .car>#story{background:none!important}.flow>.tx{bottom:auto}
-.k0 .s1,.k1 .s0{scroll-snap-align:none}.det .s1{scroll-snap-stop:normal}
+.s0,.s1{display:none}#scr{overscroll-behavior:none}#scr:not(.at),#scr:not(.at) *{touch-action:none}.at .flow{margin-top:-DDpx}.flow>.tx,.by,.lg,.me,.de{will-change:transform}
 /* my diary entry: poster, verdict that follows the stars, and a review written straight on the page */
 #you .bd{padding-top:44px!important}.dia{display:grid;grid-template-columns:128px 1fr;gap:20px;align-items:center}.dpo{position:relative;height:190px;border-radius:6px;background:center/cover;box-shadow:0 0 0 1px rgba(255,246,222,.22),0 14px 24px -8px rgba(0,0,0,.7)}
 .dia .vd{font:250 34px/35px Fr,serif;letter-spacing:-.015em;margin:0;min-height:70px;display:flex;flex-direction:column;justify-content:flex-end}.dia .vd strong{font-weight:800;display:block}
@@ -182,47 +182,52 @@ PNG=lambda n:'data:image/webp;base64,'+base64.b64encode(open(f'home/{n}.webp','r
 CSS=H.FONTS+H.OSC+CSS.replace('DD',str(D)).replace('NOISE_',DD_.NOISE).replace('CC_',PNG('critics')).replace('GG_',PNG('globe'))
 JS=r'''
 let D=DD;const S=document.getElementById('scr'),$=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],calm=matchMedia('(prefers-reduced-motion: reduce)'),say=m=>parent!==window&&parent.postMessage(m,'*');
-let gl=0,force='',me={w:false,l:false,b:false,t:'',r:0};
+let me={w:false,l:false,b:false,t:'',r:0};
 // ---- the way from poster to details
 // every moving part is placed here, on each frame: browsers' own scroll-linked motion can leave a part behind on the way back
 const im=$('.pin .shot .im'),fd=$('.pin .fd'),n01=v=>Math.min(1,Math.max(0,v)),num=n=>(S.style.getPropertyValue(n)||getComputedStyle(S).getPropertyValue(n)).match(/-?[\d.]+(e-?\d+)?/g).map(Number);let A=null,B=null,off=0;
-let pos=0,vel=0;const flow=$('.flow'),PARTS=$$('#story .bd>*'),nm=$('.hud .nm'),strip=$('.po'),sm=(a,b,v)=>{v=n01((v-a)/(b-a));return v*v*(3-2*v)},out=(a,b,v)=>1-Math.pow(1-n01((v-a)/(b-a)),3);
-function draw(){if(!A)return;const p=n01((gl?pos:S.scrollTop)/D),m=A.map((a,i)=>a+(B[i]-a)*p);im.style.transform=`translate(${m[0]}px,${m[1]}px) scale(${m[2]})`;fd.style.transform=`translateY(${off*p}px)`;
+let at=false,run=0;const flow=$('.flow'),txE=$('.flow>.tx'),byE=$('.by'),lgE=$('.lg'),meE=$('.me'),deE=$('.de'),carE=$('.car'),PARTS=$$('#story .bd>*'),nm=$('.hud .nm'),strip=$('.po'),sm=(a,b,v)=>{v=n01((v-a)/(b-a));return v*v*(3-2*v)},out=(a,b,v)=>1-Math.pow(1-n01((v-a)/(b-a)),3);
+// poster and details are two resting places. OWN: the poster shows its own title, so the lettering waits for the details
+let OWN=false,PUSH=0,LH=0;
+function look(p,inDetails){const m=A.map((a,i)=>a+(B[i]-a)*p),sh=inDetails?D*(1-p):-D*p,up=v=>`translateY(${v.toFixed(2)}px)`,still=calm.matches;
   // the poster's own lines leave first, then the details arrive one after the other
-  strip.style.opacity=1-sm(.02,.34,p);strip.style.transform=p&&p<1&&!calm.matches?`translateY(${-18*sm(0,.34,p)}px)`:'';
-  nm.style.opacity=sm(.7,.96,p);
-  PARTS.forEach((e,i)=>{const a=.3+Math.min(i,4)*.08,b=a+.38,o=p>=1?1:sm(a,b,p);e.style.opacity=o===1?'':o;e.style.transform=p>=1||calm.matches||p<=0?'':`translateY(${(1-out(a,b,p))*(30+i*12)}px)`})}
+  return [[im,`translate(${m[0].toFixed(3)}px,${m[1].toFixed(3)}px) scale(${m[2].toFixed(5)})`],[fd,up(off*p+PUSH*(1-p))],[txE,up(sh)],[meE,up(sh)],[deE,up(sh)],[byE,up(sh+(OWN?(LH+13)*(1-p):0))],[lgE,up(sh),OWN?sm(.2,.62,p):1],[strip,up(sh-(still?0:18*sm(0,.34,p))),1-sm(.02,.34,p)],[nm,'none',sm(.7,.96,p)],
+   ...PARTS.map((e,i)=>{const a=.3+Math.min(i,4)*.08,b=a+.38;return[e,still?'none':up((1-out(a,b,p))*(30+i*12)),sm(a,b,p)]})]}
+function draw(){if(!A||run)return;for(const[e,t,o]of look(at?1:0,at)){e.style.transform=t;if(o!==undefined)e.style.opacity=o}S.classList.toggle('on0',!at)}
 // the lights come up on the Oscar as it enters, and the curtain hangs a little further back
-const st=$('#oscars .pic'),stS=$('#oscars');let stY=0,vh=0,sH=0,SY=[];const meas=()=>{stY=stS.offsetTop;vh=S.clientHeight;sH=S.scrollHeight;SY=[...$('.car').children].map(x=>x.offsetTop)};
+const st=$('#oscars .pic'),stS=$('#oscars');let stY=0,vh=0,sH=0,SY=[];const meas=()=>{stY=stS.offsetTop;vh=S.clientHeight;sH=S.scrollHeight-(at?0:D);SY=[...carE.children].map(x=>x.offsetTop)};
 function stage(){if(!vh)meas();const top=stY-car.scrollTop;if(top>vh||top<-620)return;st.style.opacity=.25+.75*sm(0,1,(vh-top)/(vh*.72));st.style.transform=calm.matches?'':`translateY(${(Math.max(0,vh-top)*.045).toFixed(2)}px)`}
-['pageshow','focus'].forEach(t=>addEventListener(t,()=>where()));document.addEventListener('visibilitychange',()=>where());S.addEventListener('scrollend',()=>where());
-function where(){const y=S.scrollTop,at=y>D*.5;draw();if(S.classList.contains('at')!==at){S.classList.toggle('at',at);$('.po').inert=at;$('.de').inert=$('.hud').inert=!at;$('.bk').setAttribute('aria-label',at?'Back to the poster':'Home')}mark()}
-// "car" is the part of the one scroll that lies below the poster
-const carE=$('.car'),car={get scrollTop(){return Math.max(0,S.scrollTop-D)},set scrollTop(v){if(v>0||S.scrollTop>D)S.scrollTop=D+Math.max(0,v)},get clientHeight(){return S.clientHeight},get scrollHeight(){return S.scrollHeight-D},scrollTo(o){S.scrollTo({top:D+Math.max(0,o.top),behavior:o.behavior})},scrollBy(o){S.scrollTo({top:Math.max(D,S.scrollTop+o.top),behavior:o.behavior})},addEventListener(...a){S.addEventListener(...a)}};
+// going to rest in one of the two places: below the poster the page simply begins with the details, so no scroll can ever slip back to the poster
+function rest(a){at=a;S.classList.toggle('at',a);S.scrollTop=0;strip.inert=a;deE.inert=$('.hud').inert=!a;$('.bk').setAttribute('aria-label',a?'Back to the poster':'Home');draw();mark();stage()}
+// the way between them is worked out once and then played by the phone's own graphics, without a single line of code on the way
+function glide(to,v0=2.5){const a=to>0;if(run){run.next=a;return}if(a===at){if(a&&S.scrollTop>0)S.scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});return}
+  if(!A||calm.matches||!S.animate)return rest(a);const deep=at&&S.scrollTop>6,go=()=>{const W=12.5,T=.56,N=34,f=t=>1+(-1+(v0-W)*t)*Math.exp(-W*t),e=f(T),K=new Map();
+    for(let k=0;k<=N;k++){const q=Math.min(1,Math.max(0,f(T*k/N)/e)),fr=look(a?q:1-q,at);for(const[el,t,o]of fr){let r=K.get(el);if(!r)K.set(el,r=[]);r.push(o===undefined?{transform:t}:{transform:t,opacity:o})}}
+    const an=[...K].map(([el,k])=>el.animate(k,{duration:T*1000,easing:'linear',fill:'both'}));S.classList.toggle('on0',!a);let done=false;const end=()=>{if(done)return;done=true;const n=run.next;run=0;rest(a);an.forEach(x=>x.cancel());carE.style.opacity='';if(n!==undefined&&n!==a)glide(n?D:0)};run={next:run.next};an[0].onfinish=end;setTimeout(end,T*1000+120)};
+  run={};if(!deep)return go();
+  // from far down: the text fades first, then the poster comes back
+  const o=carE.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out',fill:'both'});let w=0;const n=()=>{if(w)return;w=1;carE.style.opacity=0;o.cancel();S.scrollTop=0;go()};o.onfinish=n;setTimeout(n,200)}
+['pageshow','focus'].forEach(t=>addEventListener(t,()=>where()));document.addEventListener('visibilitychange',()=>where());
+function where(){if(!run){draw();mark()}}
+const car={get scrollTop(){return at?Math.max(0,S.scrollTop):0},set scrollTop(v){if(at)S.scrollTop=Math.max(0,v)},get clientHeight(){return S.clientHeight},get scrollHeight(){return S.scrollHeight-(at?0:D)},scrollTo(o){if(at)S.scrollTo({top:Math.max(0,o.top),behavior:o.behavior})},scrollBy(o){if(at)S.scrollBy(o)}};
 const SC=[...carE.children],NAMES=['Story','You','Oscars','Cast'];let ci=0;
 new ResizeObserver(()=>{meas();mark()}).observe(carE);
-function mark(){if(!vh)meas();const y=S.scrollTop,t=Math.max(0,y-D),at=t+(t+vh>=sH-D-4?vh:260);ci=0;SY.forEach((v,i)=>{if(v<=at)ci=i});$('.hud').classList.toggle('sh',t>24)}
-function side(i){i=Math.max(0,Math.min(SC.length-1,i));car.scrollTo({top:i?SC[i].offsetTop-($('.pic',SC[i])?0:40):0,behavior:calm.matches?'auto':'smooth'});if(S.scrollTop<D-1)glide(D)}
-const pats=()=>{$('.flow>.tx').style.height=SC[1].offsetTop+DD-520+'px';SC.forEach(x=>{const p=$('.pat',x),b=$('.bd',x);if(p)p.style.height=b.offsetHeight-p.offsetTop+'px';if(p)p.style.backgroundPositionY=171-x.offsetTop-p.offsetTop+'px'})};addEventListener('load',pats);addEventListener('resize',pats);document.fonts&&document.fonts.ready.then(pats);car.addEventListener('scroll',()=>{mark();stage()},{passive:true});addEventListener('load',()=>{meas();stage()});addEventListener('resize',()=>{meas();stage()});document.fonts&&document.fonts.ready.then(()=>{meas();stage()});addEventListener('resize',mark);
-function glide(to){const live=gl;cancelAnimationFrame(gl);if(!live){pos=S.scrollTop;vel=0}if(Math.abs(to-pos)<1&&!live)return;const far=Math.max(D,pos);S.style.scrollSnapType='none';S.classList.remove('lock');
-  const end=()=>{gl=0;vel=0;S.scrollTop=to;flow.style.transform='';S.style.scrollSnapType='';where()};if(calm.matches)return end();
-  const W=12.5;let l=0,put=null;const step=n=>{if(put!==null&&Math.abs(S.scrollTop-put)>3){gl=0;vel=0;flow.style.transform='';S.style.scrollSnapType='';return where()}const dt=Math.min(.1,l?(n-l)/1000:.016);l=n;const x=pos-to,c=vel+W*x,k=Math.exp(-W*dt);pos=to+(x+c*dt)*k;vel=(vel-W*c*dt)*k;pos=Math.max(0,Math.min(far,pos));
-    if(Math.abs(pos-to)<.4&&Math.abs(vel)<14)return end();S.scrollTop=pos;put=S.scrollTop;const R=devicePixelRatio||1,g=Math.round((S.scrollTop-pos)*R)/R;flow.style.transform=g?`translateY(${g}px)`:'';gl=requestAnimationFrame(step);where()};gl=requestAnimationFrame(step)}
-S.addEventListener('scroll',()=>{if(!gl)where()},{passive:true});
-S.addEventListener('touchstart',()=>{force='';if(gl){cancelAnimationFrame(gl);gl=0;vel=0;flow.style.transform='';S.style.scrollSnapType=''}},{passive:true});
-// the finger decides: a small pull towards the other side is enough, and the page goes on with the finger's own speed
-let fy=0,fs=0,fd1=0,held=false;const aim=n=>{S.classList.toggle('k0',n===0);S.classList.toggle('k1',n===1)};
-S.addEventListener('touchstart',e=>{held=true;fy=e.touches[0].clientY;fs=S.scrollTop;fd1=0;aim(-1);S.classList.toggle('det',fs>=D-1)},{passive:true});
-S.addEventListener('touchmove',e=>{const c=e.touches[0].clientY;if(Math.abs(c-fy)>=3){fd1=c>fy?-1:1;fy=c}const y=S.scrollTop;if(y<=0||y>=D-1||!fd1)return aim(-1);aim(fs>=D-1&&y>D-24?1:fs<=1&&y<24?0:fd1<0?0:1)},{passive:true});
-['touchend','touchcancel'].forEach(t=>S.addEventListener(t,()=>{held=false},{passive:true}));S.addEventListener('scroll',()=>{if(!held&&(S.scrollTop<=0||S.scrollTop>=D-1))aim(-1)},{passive:true});
+function mark(){if(!vh)meas();const t=car.scrollTop,on=t+(t+vh>=sH-4?vh:260);ci=0;SY.forEach((v,i)=>{if(v<=on)ci=i});$('.hud').classList.toggle('sh',t>24)}
+function side(i){i=Math.max(0,Math.min(SC.length-1,i));if(!at)return glide(D);car.scrollTo({top:i?SC[i].offsetTop-($('.pic',SC[i])?0:40):0,behavior:calm.matches?'auto':'smooth'})}
+const pats=()=>{txE.style.height=SC[1].offsetTop+DD-520+'px';SC.forEach(x=>{const p=$('.pat',x),b=$('.bd',x);if(p)p.style.height=b.offsetHeight-p.offsetTop+'px';if(p)p.style.backgroundPositionY=171-x.offsetTop-p.offsetTop+'px'})};addEventListener('load',pats);addEventListener('resize',pats);document.fonts&&document.fonts.ready.then(pats);addEventListener('load',()=>{meas();stage()});addEventListener('resize',()=>{meas();stage();mark()});document.fonts&&document.fonts.ready.then(()=>{meas();stage()});
+S.addEventListener('scroll',()=>{if(run)return;if(!at){if(S.scrollTop)S.scrollTop=0;return}mark();stage()},{passive:true});
+// a small pull is enough. In the details it counts only at the very top, so reading on never leads back to the poster by accident
+let fy=0,fx=0,ref=null,first=false,spent=false;
+S.addEventListener('touchstart',e=>{const t=e.touches[0];fy=t.clientY;fx=t.clientX;first=car.scrollTop<=0;ref=first?fy:null;spent=e.touches.length>1},{passive:true});
+S.addEventListener('touchmove',e=>{if(spent||run)return;const t=e.touches[0],c=t.clientY;if(!at){if(fy-c>9&&fy-c>Math.abs(t.clientX-fx)){spent=true;glide(D,6)}return}
+  if(S.scrollTop>0){ref=null;return}if(ref===null||c<ref){ref=c;return}if(c-ref>(first?14:70)&&c-ref>Math.abs(t.clientX-fx)){spent=true;glide(0,6)}},{passive:true});
 let last=0,ok=true,hold=false;
-S.addEventListener('wheel',e=>{force='';if(e.ctrlKey)return;const n=performance.now(),gap=n-last,y=S.scrollTop,d=e.deltaY;last=n;
-  if(gl){e.preventDefault();hold=true;return}
-  if(hold){if(gap<140){e.preventDefault();return}hold=false}
-  if(gap>200)ok=car.scrollTop<=0;if(d<0&&y>D+1&&y+d<D){e.preventDefault();S.scrollTop=D;return}if(y>=D-1&&(d>0||y>D+1))return;if(d<0&&!ok&&y>=D-1){e.preventDefault();return}
-  if(y<D-1&&d>0||y<=D+1&&y>0&&d<0&&ok){e.preventDefault();hold=true;glide(d>0?D:0)}
+S.addEventListener('wheel',e=>{if(e.ctrlKey)return;const n=performance.now(),gap=n-last,d=e.deltaY;last=n;
+  if(run){e.preventDefault();hold=true;return}if(hold){if(gap<140){e.preventDefault();return}hold=false}
+  if(!at){e.preventDefault();if(d>0){hold=true;glide(D)}return}
+  if(gap>200)ok=S.scrollTop<=0;if(d<0&&S.scrollTop<=0){e.preventDefault();if(ok){hold=true;glide(0)}}
 },{passive:false});
-addEventListener('keydown',e=>{if(/TEXTAREA/.test(e.target.tagName))return;const y=S.scrollTop,k=e.key;if(y<D-1&&(k==='ArrowDown'||k==='PageDown')){e.preventDefault();glide(D)}else if(y>0&&(k==='Escape'||car.scrollTop<=0&&(k==='ArrowUp'||k==='PageUp'))){e.preventDefault();glide(0)}else if(y>=D-1&&/^(Arrow(Up|Down)|Page(Up|Down))$/.test(k)){e.preventDefault();car.scrollBy({top:(/Down/.test(k)?1:-1)*(k[0]==='P'?car.clientHeight*.8:90),behavior:calm.matches?'auto':'smooth'})}});
+addEventListener('keydown',e=>{if(/TEXTAREA/.test(e.target.tagName))return;const k=e.key;if(!at&&(k==='ArrowDown'||k==='PageDown')){e.preventDefault();glide(D)}else if(at&&(k==='Escape'||S.scrollTop<=0&&(k==='ArrowUp'||k==='PageUp'))){e.preventDefault();glide(0)}else if(at&&/^(Arrow(Up|Down)|Page(Up|Down))$/.test(k)){e.preventDefault();car.scrollBy({top:(/Down/.test(k)?1:-1)*(k[0]==='P'?S.clientHeight*.8:90),behavior:calm.matches?'auto':'smooth'})}});
 // ---- what the person marks
 const ST='M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3-5.7-3.1-5.7 3.1 1.2-6.3-4.7-4.4 6.4-.8z';
 $('.stars').innerHTML=[1,2,3,4,5].map(i=>`<span><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="g${i}"><stop stop-color="currentColor"/><stop stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="${ST}" fill="url(#g${i})" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>${[i-.5,i].map((v,h)=>`<button data-r="${v}" aria-label="Rate ${v} of 5" style="left:${h*22}px"></button>`).join('')}</span>`).join('');
@@ -252,17 +257,17 @@ document.addEventListener('click',e=>{const x=q=>e.target.closest(q);let a;
   else if(a=x('[data-g]'))side(SC.findIndex(x=>x.id===a.dataset.g))
   else if(a=x('[data-e]')){const u=a.nextElementSibling;u.hidden=!u.hidden;a.setAttribute('aria-expanded',!u.hidden);mark()}
   else if(x('[data-go]')){e.preventDefault();glide(D)}
-  else if(x('.bk')){S.classList.contains('at')?glide(0):say({oscarsScreen:'Main.dc.html',back:1})}
+  else if(x('.bk')){at?glide(0):say({oscarsScreen:'Main.dc.html',back:1})}
   else if(a=x('a[href$=".dc.html"]')){e.preventDefault();say({oscarsScreen:a.getAttribute('href')})}});
 let tm=0;$('textarea').addEventListener('input',e=>{me.t=e.target.value.slice(0,2000);grow();clearTimeout(tm);tm=setTimeout(keep,600)});$('textarea').addEventListener('blur',()=>{clearTimeout(tm);keep()});
 addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const d=e.data;
   if(d.oscarsRating==='data'&&d.ratings){me.r=+d.ratings[SLUG]||0;paint()}
   if(d.oscarsMine==='data'&&d.mine&&d.mine[SLUG]){const v=d.mine[SLUG];me.w=!!v.w;me.l=!!v.l;me.b=!!v.b;if(document.activeElement!==$('textarea'))me.t=String(v.t||'');paint()}
-  if(typeof d.oscarsShow==='number'){const to=d.oscarsShow?D:0;if(!d.now)return glide(to);shut();cancelAnimationFrame(gl);gl=0;vel=0;flow.style.transform='';car.scrollTop=0;S.style.scrollSnapType='none';S.scrollTop=to;where();S.style.scrollSnapType=''}});
+  if(typeof d.oscarsShow==='number'){const to=d.oscarsShow?D:0;if(!d.now)return glide(to);shut();if(run)run.next=to>0;else rest(to>0)}});
 // on shorter phones the title rises over the picture, and the picture shrinks to stay whole
-function fit(){const was=D,d=Math.max(-60,Math.min(190,844-innerHeight)),f=Math.max(0,Math.min(1,d/150)),i=$('.pin .im'),t=Math.max(0,-d/60)*.1,l=parseFloat(i.style.left),w=parseFloat(i.style.width);D=349-d;S.style.setProperty('--d',d+'px');S.style.setProperty('--e',42*f+'px');S.style.setProperty('--t0',`translate(${-l*f-w*t/2}px,${-10*f}px) scale(${1-(1-390/w)*f+t})`);A=num('--t0');B=num('--t1');off=-349+d+42*f;if(was!==D&&S.scrollTop>=Math.min(was,D)-2)S.scrollTop=Math.max(D,S.scrollTop-was+D);where()}
+function fit(){const d=Math.max(-60,Math.min(190,844-innerHeight)),f=Math.max(0,Math.min(1,d/150)),i=$('.pin .im'),t=Math.max(0,-d/60)*.1,l=parseFloat(i.style.left),w=parseFloat(i.style.width);D=349-d;S.style.setProperty('--d',d+'px');S.style.setProperty('--e',42*f+'px');S.style.setProperty('--t0',`translate(${-l*f-w*t/2}px,${-10*f}px) scale(${1-(1-390/w)*f+t})`);A=num('--t0');B=num('--t1');off=-349+d+42*f;where()}
 fit();addEventListener('resize',fit);
-$('.po').inert=false;$('.de').inert=$('.hud').inert=true;paint();if(START){let hold=1;const free=()=>{hold=0},stay=()=>{if(hold&&S.scrollTop<D-1)S.scrollTop=D};stay();['touchstart','pointerdown','wheel','keydown'].forEach(t=>addEventListener(t,free,{capture:true,passive:true}));addEventListener('message',e=>{if(e.data&&typeof e.data.oscarsShow==='number')free()},true);addEventListener('load',stay);document.fonts&&document.fonts.ready.then(()=>requestAnimationFrame(stay));S.addEventListener('scroll',stay);[100,400,1000,2000].forEach(t=>setTimeout(stay,t));setTimeout(free,4000)}where();say({oscarsRating:'get'});say({oscarsMine:'get'});
+paint();rest(!!START);say({oscarsRating:'get'});say({oscarsMine:'get'});
 '''.replace('DD',str(D))
 esc=lambda s:str(s).replace("'",'’').replace('&','&amp;').replace('<','&lt;').replace('"','&quot;')
 ic=lambda d,n=24,c='':f'<svg width="{n}" height="{n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{d}"/></svg>'

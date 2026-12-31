@@ -13,6 +13,9 @@ The workshop is the branch `source` of this repository; the web address serves t
    - An event that moved or was cancelled: correct its date in `EV`.
    - Set `checked` to today.
 5. `python3 tools/news.py` must say `news fine`. A `NOTE` about a film without a page is allowed: it is shown by name without a link. For an Oscar nominee it gets a drawn page by itself.
-6. `bash tools/ship.sh "Golden Globes winners"` builds, checks and updates the web address and this branch. Then `node tools/fchk.js` must report 0 faults. Node needs Playwright's Chromium.
+6. `python3 tools/scores.py` refreshes the ratings (Letterboxd, IMDb, Metacritic). Then `bash tools/ship.sh "Golden Globes winners"` builds, checks and updates the web address and this branch. Then `node tools/fchk.js` must report 0 faults. Node needs Playwright's Chromium.
 7. The phone app and the design board are artifacts (slugs are in the task's text). Read the version with `get_artifact`, then `publish_files` with only the changed files: from `app/`: `index.html`, `screens/{home,movies,moods,picks,soon,odyssey,debut,film}.html`, `films/words-0.json` to `films/words-7.json` (new film pictures too, if there are any). From `out/board/`: `index.html`, `films/film.html`, `films/words-0.json` to `films/words-7.json`, and `films/pictures-*.json` only if a film was added. Never delete files, never touch the database: it holds the person's picks, scores and reviews.
 8. Finish with one or two plain sentences: what came out and the biggest winners. No technical words.
+
+
+The tapes on the Movies page show the expected nominations as stickers: when those numbers or the list of films change, run `python3 tools/spines.py` before `tools/all.sh`. A new film needs its own design in `tools/tapes.py`.

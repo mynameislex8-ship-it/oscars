@@ -1,0 +1,452 @@
+{
+"Gauze": {
+"lbs": "gauze-2025",
+"y": "2025",
+"min": 8,
+"dir": "Noran Fikri Alezabi, Nicholas Arujah et al",
+"lb": 4.1,
+"imdb": "tt38651969",
+"st": true,
+"im": "7.1"
+},
+"Living with a Visionary": {
+"lbs": "living-with-a-visionary",
+"y": "2026",
+"min": 15,
+"dir": "Stephen P. Neary",
+"lb": 4.3,
+"imdb": "tt39183787",
+"st": true,
+"im": "7.7"
+},
+"Because Today Is Saturday": {
+"lbs": "because-today-is-saturday",
+"y": "2025",
+"min": 12,
+"dir": "Alice Guimarães",
+"lb": 3.9,
+"imdb": "tt36061600",
+"st": true,
+"im": "6.9"
+},
+"God Is Shy": {
+"lbs": "god-is-shy",
+"y": "2025",
+"min": 16,
+"dir": "Jocelyn Charles",
+"lb": 4.1,
+"imdb": "tt37675860",
+"st": true,
+"im": "7.6"
+},
+"Please": {
+"lbs": "please-2026",
+"y": "2026",
+"min": 9,
+"dir": "Anna Mantzaris",
+"lb": 3.8,
+"imdb": "tt43437558",
+"st": true,
+"im": "6.7"
+},
+"Daughters of the Late Colonel": {
+"lbs": "daughters-of-the-late-colonel",
+"y": "2026",
+"min": 9,
+"dir": "Elizabeth Hobbs",
+"lb": 3.5,
+"imdb": "tt41857868",
+"st": true,
+"im": "6.1"
+},
+"Pigeons": {
+"lbs": "pigeons-2026",
+"y": "2026",
+"min": 12,
+"dir": "Amos Sussigan, Julien Wagner et al",
+"lb": 3.3,
+"imdb": "tt39395792",
+"st": true,
+"im": "7.0"
+},
+"Saba": {
+"lbs": "saba-2026",
+"y": "2026",
+"min": 10,
+"dir": "Liron Topaz",
+"lb": 3.6,
+"imdb": "tt41857869",
+"st": true,
+"im": "7.1"
+},
+"The Undying Pain of Existence": {
+"lbs": "the-undying-pain-of-existence",
+"y": "2025",
+"min": 5,
+"dir": "Oscar Jacobson",
+"lb": 3.7,
+"imdb": "tt34189828",
+"st": true,
+"im": "7.1"
+},
+"18 Months": {
+"lbs": "18-months-2025",
+"y": "2025",
+"min": 7,
+"dir": "Paulo Garcia, Natália Gouvea et al",
+"lb": 3.4,
+"imdb": "tt44066646",
+"st": true,
+"im": "6.5"
+},
+"Apart": {
+"lbs": "apart-2026-1",
+"y": "2026",
+"min": 19,
+"dir": "Pola Maneli",
+"lb": 3.4,
+"imdb": "tt42040365",
+"st": true,
+"im": "7.0"
+},
+"Danse Macabre": {
+"lbs": "danse-macabre-2026-1",
+"y": "2026",
+"min": 5,
+"dir": "Hisko Hulsing",
+"lb": 2.4,
+"imdb": "tt41835120",
+"st": true,
+"im": "5.6"
+},
+"The End": {
+"lbs": "the-end-2026-4",
+"y": "2026",
+"min": 16,
+"dir": "Niki Lindroth von Bahr",
+"lb": 3.6,
+"imdb": "tt42004481",
+"st": true,
+"im": "6.8"
+},
+"Paper Trail": {
+"lbs": "paper-trail-2026",
+"y": "2026",
+"min": 15,
+"dir": "Don Hertzfeldt",
+"lb": 4.2,
+"imdb": "tt39183773",
+"st": true,
+"im": "8.0"
+},
+"When the Sea Was Calm": {
+"lbs": "when-the-sea-was-calm",
+"y": "2026",
+"min": 18,
+"dir": "Mamuka Tkeshelashvili",
+"lb": 3.9,
+"imdb": "tt43665999",
+"st": true,
+"im": "7.8"
+},
+"The Baddest Speechwriter of All": {
+"lbs": "the-baddest-speechwriter-of-all",
+"y": "2026",
+"min": 31,
+"dir": "Ben Proudfoot, Stephen Curry",
+"lb": 4.0,
+"imdb": "tt39196105",
+"st": true,
+"im": "7.7"
+},
+"Allies in Exile": {
+"lbs": "allies-in-exile",
+"y": "2026",
+"min": 40,
+"dir": "Hasan Kattan",
+"lb": 3.7,
+"imdb": "tt39371860",
+"st": true,
+"im": "6.9"
+},
+"One Last Order": {
+"lbs": "one-last-order-2026",
+"y": "2026",
+"min": 23,
+"dir": "Lauren DeFilippo, Sam Soko",
+"lb": 3.8,
+"imdb": "tt39646510",
+"st": true,
+"im": "7.4"
+},
+"The Hotline": {
+"lbs": "the-hotline-2026",
+"y": "2026",
+"min": 36,
+"dir": "Ricki Stern, Jesse Sweet",
+"lb": 3.7,
+"imdb": "tt39640040",
+"st": true,
+"im": "7.0"
+},
+"The Tuners": {
+"lbs": "the-tuners",
+"y": "2026",
+"min": 20,
+"dir": "Paweł Chorzępa",
+"lb": 3.5,
+"imdb": "tt46653696",
+"st": true,
+"im": "6.4"
+},
+"Free Joan Little": {
+"lbs": "free-joan-little",
+"y": "2025",
+"min": 36,
+"dir": "Yoruba Richen",
+"lb": null,
+"imdb": "tt38637592",
+"st": true,
+"im": "7.9"
+},
+"Some Kind of Refuge": {
+"lbs": "some-kind-of-refuge",
+"y": "2026",
+"min": 16,
+"dir": "Alexandra Kern",
+"lb": 3.4,
+"imdb": "tt39184533",
+"st": true,
+"im": "6.0"
+},
+"Listen": {
+"lbs": "listen-2026",
+"y": "2026",
+"min": 14,
+"dir": "Taliesin Black-Brown",
+"lb": 3.7,
+"imdb": "tt39110874",
+"st": true,
+"im": "7.2"
+},
+"A Month in Minnesota": {
+"lbs": "a-month-in-minnesota",
+"y": "2026",
+"min": 39,
+"dir": "Anne Sundberg",
+"lb": null,
+"imdb": "tt46003096",
+"st": true,
+"im": "9.5"
+},
+"Water Cooler": {
+"lbs": "water-cooler-2026",
+"y": "2026",
+"min": 12,
+"dir": "Emma V.F.",
+"lb": null,
+"imdb": "tt48604736",
+"st": true,
+"im": "5.5"
+},
+"The Boys and the Bees": {
+"lbs": "the-boys-and-the-bees",
+"y": "2025",
+"min": 19,
+"dir": "Arielle C. Knight",
+"lb": 3.6,
+"imdb": "tt37937314",
+"st": true,
+"im": "6.7"
+},
+"A Derailment": {
+"lbs": "a-derailment",
+"y": "2026",
+"min": 26,
+"dir": "Nathan Truesdell",
+"lb": 3.6,
+"imdb": "tt39368618",
+"st": true,
+"im": "6.8"
+},
+"An Open Field": {
+"lbs": "an-open-field",
+"y": "2025",
+"min": 39,
+"dir": "Teboho Edkins",
+"lb": 3.2,
+"imdb": "tt38492571",
+"st": true,
+"im": "5.4"
+},
+"Outposts: Nothing Here Is Yours": {
+"lbs": "outposts-nothing-here-is-yours",
+"y": "2026",
+"min": 39,
+"dir": "Hilla Medalia",
+"lb": null,
+"imdb": "tt46066344",
+"st": true,
+"im": null
+},
+"They’re Here": {
+"lbs": "theyre-here-2026",
+"y": "2026",
+"min": 25,
+"dir": "Laura Poitras, Rachel Lauren Mueller",
+"lb": 3.7,
+"imdb": "tt43704183",
+"st": true,
+"im": "6.0"
+},
+"Flesh Impact": {
+"lbs": "flesh-impact",
+"y": "2026",
+"min": 17,
+"dir": "Maggie Gyllenhaal",
+"lb": 3.3,
+"imdb": "tt43679761",
+"st": true,
+"im": "5.9"
+},
+"I Will Be Alright": {
+"lbs": "i-will-be-alright",
+"y": "2026",
+"min": 21,
+"dir": "Cyrus Neshvad",
+"lb": null,
+"imdb": "tt43645176",
+"st": true,
+"im": "9.7"
+},
+"We Were Here": {
+"lbs": "we-were-here-2026",
+"y": "2026",
+"min": 11,
+"dir": "Pranav Bhasin",
+"lb": 4.1,
+"imdb": "tt39370613",
+"st": true,
+"im": "7.6"
+},
+"Agnès": {
+"lbs": "agnes-2026-1",
+"y": "2026",
+"min": 15,
+"dir": "Nora Arnezeder",
+"lb": 3.5,
+"imdb": "tt34621922",
+"st": true,
+"im": "6.8"
+},
+"Coyotes": {
+"lbs": "coyotes-2025-1",
+"y": "2025",
+"min": 20,
+"dir": "Said Zagha",
+"lb": 3.8,
+"imdb": "tt35822429",
+"st": true,
+"im": "6.8"
+},
+"Jazz Infernal": {
+"lbs": "jazz-infernal",
+"y": "2025",
+"min": 16,
+"dir": "Will Niava",
+"lb": 3.6,
+"imdb": "tt37842711",
+"st": true,
+"im": "6.9"
+},
+"Agapito": {
+"lbs": "agapito",
+"y": "2025",
+"min": 15,
+"dir": "Arvin Belarmino, Kyla Romero",
+"lb": 3.5,
+"imdb": "tt36724191",
+"st": true,
+"im": "6.4"
+},
+"The Dragon Letter": {
+"lbs": "the-dragon-letter",
+"y": "2026",
+"min": 14,
+"dir": "Stanzin Jigmet",
+"lb": null,
+"imdb": "tt43697321",
+"st": true,
+"im": null
+},
+"A Family Woman": {
+"lbs": "a-family-woman",
+"y": "2025",
+"min": 20,
+"dir": "Anna Arden, Linnea Arden",
+"lb": null,
+"imdb": "tt51238281",
+"st": true,
+"im": null
+},
+"Trio": {
+"lbs": "trio-2026",
+"y": "2026",
+"min": 3,
+"dir": "Fridtjof Stensæth Josefsen, Morten Borgestad",
+"lb": 3.5,
+"imdb": "tt50192082",
+"st": true,
+"im": "7.2"
+},
+"Callback": {
+"lbs": "callback-2026",
+"y": "2026",
+"min": 16,
+"dir": "Matthew Puccini",
+"lb": 3.7,
+"imdb": "tt39192415",
+"st": true,
+"im": "6.5"
+},
+"Close Your Eyes Hind": {
+"lbs": "close-your-eyes-hind",
+"y": "2025",
+"min": 32,
+"dir": "Amir Zaza",
+"lb": 3.7,
+"imdb": "tt38091246",
+"st": true,
+"im": "8.2"
+},
+"For the Opponents": {
+"lbs": "for-the-opponents",
+"y": "2026",
+"min": 15,
+"dir": "Federico Luis",
+"lb": 3.6,
+"imdb": "tt42004508",
+"st": true,
+"im": "6.8"
+},
+"Getar Hero": {
+"lbs": "getar-hero",
+"y": "2026",
+"min": 15,
+"dir": "Teddy Stern",
+"lb": 3.5,
+"imdb": "tt42068663",
+"st": true,
+"im": "7.3"
+},
+"Kiloran Bay": {
+"lbs": "kiloran-bay",
+"y": "2026",
+"min": 13,
+"dir": "Michael Bruce",
+"lb": 3.6,
+"imdb": "tt39981306",
+"st": true,
+"im": "8.8"
+}
+}

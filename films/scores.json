@@ -1,0 +1,594 @@
+{
+"The Odyssey": {
+"lbs": "the-odyssey-2026",
+"lb": 4.3,
+"mcs": "the-odyssey-2026",
+"mc": 88,
+"im": "8.4"
+},
+"La Bola Negra": {
+"lbs": "la-bola-negra",
+"lb": 4.4,
+"mcs": "la-bola-negra",
+"mc": 77,
+"im": "7.0"
+},
+"Hoppers": {
+"lbs": "hoppers",
+"lb": 3.7,
+"mcs": "hoppers",
+"mc": 73,
+"im": "7.2"
+},
+"14th": {
+"lbs": "14th",
+"lb": 3.5,
+"mcs": "14th",
+"mc": 74,
+"im": null
+},
+"Wuthering Heights": {
+"lbs": "wuthering-heights-2026",
+"lb": 2.7,
+"mcs": "wuthering-heights-2026",
+"mc": 55,
+"im": "6.1"
+},
+"You Can See Everything": {
+"lbs": "you-can-see-everything",
+"lb": 4.6,
+"mcs": "you-can-see-everything",
+"mc": 97,
+"im": "7.9"
+},
+"Wild Horse Nine": {
+"lbs": "wild-horse-nine",
+"lb": 4.1,
+"mcs": "wild-horse-nine",
+"mc": 77,
+"im": null
+},
+"The Invite": {
+"lbs": "the-invite-2026",
+"lb": 3.9,
+"mcs": "the-invite",
+"mc": 82,
+"im": "7.5"
+},
+"Project Hail Mary": {
+"lbs": "project-hail-mary",
+"lb": 4.3,
+"mcs": "project-hail-mary",
+"mc": 77,
+"im": "8.2"
+},
+"Possible Love": {
+"lbs": "possible-love",
+"lb": 4.1,
+"mcs": "possible-love",
+"mc": 95,
+"im": "7.7"
+},
+"The Debut": {
+"lbs": "the-debut-2026",
+"lb": 4.1,
+"mcs": "the-debut-2026",
+"mc": 80,
+"im": "7.8"
+},
+"I Play Rocky": {
+"lbs": "i-play-rocky",
+"lb": 3.8,
+"mcs": "i-play-rocky",
+"mc": 68,
+"im": null
+},
+"Digger": {
+"lbs": "digger-2026",
+"lb": 3.9,
+"mcs": "digger-2026",
+"mc": 46,
+"im": "7.4"
+},
+"Elsinore": {
+"lbs": "elsinore",
+"lb": 3.9,
+"mcs": "elsinore",
+"mc": 74,
+"im": "7.8"
+},
+"All of a Sudden": {
+"lbs": "all-of-a-sudden-2026",
+"lb": 4.2,
+"mcs": "all-of-a-sudden",
+"mc": 91,
+"im": "8.0"
+},
+"Dune: Part Three": {
+"lbs": "dune-part-three",
+"lb": 4.1,
+"mcs": "dune-part-three",
+"mc": 67,
+"im": "7.9"
+},
+"Club Kid": {
+"lbs": "club-kid",
+"lb": 4.4,
+"mcs": "club-kid",
+"mc": 81,
+"im": "8.1"
+},
+"Fatherland": {
+"lbs": "fatherland-2026",
+"lb": 3.6,
+"mcs": "fatherland",
+"mc": 86,
+"im": "7.3"
+},
+"The Only Living Pickpocket in New York": {
+"lbs": "the-only-living-pickpocket-in-new-york",
+"lb": 3.5,
+"mcs": "the-only-living-pickpocket-in-new-york",
+"mc": 82,
+"im": null
+},
+"Primetime": {
+"lbs": "primetime-2026",
+"lb": 3.6,
+"mcs": "primetime",
+"mc": 68,
+"im": "7.0"
+},
+"Obsession": {
+"lbs": "obsession-2025",
+"lb": 4.0,
+"mcs": "obsession-2025",
+"mc": 77,
+"im": "7.8"
+},
+"Disclosure Day": {
+"lbs": "disclosure-day",
+"lb": 3.0,
+"mcs": "disclosure-day",
+"mc": 74,
+"im": "6.3"
+},
+"Rose": {
+"lbs": "rose-2026",
+"lb": 3.9,
+"mcs": "rose",
+"mc": 63,
+"im": "7.4"
+},
+"Fjord": {
+"lbs": "fjord-2026",
+"lb": 3.7,
+"mcs": "fjord",
+"mc": 78,
+"im": "7.4"
+},
+"Being Heumann": {
+"lbs": "being-heumann",
+"lb": 3.6,
+"mcs": "being-heumann",
+"mc": 64,
+"im": null
+},
+"Artificial": {
+"lbs": "artificial-2026",
+"lb": 3.7,
+"mcs": "artificial",
+"mc": 75,
+"im": "7.2"
+},
+"Mouse": {
+"lbs": "mouse-2026",
+"lb": 4.0,
+"mcs": "mouse",
+"mc": 87,
+"im": "7.7"
+},
+"Tender Loving Care": {
+"lbs": "tender-loving-care-2026",
+"lb": 3.9,
+"mcs": "tender-loving-care",
+"mc": 88,
+"im": "7.6"
+},
+"The Further Mis-Adventures of Cliff Booth": {
+"lbs": "the-further-mis-adventures-of-cliff-booth",
+"lb": 3.5,
+"mcs": "the-further-mis-adventures-of-cliff-booth",
+"mc": 68,
+"im": "7.7"
+},
+"Wildwood": {
+"lbs": "wildwood-2026",
+"lb": 4.3,
+"mcs": "wildwood",
+"mc": 87,
+"im": "8.7"
+},
+"Coyote vs. Acme": {
+"lbs": "coyote-vs-acme",
+"lb": 3.8,
+"mcs": "coyote-vs-acme",
+"mc": 77,
+"im": "7.3"
+},
+"Toy Story 5": {
+"lbs": "toy-story-5",
+"lb": 3.6,
+"mcs": "toy-story-5",
+"mc": 73,
+"im": "7.4"
+},
+"Tangles": {
+"lbs": "tangles",
+"lb": 4.2,
+"mcs": "tangles",
+"mc": 76,
+"im": "8.0"
+},
+"Iron Boy": {
+"lbs": "iron-boy",
+"lb": 4.2,
+"mcs": "iron-boy",
+"mc": 85,
+"im": "8.0"
+},
+"Ray Gunn": {
+"lbs": "ray-gunn",
+"lb": 3.8,
+"mcs": "ray-gunn",
+"mc": 72,
+"im": "7.5"
+},
+"Forgotten Island": {
+"lbs": "forgotten-island-2026",
+"lb": 3.8,
+"mcs": "forgotten-island",
+"mc": 74,
+"im": "7.4"
+},
+"Shaun the Sheep: The Beast of Mossy Bottom": {
+"lbs": "shaun-the-sheep-the-beast-of-mossy-bottom",
+"lb": 3.6,
+"mcs": "shaun-the-sheep-the-beast-of-mossy-bottom",
+"mc": 80,
+"im": null
+},
+"In Waves": {
+"lbs": "in-waves",
+"lb": 3.8,
+"mcs": "in-waves",
+"mc": 60,
+"im": "6.0"
+},
+"Minotaur": {
+"lbs": "minotaur-2026",
+"lb": 3.7,
+"mcs": "minotaur",
+"mc": 90,
+"im": "7.6"
+},
+"Ben’Imana": {
+"lbs": "benimana",
+"lb": 3.8,
+"im": "7.4"
+},
+"Coward": {
+"lbs": "coward-2026",
+"lb": 4.0,
+"mcs": "coward",
+"mc": 71,
+"im": "7.3"
+},
+"Filipiñana": {
+"lbs": "filipinana-2026",
+"lb": 3.5,
+"mcs": "filipinana",
+"mc": 81,
+"im": "6.4"
+},
+"Adult Supervision": {
+"lbs": "adult-supervision",
+"lb": 3.6,
+"im": "7.3"
+},
+"The Dreamed Adventure": {
+"lbs": "the-dreamed-adventure",
+"lb": 3.3,
+"mcs": "the-dreamed-adventure",
+"mc": 80,
+"im": "6.4"
+},
+"Once upon a Time in the Middle East": {
+"lbs": "once-upon-a-time-in-the-middle-east",
+"lb": 4.0,
+"mcs": "once-upon-a-time-in-the-middle-east",
+"mc": null,
+"im": "8.3"
+},
+"Rehearsals for a Revolution": {
+"lbs": "rehearsals-for-a-revolution",
+"lb": 3.9,
+"mcs": "rehearsals-for-a-revolution",
+"mc": 87,
+"im": "7.7"
+},
+"Woman Unknown": {
+"lbs": "woman-unknown",
+"lb": 3.4,
+"im": "7.3"
+},
+"NAZA": {
+"lbs": "naza",
+"lb": 4.5,
+"mcs": "naza",
+"mc": 94,
+"im": "7.9"
+},
+"Once upon a Time in Harlem": {
+"lbs": "once-upon-a-time-in-harlem",
+"lb": 4.0,
+"mcs": "once-upon-a-time-in-harlem",
+"mc": 94,
+"im": "7.5"
+},
+"American Doctor": {
+"lbs": "american-doctor",
+"lb": 4.2,
+"mcs": "american-doctor",
+"mc": 85,
+"im": "8.2"
+},
+"Steal This Story, Please!": {
+"lbs": "steal-this-story-please",
+"lb": 4.1,
+"mcs": "steal-this-story-please",
+"mc": 71,
+"im": "8.1"
+},
+"Ask E. Jean": {
+"lbs": "ask-e-jean",
+"lb": 3.6,
+"mcs": "ask-e-jean",
+"mc": 76,
+"im": "7.1"
+},
+"The Bend in the River": {
+"lbs": "the-bend-in-the-river",
+"lb": 3.6,
+"mcs": "the-bend-in-the-river",
+"mc": 84,
+"im": "6.7"
+},
+"Birds of War": {
+"lbs": "birds-of-war",
+"lb": 3.7,
+"mcs": "birds-of-war",
+"mc": 72,
+"im": "7.6"
+},
+"A Fox under a Pink Moon": {
+"lbs": "a-fox-under-a-pink-moon",
+"lb": 4.1,
+"mcs": "a-fox-under-a-pink-moon",
+"mc": 83,
+"im": "7.8"
+},
+"Musk": {
+"lbs": "musk-2026",
+"lb": 3.4,
+"mcs": "musk",
+"mc": 77,
+"im": null
+},
+"One in a Million": {
+"lbs": "one-in-a-million-2026",
+"lb": 3.8,
+"mcs": "one-in-a-million",
+"mc": 85,
+"im": "7.8"
+},
+"Remake": {
+"lbs": "remake-2025",
+"lb": 4.0,
+"mcs": "remake",
+"mc": 94,
+"im": "7.7"
+},
+"To Hold a Mountain": {
+"lbs": "to-hold-a-mountain",
+"lb": 3.8,
+"mcs": "to-hold-a-mountain",
+"mc": 84,
+"im": "7.6"
+},
+"Clarissa": {
+"lbs": "clarissa-2026",
+"lb": 3.6,
+"mcs": "clarissa",
+"mc": 83,
+"im": "6.8"
+},
+"Werwulf": {
+"lbs": "werwulf-2026",
+"lb": 3.8,
+"mcs": "werwulf",
+"mc": 66,
+"im": null
+},
+"The Bride!": {
+"lbs": "the-bride-2026",
+"lb": 2.8,
+"mcs": "the-bride-2026",
+"mc": 55,
+"im": "5.6"
+},
+"Paper Tiger": {
+"lbs": "paper-tiger-2026",
+"lb": 3.4,
+"mcs": "paper-tiger-2026",
+"mc": 82,
+"im": "6.7"
+},
+"Queen at Sea": {
+"lbs": "queen-at-sea",
+"lb": 3.8,
+"mcs": "queen-at-sea",
+"mc": 85,
+"im": "7.5"
+},
+"Your Mother Your Mother Your Mother": {
+"lbs": "your-mother-your-mother-your-mother",
+"lb": 3.8,
+"mcs": "your-mother-your-mother-your-mother",
+"mc": 82,
+"im": null
+},
+"Behemoth!": {
+"lbs": "behemoth-2026",
+"lb": 3.5,
+"mcs": "behemoth-2026",
+"mc": 71,
+"im": null
+},
+"Backrooms": {
+"lbs": "backrooms-2026",
+"lb": 3.3,
+"mcs": "backrooms",
+"mc": 76,
+"im": "6.7"
+},
+"I Love Boosters": {
+"lbs": "i-love-boosters",
+"lb": 3.8,
+"mcs": "i-love-boosters",
+"mc": 70,
+"im": "6.6"
+},
+"Michael": {
+"lbs": "michael-2026",
+"lb": 3.6,
+"mcs": "michael-2026",
+"mc": 39,
+"im": "7.3"
+},
+"Wicker": {
+"lbs": "wicker",
+"lb": 3.6,
+"mcs": "wicker",
+"mc": 70,
+"im": "7.4"
+},
+"Sense and Sensibility": {
+"lbs": "sense-and-sensibility-2026",
+"lb": 3.9,
+"mcs": "sense-and-sensibility-2026",
+"mc": 71,
+"im": "7.2"
+},
+"The Devil Wears Prada 2": {
+"lbs": "the-devil-wears-prada-2-2026",
+"lb": 3.1,
+"mcs": "the-devil-wears-prada-2",
+"mc": 63,
+"im": "6.3"
+},
+"Ebenezer": {
+"lbs": "ebenezer-2026",
+"lb": 3.2,
+"mcs": "ebenezer",
+"mc": 46,
+"im": "7.2"
+},
+"The Eyes of Ghana": {
+"lbs": "the-eyes-of-ghana",
+"lb": 3.8,
+"mcs": "the-eyes-of-ghana",
+"mc": null,
+"im": "6.8"
+},
+"Tenzing": {
+"lbs": "tenzing",
+"lb": 3.7,
+"mcs": "tenzing",
+"mc": 67,
+"im": "7.7"
+},
+"Gregg Allman: The Music of My Soul": {
+"lbs": "gregg-allman-the-music-of-my-soul",
+"lb": 3.5,
+"mcs": "gregg-allman-the-music-of-my-soul",
+"mc": null,
+"im": "8.2"
+},
+"Maserati: The Brothers": {
+"lbs": "maserati-the-brothers",
+"lb": 2.6,
+"im": "7.2"
+},
+"By Any Means": {
+"lbs": "by-any-means-2026",
+"lb": 3.1,
+"mcs": "by-any-means",
+"mc": 50,
+"im": null
+},
+"The Hunger Games: Sunrise on the Reaping": {
+"lbs": "the-hunger-games-sunrise-on-the-reaping",
+"lb": 3.9,
+"mcs": "the-hunger-games-sunrise-on-the-reaping",
+"mc": 55,
+"im": "7.6"
+},
+"Linda Perry: Let It Die Here": {
+"lbs": "linda-perry-let-it-die-here",
+"lb": 3.5,
+"im": "7.4"
+},
+"Tuner": {
+"lbs": "tuner",
+"lb": 3.7,
+"mcs": "tuner",
+"mc": 75,
+"im": "7.2"
+},
+"Spider-Man: Brand New Day": {
+"lbs": "spider-man-brand-new-day",
+"lb": 4.0,
+"mcs": "spider-man-brand-new-day",
+"mc": 66,
+"im": "8.0"
+},
+"Godzilla Minus Zero": {
+"lbs": "godzilla-minus-zero",
+"lb": 4.0,
+"mcs": "godzilla-minus-zero",
+"mc": 74,
+"im": null
+},
+"The Sheep Detectives": {
+"lbs": "the-sheep-detectives",
+"lb": 3.8,
+"mcs": "the-sheep-detectives",
+"mc": 72,
+"im": "7.4"
+},
+"Star Wars: The Mandalorian and Grogu": {
+"lbs": "star-wars-the-mandalorian-and-grogu",
+"lb": 3.1,
+"mcs": "star-wars-the-mandalorian-and-grogu",
+"mc": 53,
+"im": "6.7"
+},
+"Heart of the Beast": {
+"lbs": "heart-of-the-beast-2026",
+"lb": 3.3,
+"mcs": "heart-of-the-beast",
+"mc": 66,
+"im": "7.1"
+}
+}

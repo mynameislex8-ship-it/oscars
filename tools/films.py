@@ -66,7 +66,7 @@ def art(f):
     if i:
         p=Image.open(f'films/p/{i}').convert('RGB'); b=Image.open(f'films/b/{i}').convert('RGB') if os.path.exists(f'films/b/{i}') else None
         if md=='s':
-            w=round(b.height*.667); cx={'Elsinore':.50,'Minotaur':.5,'Steal This Story, Please!':.5,'Ask E. Jean':.25,'One in a Million':.80,'Linda Perry: Let It Die Here':.5,'Behemoth!':.5,'Artificial':.68,'Once upon a Time in the Middle East':.46,'Adult Supervision':.40}[f]; x=min(max(0,round(b.width*cx-w/2)),b.width-w); p=b.crop((x,0,x+w,b.height))
+            w=round(b.height*.667); cx={'Elsinore':.50,'Minotaur':.5,'Steal This Story, Please!':.5,'Ask E. Jean':.25,'One in a Million':.80,'Linda Perry: Let It Die Here':.5,'Behemoth!':.5,'Artificial':.68,'Once upon a Time in the Middle East':.46,'Adult Supervision':.40,**FD.STILL}[f]; x=min(max(0,round(b.width*cx-w/2)),b.width-w); p=b.crop((x,0,x+w,b.height))
         if f in CROP: a_,t_=CROP[f]; p=p.crop((round(p.width*a_),round(p.height*t_),round(p.width*(1-a_)),round(p.height*(1-t_))))
         p=p.resize((860,round(860*p.height/p.width)),Image.LANCZOS)
         if b:
@@ -184,7 +184,7 @@ def page(f):
 <section id="cast" aria-label="Cast"><div class="pat"></div><div class="bd">{f'<h2 class="w">{hd[0]} <strong>{hd[1]}</strong></h2>{ca}' if ca else ''}<div class="ph{'' if b else ' np'}">{one.go('story','Back to the top')}</div></div></section></div>
 </div></div></main>{sheet}'''
     if p:
-        A=json.dumps(dict(art=uri(enc(p,74)),still=uri(enc(b,70)) if b else '',logo=lg[0] if lg else ''),separators=(',',':'))
+        A=json.dumps(dict(art=uri(enc(p,74)),still=uri(enc(b,70)) if b else '',logo=lg[0] if lg else '',**({'mini':uri(open(f'films/t/{SL[f]}.webp','rb').read())} if md=='s' and f in ID else {})),separators=(',',':'))
         if not os.path.exists(f'{O}/{SL[f]}.json') or open(f'{O}/{SL[f]}.json').read()!=A: open(f'{O}/{SL[f]}.json','w').write(A)
     return f,L['bg'],os.path.getsize(f'{O}/{SL[f]}.json'),dict(t=f,slug=SL[f],bg=L['bg'],root=root,body=NW.words(body)),keep
 def stage():
@@ -207,20 +207,20 @@ def patch(js):
     def r(a,b):
         nonlocal js
         assert js.count(a)==1,(js.count(a),a[:80]); js=js.replace(a,b)
-    r("function draw(){if(!A)return;","""// lettering of any height sits on the same line; a poster that already shows its title keeps the lettering back until the details
-const lgE=$('.lg'),byE=$('.by'),meE=$('.me'),OWN=S.classList.contains('own'),PUSH=OWN?+S.dataset.push:0;let LH=0;const wide=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};
+    r("let OWN=false,PUSH=0,LH=0;","""let OWN=S.classList.contains('own'),PUSH=OWN?+S.dataset.push:0,LH=0;
+// lettering of any height sits on the same line; a poster that already shows its title keeps the lettering back until the details
+const wide=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};
 function letter(){const t=$('.ty',lgE);if(t){let z=54;t.style.fontSize=z+'px';while(z>27&&(t.scrollWidth>342||t.offsetHeight>104)){z-=1;t.style.fontSize=z+'px'}}LH=t?t.offsetHeight:+lgE.dataset.h;lgE.style.top=629-LH+'px';byE.style.top=629-LH-13-16+'px';let q=.18;byE.style.letterSpacing='.18em';while(q>.02&&wide(byE)>346){q-=.02;byE.style.letterSpacing=q+'em'}q=13;while(q>10.5&&wide(meE)>346){q-=.25;meE.style.fontSize=q+'px'}}
 // a long name never touches its label: the label takes a second line, and only then the name gets a little smaller
 function names(){for(const e of document.querySelectorAll('.po .nq')){const p=e.parentNode,r=e.nextElementSibling;let z=17;e.style.fontSize=z+'px';if(r)r.style.fontSize='13.4px';while(z>12.5&&e.scrollWidth>e.clientWidth){z-=.5;e.style.fontSize=z+'px';if(r)r.style.fontSize=Math.max(11.5,z*.79)+'px'}}}
 names();document.fonts&&document.fonts.ready.then(names);
-letter();document.fonts&&document.fonts.ready.then(letter);
-function draw(){if(!A)return;""")
-    r("fd.style.transform=`translateY(${off*p}px)`;","fd.style.transform=`translateY(${off*p+PUSH*(1-p)}px)`;S.classList.toggle('on0',p<.5);if(OWN){lgE.style.opacity=sm(.2,.62,p);byE.style.transform=p<1?`translateY(${(LH+13)*(1-p)}px)`:''}")
+""")
+    r("fit();addEventListener('resize',fit);","letter();document.fonts&&document.fonts.ready.then(()=>{letter();where()});fit();addEventListener('resize',fit);")
     return js
 SH='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Film</title><style>:root{--bg:#2b0f0a}CSS_</style></head><body><div id="wait" role="status"></div><script type="text/plain" id="js">JS_</script><script>
 (function(){var js=document.getElementById('js').textContent,on=false;function ask(){if(!on)parent.postMessage({oscarsFilm:'get'},'*')}var h=location.hash;if(/^#[0-9a-f]{6}$/.test(h))document.documentElement.style.setProperty('--bg',h);
 addEventListener('message',function(e){var d=e.data;if(!d||e.source!==parent||on)return;if(d.oscarsFilm==='none'){document.getElementById('wait').textContent='This film is not on your phone yet. Connect to the internet and open it again.';return}if(d.oscarsFilm!=='data')return;on=true;
-var s=document.createElement('style'),k,c='';for(k in d.root)c+='--'+k+':'+d.root[k]+';';s.textContent=':root{'+c+'}'+(d.still?'#cast .ph{background-image:url('+d.still+')!important}':'')+'.shot .im,.dpo{background-image:url('+d.art+')!important}';document.head.appendChild(s);document.title=d.t;document.body.innerHTML=d.body.replace('LOGO_',d.logo);
+var s=document.createElement('style'),k,c='';for(k in d.root)c+='--'+k+':'+d.root[k]+';';s.textContent=':root{'+c+'}'+(d.still?'#cast .ph{background-image:url('+d.still+')!important}':'')+'.shot .im{background-image:url('+d.art+')!important}.dpo{background-image:url('+(d.mini||d.art)+')!important}';document.head.appendChild(s);document.title=d.t;document.body.innerHTML=d.body.replace('LOGO_',d.logo);
 s=document.createElement('script');s.textContent='const SLUG='+JSON.stringify(d.slug)+',START=0;'+js;document.body.appendChild(s);dispatchEvent(new Event('load'));dispatchEvent(new Event('resize'));document.documentElement.style.removeProperty('--bg');var im=new Image,go=function(){if(go){go=0;requestAnimationFrame(function(){requestAnimationFrame(function(){parent.postMessage({oscarsFilm:'shown'},'*')})})}};im.src=d.art;setTimeout(function(){go&&go()},500);Promise.all([document.fonts.ready,im.decode?im.decode().catch(function(){}):0]).then(function(){go&&go()})});
 ask();setTimeout(ask,600);setTimeout(ask,2500)})()</script></body></html>'''
 CACHE=json.loads(open('films/cache.json').read()) if os.path.exists('films/cache.json') and '--fresh' not in sys.argv else {}

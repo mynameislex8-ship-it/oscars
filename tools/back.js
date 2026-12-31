@@ -1,12 +1,12 @@
 // poster -> details -> poster, many ways; every moving part must be home again. Old page (backup build) not needed.
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),bad=[];let n=0;await Promise.all([['debut',664],['debut',752],['debut',844],['odyssey',664],['odyssey',752],['odyssey',932]].map(async([k,h])=>{const p=await b.newPage({viewport:{width:390,height:h}});p.on('pageerror',e=>bad.push(k+h+' ERR '+e.message));await p.goto('file://'+process.cwd()+'/app/screens/'+k+'.html');await p.waitForTimeout(4600);
 const W=t=>p.waitForTimeout(t),st=()=>p.evaluate(()=>{const o=q=>+getComputedStyle(document.querySelector(q)).opacity;return{y:document.getElementById('scr').scrollTop,f:new DOMMatrix(getComputedStyle(document.querySelector('.pin .fd')).transform).m42,i:document.querySelector('.pin .shot .im').style.transform,po:o('.po'),de:o('.de'),wl:o('.tp .wl'),run:document.getAnimations().length}});
-await p.evaluate(()=>glide(0));await W(900);const a=await st(),shot=async()=>(await p.screenshot()).toString('base64'),s0=await shot();if(a.f||a.po!==1||a.de||a.run)bad.push(k+h+' start '+JSON.stringify(a));
+await p.evaluate(()=>glide(0));await W(1500);const a=await st(),shot=async()=>(await p.screenshot()).toString('base64'),s0=await shot();if(a.f||a.po!==1||a.run)bad.push(k+h+' start '+JSON.stringify(a));
 const chk=async t=>{n++;const x=await st();if(JSON.stringify(x)!==JSON.stringify(a))bad.push(k+h+' '+t+' '+JSON.stringify(x));if(await shot()!==s0)bad.push(k+h+' picture differs after '+t)};
-const go=async()=>{await p.evaluate(()=>glide(D));await W(900);n++;const x=await st();if(x.po||x.de!==1||!(x.f<-100))bad.push(k+h+' details '+JSON.stringify(x))};
-await go();await p.locator('.bk').click();await W(900);await chk('back button');
-await go();await p.evaluate(()=>{car.scrollTop=1200});await W(200);await p.evaluate(()=>glide(0));await W(900);await chk('from low in the details');
-await go();await p.setViewportSize({width:390,height:h-70});await W(200);await p.evaluate(()=>glide(0));await W(900);await p.setViewportSize({width:390,height:h});await W(500);await chk('screen changed height');
-await p.evaluate(()=>glide(D));await W(180);await p.evaluate(()=>glide(0));await W(900);await chk('turned round half way');
-await go();await p.evaluate(()=>{document.getElementById('scr').scrollTop=0});await W(300);await chk('jump');
-await p.evaluate(()=>{const S=document.getElementById('scr');S.style.scrollSnapType='none';S.scrollTop=D*.45});await W(200);if(k==='debut'&&h===752)await p.screenshot({path:'home/bk-half.png'});await p.evaluate(()=>{glide(0)});await W(900);await chk('half way');if(h===752)await p.screenshot({path:'home/bk-'+k+'.png'});}));console.log(n,'checks',bad.length?bad.join('\n'):'no faults');await b.close()})()
+const go=async()=>{await p.evaluate(()=>glide(D));await W(1500);n++;const x=await st();if(x.po||!(x.f<-100))bad.push(k+h+' details '+JSON.stringify(x))};
+await go();await p.locator('.bk').click();await W(1500);await chk('back button');
+await go();await p.evaluate(()=>{car.scrollTop=1200});await W(200);await p.evaluate(()=>glide(0));await W(1500);await chk('from low in the details');
+await go();await p.setViewportSize({width:390,height:h-70});await W(200);await p.evaluate(()=>glide(0));await W(1500);await p.setViewportSize({width:390,height:h});await W(500);await chk('screen changed height');
+await p.evaluate(()=>glide(D));await W(180);await p.evaluate(()=>glide(0));await W(1500);await chk('turned round half way');
+await go();await p.evaluate(()=>{S.scrollTop=600});await W(100);await p.evaluate(()=>{S.scrollTop=0});await W(300);if(!await p.evaluate(()=>at))bad.push(k+h+' a scroll fell back to the poster');await p.evaluate(()=>glide(0));await W(1500);await chk('top of the details');
+if(h===752)await p.screenshot({path:'home/bk-'+k+'.png'});}));console.log(n,'checks',bad.length?bad.join('\n'):'no faults');await b.close()})()

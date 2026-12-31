@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <script>
 (function(){
 // name of each screen, its title, and the colour around it
-var S={home:['Home','#2b0f0a'],moods:['Moods','#3a1017'],movies:['Movies','#0c2f28'],picks:['My predictions','#362551'],soon:['Coming soon','#14223a'],odyssey:['The Odyssey','ODY_'],debut:['The Debut','DEB_'],shortlists:['Shortlists','#2b0f0a'],watch:['Where to watch','#2b0f0a']};
+var S={home:['Home','#2b0f0a'],moods:['Moods','#3a1017'],movies:['Movies','#e23b1e'],picks:['My predictions','#362551'],soon:['Coming soon','#14223a'],odyssey:['The Odyssey','ODY_'],debut:['The Debut','DEB_'],shortlists:['Shortlists','#2b0f0a'],watch:['Where to watch','#2b0f0a']};
 var TO={Main:'home',Mood:'moods',Movies:'movies',Picks:'picks',Soon:'soon',Results:'shortlists',Film:'odyssey',Poster:'odyssey',Debut:'debut',DebutPoster:'debut',Watch:'watch'};
 // every other film: name, colour and version; the page itself is one, filled in with the film that was tapped
 var FB=FILMS_,cur='';
@@ -63,6 +63,8 @@ addEventListener('message',function(e){var d=e.data;if(!d||typeof d.oscarsScreen
 var bk=!!d.back;if(d.back&&trail.length)k=trail.pop();else if(k==='home')trail=[];else if((k==='odyssey'||k==='debut')&&now!=='watch')trail.push(now);show(k,bk)});
 // where the finger landed, and a head start on that film's pictures
 addEventListener('message',function(e){var d=e.data,r;if(!d||!d.oscarsTap||!now||f[now].contentWindow!==e.source)return;r=f[now].getBoundingClientRect();TAP=[r.left+d.oscarsTap[0]*r.width/390,r.top+d.oscarsTap[1]*r.width/390];if(d.film&&FB[d.film]&&warm!==d.film){warm=d.film;warmed=data(warm)}});
+// a tape coming off the shelf in the shop asks for the front of its box
+addEventListener('message',function(e){var s=e.data&&e.data.oscarsCover;if(!s||!FB[s]||!f.movies||e.source!==f.movies.contentWindow)return;if(warm!==s){warm=s;warmed=data(s)}warmed.then(function(j){if(j.art)e.source.postMessage({oscarsCover:s,img:j.mini||j.art},'*')})});
 addEventListener('resize',size);size();
 f.home.addEventListener('load',function(){document.getElementById('open').classList.add('off');['movies','picks','moods','soon','odyssey','debut','shortlists','watch'].reduce(function(p,k){return p.then(function(){return new Promise(function(r){if(f[k].dataset.on)return r();f[k].addEventListener('load',r,{once:true});load(k);setTimeout(r,8000)})})},Promise.resolve()).then(spare)});
 show('home');
