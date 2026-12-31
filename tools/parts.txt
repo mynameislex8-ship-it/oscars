@@ -461,3 +461,8 @@ tools/shelf.js
 tools/mov.js
 tools/near.js
 tools/tour.js
+tools/bell/card.html
+tools/bell/send.js
+tools/bell/public.txt
+tools/bell.js
+tools/bell/phones.js

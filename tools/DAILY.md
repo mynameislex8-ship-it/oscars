@@ -33,3 +33,10 @@ H. `tools/ship.sh` keeps a backup of the last 3 days.
 
 ## Checks are part of the update
 `tools/ship.sh` runs every check by itself and stops when one fails. Never go around it. When it stops: read the lines after "NOT OK", repair the cause, run it again. A new page, list or pop-up is found by `tools/sheets.js` by itself; if it opens in a new way, add its button to the list at the end of that file.
+
+## Notifications come from the app itself
+Never through Claude (no PushNotification). The person tapped one button in the app; everything else happens here.
+1. Keys: `/home/user/.sealed/sender.json`. If it is gone, read it back as a file from the private design board (slug 539b0d21-4aa1-4444-9538-bb2f965bbe73, documents `sender/key` and `sender/phones`; the phones go to `phone.json`). Never print them, never put them in a repository.
+2. `node tools/bell/phones.js` picks up the address of the phone (every day, before sending). When it says "new", save `phone.json` to the board again and send a welcome.
+3. `node tools/bell/send.js "Title" "Text" page` sends (page: home, soon, picks, movies, moods).
+Send: on a ceremony day the name and the start time in Brasilia time; when nominations or winners are in the app; when something a user would notice changed. Short and concrete. Nothing when nothing changed. "Apple took it" is not "it arrived".
