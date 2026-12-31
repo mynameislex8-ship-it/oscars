@@ -165,7 +165,7 @@ body:after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;back
 #cast .pat{opacity:.13;-webkit-mask-image:linear-gradient(180deg,#000 280px,transparent 400px)!important;mask-image:linear-gradient(180deg,#000 280px,transparent 400px)!important}
 /* one page, one scroll: the details simply stand below the poster */
 .flow{display:flow-root;height:auto!important;min-height:calc(DDpx + 100vh);min-height:calc(DDpx + 100dvh)}.de{position:relative!important;top:0!important;margin-top:DDpx;height:auto!important}.car{height:auto!important;overflow:visible!important}.pin{height:calc(959px + 2*max(0px,-1*var(--d,0px)))}.pin.up{height:auto!important;bottom:0}.hw{position:sticky;top:0;height:0}.de .car>#story{background:none!important}.flow>.tx{bottom:auto}
-.s0,.s1{display:none}#scr{overscroll-behavior:none}#scr:not(.at),#scr:not(.at) *{touch-action:none}.at .flow{margin-top:-DDpx}.flow>.tx,.by,.lg,.me,.de{will-change:transform}
+.s0,.s1{display:none}#scr{overscroll-behavior:none}#scr:not(.at),#scr:not(.at) *{touch-action:none}.at .flow{margin-top:calc(-DDpx + var(--up,0px))}.tp>*,.nm{margin-top:var(--up,0px)}#scr .hud{height:calc(98px + var(--up,0px))}.shot .im:before{content:"";position:absolute;inset:0;background:inherit;transform-origin:0 var(--n,0px);transform:scaleY(-1);clip-path:inset(var(--n,0px) 0 calc(100% - var(--n,0px) - 90px) 0)}.shot .im{--n:0px}.flow>.tx,.by,.lg,.me,.de{will-change:transform}
 /* my diary entry: poster, verdict that follows the stars, and a review written straight on the page */
 #you .bd{padding-top:44px!important}.dia{display:grid;grid-template-columns:128px 1fr;gap:20px;align-items:center}.dpo{position:relative;height:190px;border-radius:6px;background:center/cover;box-shadow:0 0 0 1px rgba(255,246,222,.22),0 14px 24px -8px rgba(0,0,0,.7)}
 .dia .vd{font:250 34px/35px Fr,serif;letter-spacing:-.015em;margin:0;min-height:70px;display:flex;flex-direction:column;justify-content:flex-end}.dia .vd strong{font-weight:800;display:block}
@@ -191,7 +191,7 @@ let at=false,run=0;const flow=$('.flow'),txE=$('.flow>.tx'),byE=$('.by'),lgE=$('
 let OWN=false,PUSH=0,LH=0;
 function look(p,inDetails){const m=A.map((a,i)=>a+(B[i]-a)*p),sh=inDetails?D*(1-p):-D*p,up=v=>`translateY(${v.toFixed(2)}px)`,still=calm.matches;
   // the poster's own lines leave first, then the details arrive one after the other
-  return [[im,`translate(${m[0].toFixed(3)}px,${m[1].toFixed(3)}px) scale(${m[2].toFixed(5)})`],[fd,up(off*p+PUSH*(1-p))],[txE,up(sh)],[meE,up(sh)],[deE,up(sh)],[byE,up(sh+(OWN?(LH+13)*(1-p):0))],[lgE,up(sh),OWN?sm(.2,.62,p):1],[strip,up(sh-(still?0:18*sm(0,.34,p))),1-sm(.02,.34,p)],[nm,'none',sm(.7,.96,p)],
+  return [[im,`translate(${m[0].toFixed(3)}px,${(m[1]+UPY).toFixed(3)}px) scale(${m[2].toFixed(5)})`],[fd,up(off*p+PUSH*(1-p))],[txE,up(sh)],[meE,up(sh)],[deE,up(sh)],[byE,up(sh+(OWN?(LH+13)*(1-p):0))],[lgE,up(sh),OWN?sm(.2,.62,p):1],[strip,up(sh-(still?0:18*sm(0,.34,p))),1-sm(.02,.34,p)],[nm,'none',sm(.7,.96,p)],
    ...PARTS.map((e,i)=>{const a=.3+Math.min(i,4)*.08,b=a+.38;return[e,still?'none':up((1-out(a,b,p))*(30+i*12)),sm(a,b,p)]})]}
 function draw(){if(!A||run)return;for(const[e,t,o]of look(at?1:0,at)){e.style.transform=t;if(o!==undefined)e.style.opacity=o}S.classList.toggle('on0',!at)}
 // the lights come up on the Oscar as it enters, and the curtain hangs a little further back
@@ -265,7 +265,7 @@ addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const d=e.da
   if(d.oscarsMine==='data'&&d.mine&&d.mine[SLUG]){const v=d.mine[SLUG];me.w=!!v.w;me.l=!!v.l;me.b=!!v.b;if(document.activeElement!==$('textarea'))me.t=String(v.t||'');paint()}
   if(typeof d.oscarsShow==='number'){const to=d.oscarsShow?D:0;if(!d.now)return glide(to);shut();if(run)run.next=to>0;else rest(to>0)}});
 // on shorter phones the title rises over the picture, and the picture shrinks to stay whole
-function fit(){const d=Math.max(-60,Math.min(190,844-innerHeight)),f=Math.max(0,Math.min(1,d/150)),i=$('.pin .im'),t=Math.max(0,-d/60)*.1,l=parseFloat(i.style.left),w=parseFloat(i.style.width);D=349-d;S.style.setProperty('--d',d+'px');S.style.setProperty('--e',42*f+'px');S.style.setProperty('--t0',`translate(${-l*f-w*t/2}px,${-10*f}px) scale(${1-(1-390/w)*f+t})`);A=num('--t0');B=num('--t1');off=-349+d+42*f;where()}
+let UPY=0;function fit(){UPY=parseFloat(document.documentElement.style.getPropertyValue('--up'))||0;const d=Math.max(-60,Math.min(190,844-innerHeight+UPY)),f=Math.max(0,Math.min(1,d/150)),i=$('.pin .im'),t=Math.max(0,-d/60)*.1,l=parseFloat(i.style.left),w=parseFloat(i.style.width);i.style.setProperty('--n',Math.max(0,-parseFloat(i.style.top)||0)+'px');D=349-d;S.style.setProperty('--d',d-UPY+'px');S.style.setProperty('--e',42*f+'px');S.style.setProperty('--t0',`translate(${-l*f-w*t/2}px,${-10*f}px) scale(${1-(1-390/w)*f+t})`);A=num('--t0');B=num('--t1');off=-349+d+42*f;where()}
 fit();addEventListener('resize',fit);
 paint();rest(!!START);say({oscarsRating:'get'});say({oscarsMine:'get'});
 '''.replace('DD',str(D))

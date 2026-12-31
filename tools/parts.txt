@@ -401,3 +401,8 @@ vhs/sp/wuthering-heights.webp
 vhs/sp/you-can-see-everything.webp
 vhs/sp/your-mother-your-mother-your-mother.webp
 vhs/wish.json
+tools/gesture.js
+tools/ges.js
+tools/tp.js
+tools/tps.sh
+tools/swipe.js

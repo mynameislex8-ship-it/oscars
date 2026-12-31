@@ -30,10 +30,10 @@ r('T=!wide&&Math.max(screen.height,screen.width)-innerHeight>60?22*w/390:0,','A=
 # opened from the home screen, the phone reports a screen that is too short by the clock area: the real screen counts
 r('h=innerHeight+T,s,H;','IH=A&&!wide&&(navigator.standalone||window.STAND)&&innerHeight>innerWidth?Math.max(innerHeight,screen.height,screen.width):innerHeight,h=IH+T,s,H;document.documentElement.style.setProperty("--full",IH+"px");')
 # the home page reaches up behind the clock itself, so an open envelope's lining runs on to the top of the phone
-r("+(wide?(h-H*s)/2:-T)+'px) scale('+s+')'})","+(wide?(h-H*s)/2:-T)+'px) scale('+s+')'});UP=A&&T<0?-T/s:0;up();if(UP){f.home.style.height=H+UP+'px';f.home.style.transform='translate('+(w-390*s)/2+'px,0px) scale('+s+')'}")
-r("function size(){","var UP=0;function up(){try{var d=f.home.contentWindow;d.document.documentElement.style.setProperty('--up',UP+'px');d.dispatchEvent(new d.Event('resize'))}catch(e){}}\nfunction size(){")
+r("+(wide?(h-H*s)/2:-T)+'px) scale('+s+')'})","+(wide?(h-H*s)/2:-T)+'px) scale('+s+')'});UP=A&&T<0?-T/s:0;if(UP)Object.keys(f).forEach(function(k){if(OLD[k])return;f[k].style.height=H+UP+'px';f[k].style.transform='translate('+(w-390*s)/2+'px,0px) scale('+s+')'});up()")
+r("function size(){","var UP=0,OLD={shortlists:1,watch:1};function up1(k){if(OLD[k])return;try{var d=f[k].contentWindow,q=d.document.documentElement.style;if(!UP||q.getPropertyValue('--up')===UP+'px')return;q.setProperty('--up',UP+'px');q.setProperty('--ut',UP+16+'px');q.setProperty('--uf','58px');d.dispatchEvent(new d.Event('resize'))}catch(e){}}function up(){Object.keys(f).forEach(up1)}\nfunction size(){")
 r("addEventListener('resize',size);size();","""addEventListener('resize',size);size();
-f.home.addEventListener('load',up);
+addEventListener('load',function(e){if(e.target.tagName==='IFRAME')up()},true);
 var MID={moods:'MO_',movies:'MV_',picks:'MP_'};
 // the strip behind the clock takes the colour of the page under it
 var C={moods:'M_',movies:'V_',picks:'P_',soon:'S_',odyssey:S.odyssey[1],debut:S.debut[1],shortlists:'#2b0f0a',watch:'#2b0f0a'};
@@ -41,7 +41,7 @@ function strip(){var t=document.getElementById('top'),a=document.getElementById(
 // the phone shades the clock area with the page's own colour, so that colour is always the one on screen
 var m=now==='soon'?'#14223a':/^linear/.test(c)?MID[now]:c;// on a light page the clock is white, so the colour behind it is a shade deeper; a poster melts into it without an edge
 var d=document.getElementById('px');d.style.color=m;var q=getComputedStyle(d).color.match(/\d+/g).map(Number),l=.2126*Math.pow(q[0]/255,2.2)+.7152*Math.pow(q[1]/255,2.2)+.0722*Math.pow(q[2]/255,2.2);if(l>.3)m='rgb('+q.slice(0,3).map(function(v){return Math.round(v*.8)}).join()+')';
-var P=now==='film'||now==='odyssey'||now==='debut';if(P&&a)t.style.height=a+44+'px';t.style.background=P?'linear-gradient('+m+' '+a*.66+'px,'+c+'00)':OP?'none':l>.3?'linear-gradient('+m+' 55%,'+c+')':c;
+t.style.background=UP&&!OLD[now]?'none':c;
 document.documentElement.style.backgroundColor=document.body.style.backgroundColor=m;if(scrollY)scrollTo(0,0)}
 setInterval(strip,60);""".replace('MO_',T['moods'][6]).replace('MV_',T['movies'][6]).replace('MP_',T['picks'][5]).replace('M_',G('moods')).replace('V_',G('movies')).replace('P_',G('picks')).replace('S_','#14223a'))
 SHIM='''<script>

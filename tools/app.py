@@ -10,6 +10,16 @@ TOUCH='''<script>(function(){var P=function(m){parent!==window&&parent.postMessa
 addEventListener('pointerdown',function(e){var a=e.target.closest&&e.target.closest('a[href$=".dc.html"]:not(nav a)');if(!a)return;var i=a.querySelector('img,[style*=background],.i')||a,r=i.getBoundingClientRect(),m=/^film-([a-z0-9-]+)[.]/.exec(a.getAttribute('href'));P({oscarsTap:[r.left+r.width/2,r.top+r.height/2],film:m?m[1]:''});dn=a;a.style.transition='scale .16s ease-out';a.style.scale='.97'},{passive:true});['pointerup','pointercancel'].forEach(function(t){addEventListener(t,up,{passive:true})});
 addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||!d.oscarsIn)return;[].forEach.call(document.getElementById('app').children,function(x){if(x.tagName!=='NAV'&&x.offsetWidth&&getComputedStyle(x).transform==='none')x.animate([{transform:'translateX('+32*d.oscarsIn+'px)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'})})})})()</script>'''
 for k in('home','movies','moods','picks','soon'): assert F[k].count('</body>')==1; F[k]=F[k].replace('</body>',TOUCH+'</body>')
+TOP={'moods':'.top{height:calc(392px + var(--ut,0px));background:radial-gradient(230px 230px at 50% calc(128px + var(--ut,0px)),#b8434a,#7c2430 58%,#5b1722)}.top>:not(.ln){translate:0 var(--ut,0px)}.sheet .x{top:calc(12px + var(--ut,0px));margin-top:calc(12px + var(--ut,0px))}.sheet .hd3{padding-top:calc(24px + var(--ut,0px))}nav{--nb:#3a1017;--ni:#fff0d8}',
+'picks':'.th{height:calc(500px + var(--ut,0px))}.dn{height:calc(438px + var(--ut,0px))}.th>*,.dn>:not(.hf),.dn>.hf>*{translate:0 var(--ut,0px)}.th:before{height:calc(300px + var(--ut,0px))}.dn:after{margin-top:var(--ut,0px)}.sheet{padding-top:calc(28px + var(--ut,0px))}.sheet .x{top:0}nav{--nb:#362551;--ni:#f6ead8}.rose nav{--nb:#5b1722}',
+'soon':'.led{height:calc(492px + var(--uf,0px));background:radial-gradient(330px 330px at 50% calc(262px + var(--uf,0px)),#fff6df,#ecdcb6 62%,#cdb786)}.led:before{margin-top:var(--uf,0px)}.led>*{translate:0 var(--uf,0px)}.led:after{content:"";position:absolute;left:0;right:0;top:0;height:var(--uf,0px);background:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'390\' height=\'29\'%3E%3Cpath d=\'M0 0h23v29H0zM367 0h23v29h-23z\' fill=\'%2314223a\'/%3E%3Cg fill=\'%23f3e6c5\'%3E%3Crect x=\'6\' y=\'8\' width=\'11\' height=\'16\' rx=\'3\'/%3E%3Crect x=\'373\' y=\'8\' width=\'11\' height=\'16\' rx=\'3\'/%3E%3C/g%3E%3C/svg%3E")}nav{--nb:#14223a;--ni:#f3e6c5}',
+'home':'.sheet{padding-top:calc(28px + var(--ut,0px))}.sheet .x{top:0}.sheet.bl{padding:0}.sheet.bl .x{top:calc(12px + var(--ut,0px));margin-top:calc(12px + var(--ut,0px))}.sheet.bl .mq{height:calc(340px + var(--ut,0px));margin-top:calc(-56px - var(--ut,0px))}.sheet.bl .mq svg{height:100%;width:100%}.sheet.bl .mq h2{margin-top:var(--ut,0px)!important}'}
+for k,c in TOP.items(): assert F[k].count('</head>')>=1; F[k]=F[k].replace('</head>','<style>'+c+'</style></head>',1)
+F['home']=F['home'].replace('viewBox="0 0 390 340" width="390" height="340" aria-hidden="true"><defs>','viewBox="0 0 390 340" preserveAspectRatio="none" width="390" height="340" aria-hidden="true"><defs>')
+GES='<script>'+open('tools/gesture.js').read()+'</script>'
+for k in F:
+    if k!='movies': i=F[k].rindex('</body>'); F[k]=F[k][:i]+GES+F[k][i:]
+fi=open('app/screens/film.html').read(); i=fi.rindex('</body>') if '</body>' in fi else len(fi); open('app/screens/film.html','w').write(fi[:i]+GES+fi[i:])
 for k,h in F.items(): open(f'app/screens/{k}.html','w').write(h)
 statue=base64.b64encode(open('home/oscar.webp','rb').read()).decode()
 open('app/index.html','w').write('''<!DOCTYPE html>
@@ -50,7 +60,7 @@ var warm='',warmed=0;function fill(x){x._j.then(function(j){if(f.film===x&&!x._s
 addEventListener('message',function(e){var x=f.film,d=e.data;if(d&&d.oscarsFilm==='get'&&f.spare&&e.source===f.spare.contentWindow){f.spare._ready=1;return}if(!x||!d||e.source!==x.contentWindow)return;if(d.oscarsFilm==='get')fill(x);if(d.oscarsFilm==='shown')x._go()});
 // going somewhere: a film grows out of the poster that was tapped and shrinks back into it; the five tabs slide the way they lie in the bar
 var TABS=['home','movies','moods','picks','soon'],TAP=null,AN=[],calm=matchMedia('(prefers-reduced-motion:reduce)'),EA='cubic-bezier(.22,1,.36,1)';
-function move(old,k,back){var a=f[old],z=f[k],i=TABS.indexOf(old),j=TABS.indexOf(k),end=function(){a.classList.remove('was','up')};AN.forEach(function(x){x.finish()});AN=[];if(calm.matches||!z.animate)return;
+function move(old,k,back){var a=f[old],z=f[k],i=TABS.indexOf(old),j=TABS.indexOf(k),end=function(){a.classList.remove('was','up')};AN.forEach(function(x){x.finish()});AN=[];if(SK||calm.matches||!z.animate)return;
 a.classList.add('was');var w=innerWidth,h=innerHeight,o=TAP||[w/2,h*.45],at=function(s){return{scale:String(s),translate:(o[0]*(1-s)).toFixed(1)+'px '+(o[1]*(1-s)).toFixed(1)+'px'}},put=function(x,q,t,e){var m=x.animate(q,{duration:t,easing:e||EA,fill:'both'});m.onfinish=function(){m.cancel()};AN.push(m);return m},last;
 if(i>=0&&j>=0){z.contentWindow.postMessage({oscarsIn:j>i?1:-1},'*');last=put(z,[{opacity:0},{opacity:1}],200,'ease-out')}
 else if(back){a.classList.add('up');last=put(a,[at(1),at(.86)],240,'cubic-bezier(.3,0,.8,.15)');put(a,[{opacity:1},{opacity:1,offset:.25},{opacity:0}],240,'linear');put(z,[at(1.03),at(1)],320)}
@@ -61,6 +71,10 @@ function show(k,back){load(k);if(k===now)return;var old=now;now=k;Object.keys(f)
 if((k==='odyssey'||k==='debut')&&old!=='watch')f[k].contentWindow.postMessage({oscarsShow:0,now:1},'*')}
 addEventListener('message',function(e){var d=e.data;if(!d||typeof d.oscarsScreen!=='string'||!now||f[now].contentWindow!==e.source)return;var z=/^film-([a-z0-9-]+)[.]dc[.]html$/.exec(d.oscarsScreen);if(z){film(z[1]);return}var k=TO[d.oscarsScreen.replace('.dc.html','')];if(!k)return;
 var bk=!!d.back;if(d.back&&trail.length)k=trail.pop();else if(k==='home')trail=[];else if((k==='odyssey'||k==='debut')&&now!=='watch')trail.push(now);show(k,bk)});
+// a page being swiped away: the page before it waits underneath, and takes over without a second move
+var SK=0,under='';addEventListener('message',function(e){var p=e.data&&e.data.oscarsPeek,x=now&&f[now],n;if(p===undefined||p==='ok'||!x||x.contentWindow!==e.source)return;
+n=now==='watch'?'odyssey':now==='shortlists'?'home':trail[trail.length-1]||'home';if(p===1){AN.forEach(function(q){q.finish()});load(n);under=n;f[n].classList.add('was');x._bg=x.style.background;x.style.background='transparent';e.source.postMessage({oscarsPeek:'ok'},'*')}
+else if(under){n=under;under='';x.style.background=x._bg||'';if(p===2){if(now!=='watch')trail.pop();if(n==='home')trail=[];SK=1;show(n,true);SK=0;x.style.background='transparent';setTimeout(function(){x.style.background=x._bg||''},200)}f[n].classList.remove('was')}});
 // where the finger landed, and a head start on that film's pictures
 addEventListener('message',function(e){var d=e.data,r;if(!d||!d.oscarsTap||!now||f[now].contentWindow!==e.source)return;r=f[now].getBoundingClientRect();TAP=[r.left+d.oscarsTap[0]*r.width/390,r.top+d.oscarsTap[1]*r.width/390];if(d.film&&FB[d.film]&&warm!==d.film){warm=d.film;warmed=data(warm)}});
 // a tape coming off the shelf in the shop asks for the front of its box
