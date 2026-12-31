@@ -25,13 +25,21 @@ def r(a,b):
     assert h.count(a)==1,(h.count(a),a[:70]); h=h.replace(a,b)
 r('content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,viewport-fit=cover"')
 r('<meta name="theme-color" content="#2b0f0a">','<meta name="theme-color" content="#2b0f0a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.png">')
-r('</style></head><body>','#sf{position:fixed;left:0;top:0;height:env(safe-area-inset-top);width:0;visibility:hidden}#top{position:fixed;left:0;right:0;top:0;height:0;z-index:4}</style></head><body><i id="sf"></i><div id="top" aria-hidden="true"></div>')
+r('</style></head><body>','html,body{height:var(--full,100%)}.board,#open{position:absolute;inset:0 0 auto;height:var(--full,100%)}#sf{position:fixed;left:0;top:0;height:env(safe-area-inset-top);width:0;visibility:hidden}#top{position:fixed;left:0;right:0;top:0;height:0;z-index:4;pointer-events:none}</style></head><body><i id="sf"></i><i id="px"></i><div id="top" aria-hidden="true"></div>')
 r('T=!wide&&Math.max(screen.height,screen.width)-innerHeight>60?22*w/390:0,','A=wide?0:document.getElementById("sf").offsetHeight,T=wide?0:A?22*w/390-A:Math.max(screen.height,screen.width)-innerHeight>40?22*w/390:0,')
+# opened from the home screen, the phone reports a screen that is too short by the clock area: the real screen counts
+r('h=innerHeight+T,s,H;','IH=A&&!wide&&(navigator.standalone||window.STAND)&&innerHeight>innerWidth?Math.max(innerHeight,screen.height,screen.width):innerHeight,h=IH+T,s,H;document.documentElement.style.setProperty("--full",IH+"px");')
 r("addEventListener('resize',size);size();","""addEventListener('resize',size);size();
+var MID={moods:'MO_',movies:'MV_',picks:'MP_'};
 // the strip behind the clock takes the colour of the page under it
-var C={moods:'M_',movies:'V_',picks:'P_',soon:'S_',odyssey:'#2b0f0a',debut:'#5c0f12',shortlists:'#2b0f0a',watch:'#2b0f0a'};
-function strip(){var t=document.getElementById('top'),a=document.getElementById('sf').offsetHeight;t.style.height=(innerWidth>600?0:a)+'px';if(!now)return;var c=now==='film'?S.film[1]:C[now];if(now==='home')try{var h=f.home.contentDocument.getElementById('h');c=h.classList.contains('dk')||h.parentNode.scrollTop>40?'#2b0f0a':getComputedStyle(h).getPropertyValue('--f')||'#2b0f0a'}catch(e){c='#2b0f0a'}t.style.background=c||'#2b0f0a'}
-setInterval(strip,250);""".replace('M_',G('moods')).replace('V_',G('movies')).replace('P_',G('picks')).replace('S_',SO))
+var C={moods:'M_',movies:'V_',picks:'P_',soon:'S_',odyssey:S.odyssey[1],debut:S.debut[1],shortlists:'#2b0f0a',watch:'#2b0f0a'};
+function strip(){var t=document.getElementById('top'),a=document.getElementById('sf').offsetHeight;t.style.height=(innerWidth>600?0:a)+'px';if(!now)return;var c=now==='film'?S.film[1]:C[now];if(now==='home')try{var h=f.home.contentDocument.getElementById('h');c=h.classList.contains('dk')||h.parentNode.scrollTop>40?'#2b0f0a':getComputedStyle(h).getPropertyValue('--f')||'#2b0f0a'}catch(e){c='#2b0f0a'}c=c||'#2b0f0a';
+// the phone shades the clock area with the page's own colour, so that colour is always the one on screen
+var m=now==='soon'?'#14223a':/^linear/.test(c)?MID[now]:c;// on a light page the clock is white, so the colour behind it is a shade deeper; a poster melts into it without an edge
+var d=document.getElementById('px');d.style.color=m;var q=getComputedStyle(d).color.match(/\d+/g).map(Number),l=.2126*Math.pow(q[0]/255,2.2)+.7152*Math.pow(q[1]/255,2.2)+.0722*Math.pow(q[2]/255,2.2);if(l>.3)m='rgb('+q.slice(0,3).map(function(v){return Math.round(v*.8)}).join()+')';
+var P=now==='film'||now==='odyssey'||now==='debut';if(P&&a)t.style.height=a+44+'px';t.style.background=P?'linear-gradient('+m+' '+a*.66+'px,'+c+'00)':l>.3?'linear-gradient('+m+' 55%,'+c+')':c;
+document.documentElement.style.backgroundColor=document.body.style.backgroundColor=m;if(scrollY)scrollTo(0,0)}
+document.body.style.transition='none';setInterval(strip,120);""".replace('M_',G('moods')).replace('V_',G('movies')).replace('P_',G('picks')).replace('S_','#14223a').replace('MO_',T['moods'][6]).replace('MV_',T['movies'][6]).replace('MP_',T['picks'][5]))
 SHIM='''<script>
 // saving on this phone only; nothing is sent anywhere
 window.FILMV=1;

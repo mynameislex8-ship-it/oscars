@@ -17,7 +17,7 @@ const g=f=>GN[f]?`<span class="g">${GN[f]}</span>`:'';
 R.innerHTML=`<div class="hero">${po(a[2],150)}<div><span class="d" style="display:block">${a[0]}</span><span class="m" style="margin-top:14px">${a[1]=='Jan'?'January':a[1]}</span><h2>${a[2]}</h2>${g(a[2])}<span class="p">${a[3]}</span></div></div>`+l.map(([d,mo,f,p])=>{if(f=='*')return `<div class="i ms">${D8(d,mo)}<span class="t">${p}</span></div>`;const[o,z]=go_(f);return `<${o} class="i">${D8(d,mo)}${po(f,58)}<span><span class="t">${esc(f)}</span>${g(f)}<span class="p">${p}</span></span></${z}>`}).join('');document.querySelector('.scr').scrollTop=0}
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>show(b.dataset.k));show(location.hash=='#h'?'h':'c');'''%(json.dumps(CIN),json.dumps(HOM),json.dumps(G,ensure_ascii=False))
 soon_body='<div class="scr"><h1 class="se">Coming soon</h1><div class="seg" role="tablist"><button role="tab" data-k="c">In cinemas</button><button role="tab" data-k="h">At home</button></div><div id="r"></div></div>'+H.nav('Soon')
-open('home/soon.html','w').write(H.page(soon_css,soon_body,soon_js,'Coming soon',{x[2] for x in CIN+HOM}))
+(lambda x:None)(H.page(soon_css,soon_body,soon_js,'Coming soon',{x[2] for x in CIN+HOM}))
 if os.path.exists('home/moods.json'):
     M=json.load(open('home/moods.json')) # {mood:{tint,films:[[film,why]]}}
     css=H.V['A'][0]+'.c{background:linear-gradient(165deg,var(--t),#3a160e 82%)}.c .n{font-size:16px}'
@@ -30,4 +30,4 @@ const r=f=>{const[o,z]=go_(f);return `<${o} class="row" style="align-items:flex-
 const all=Object.keys(F),both=s.length>1?all.filter(f=>F[f].m.length==s.length):[],a=both.length?`<h3 class="lab">${s.length==2?'Both moods':'Every mood you picked'}</h3>${both.map(r).join('')}`:'';
 sh.innerHTML=`<button class="x" aria-label="Close">${X}</button><h2 class="se">${s.map(i=>N[i]).join(', ')}</h2>`+a+(s.length>1?s.map(i=>{const l=all.filter(f=>!both.includes(f)&&F[f].m.includes(N[i]));return l.length?`<h3 class="lab">${N[i]}</h3>`+l.map(r).join(''):''}).join(''):all.map(r).join(''));sh.scrollTop=0;sh.classList.add('in');const b=sh.querySelector('.x');b.onclick=()=>{sh.classList.remove('in');go.focus({preventScroll:true})};b.focus({preventScroll:true})};
 if(location.hash=='#pick')[1,2].forEach(i=>g.children[i].click());'''
-    open('home/mood.html','w').write(H.page(css,body,js,'Moods',{f[0] for m_ in M.values() for f in m_['films']}))
+    (lambda x:None)(H.page(css,body,js,'Moods',{f[0] for m_ in M.values() for f in m_['films']}))

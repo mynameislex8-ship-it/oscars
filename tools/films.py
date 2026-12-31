@@ -1,8 +1,8 @@
 "a page like The Odyssey's for every other film: one shared shell (films/film.html) and one small file per film"
-import sys,json,re,os,html,base64,io,hashlib,colorsys,math; sys.path.insert(0,'tools')
+import sys,json,re,os,html,base64,io,hashlib,colorsys,math; sys.path.insert(0,'tools'); import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
-import news as NW,one,home as H,motif as MO,facts as X,fdata as FD,extra as E
+import news as NW,pal,paint as PT,one,home as H,motif as MO,facts as X,fdata as FD,extra as E
 esc,W,ic=one.esc,one.W,one.ic
 ID=json.load(open('films/ids.json')); M=json.load(open('films/meta.json')); G=json.load(open('home/genres.json')); G.update({k:'Music documentary' for k in('Gregg Allman: The Music of My Soul','Linda Perry: Let It Die Here')}|{'The Eyes of Ghana':'Documentary','Once upon a Time in the Middle East':'War drama'}|{i['f']:'Documentary' for c in json.load(open('home/data.json')) if c['c']=='Documentary Feature' for k in 'pro' for i in c[k]}); D=X.D; O='out/films'
 SHORT={i['f']:c['c'] for c in D if c['c'].endswith('Short') for k in 'pro' for i in c[k]}
@@ -33,11 +33,10 @@ def drawn(f):
     return h
 def look(f,p):
     w=MO.world([G.get(f) or ' '.join((M.get(f) or {}).get('genre') or []) or ('Animated' if 'Animated' in SHORT.get(f,'') else 'Documentary' if 'Documentary' in SHORT.get(f,'') else 'Drama')])
-    k=[colorsys.rgb_to_hls(*[int(x[i:i+2],16)/255 for i in(1,3,5)]) for x in MO.swatches(p,6)]; h,l,s=max(k,key=lambda a:a[2]*(1-abs(2*a[1]-1)))
-    if s<.12: h,s=.07,.25
-    if .09<h<.22: h=.065
-    s=min(.58,max(.30,s)); L=.115 if .1<h<.52 else .13; am=hx(h if .06<h<.16 else .115,.72,.9)
-    return dict(world=w,bg=hx(h,L,s),p2=hx(h,L+.075,s),li=hx(h,.40,.38),mu=hx(h if h<.17 else .09,.80,.38),cr='#fdf1de',am=am)
+    if f in PT.C: a=PT.C[f]
+    elif f in ID: v=pal.make(Image.open(p),'C',Image.open(f'films/l/{ID[f]}') if os.path.exists(f'films/l/{ID[f]}') else None); a=(v['bg'],v['am'])  # a new film: straight from the poster, then choose by eye in paint.py
+    else: import drawn as DR; q=DR.PAL[drawn(f)%10]; a=(q[0],q[1])
+    return dict(PT.make(*a),world=w)
 def rows(f):
     P=[];R=[]
     for c in D:
@@ -79,6 +78,13 @@ def art(f):
         if f in FD.FLAT: a=g.getchannel('A'); g=Image.new('RGBA',g.size,'#fdf1de'); g.putalpha(a)
         k=min(312/g.width,92/g.height,math.sqrt(17500/(g.width*g.height))); wd,ht=g.width*k,g.height*k; g=g.resize((round(wd*2.5),round(ht*2.5)),Image.LANCZOS) if wd*2.5<g.width else g; lg=(uri(enc(g,86)),round(wd),round(ht))
     return p,b,lg,md,fy,story
+def letters(f,lg,L):
+    "lettering that would vanish on the page's colour is printed in the colour of the text"
+    if not lg or f in('Toy Story 5','Star Wars: The Mandalorian and Grogu','Spider-Man: Brand New Day','I Love Boosters'): return lg
+    g=Image.open(io.BytesIO(base64.b64decode(lg[0].split(',')[1]))).convert('RGBA'); q=[c for c in g.resize((120,50)).getdata() if c[3]>150]; b=PT.rg(L['bg'])
+    seen=sum(pal.con(tuple(v/255 for v in c[:3]),b)>2.1 for c in q)/len(q)
+    if seen>.62: return lg
+    a=g.getchannel('A'); g=Image.new('RGBA',g.size,L['cr']); g.putalpha(a); return (uri(enc(g,86)),*lg[1:])
 def title(f):
     w=f.split(': ',1) if ': ' in f else None
     if w: return f'<small>{esc(w[0])}</small>{W(w[1])}'
@@ -92,13 +98,15 @@ def genre(g):
     if a and b: return f'{a} {b.lower()}'
     return ' '.join([main[0]]+[main[1].lower()]) if len(main)>1 else a or b
 item=NW.item
+# ratings and exact addresses: python3 tools/scores.py (films), tools/shorts.py + tools/shortids.py (short films)
+RT={**json.load(open('films/shorts.json')),**json.load(open('films/scores.json'))}
 def page(f):
     # pictures are worked out once and remembered; only the words are made again (python3 tools/films.py --fresh makes all of it again)
     q=f'{O}/{SL[f]}.json'; old=CACHE.get(f) if os.path.exists(q) else None; md,fy,story=FD.X.get(f,('s',.4,''))
-    if old and old['set']==[md,fy]: r,lg,b,L=old['r'],old['lg'],old['b'],old['L']; p=None
+    if old and old['set']==[md,fy,PT.C.get(f)]: r,lg,b,L=old['r'],old['lg'],old['b'],old['L']; p=None
     else:
-        p,b,lg,md,fy,story=art(f); tmp=io.BytesIO(); p.save(tmp,'PNG'); L=look(f,tmp); r=p.height/p.width
-    keep=dict(set=[md,fy],r=r,lg=['',*lg[1:]] if lg else None,b=bool(b),L=L); P,R=rows(f); m=M.get(f) or {}; w=L['world']; n=sum(x[2] for x in P)
+        p,b,lg,md,fy,story=art(f); tmp=io.BytesIO(); p.save(tmp,'PNG'); L=look(f,tmp); r=p.height/p.width; lg=letters(f,lg,L)
+    keep=dict(set=[md,fy,PT.C.get(f)],r=r,lg=['',*lg[1:]] if lg else None,b=bool(b),L=L); P,R=rows(f); m=M.get(f) or {}; w=L['world']; n=sum(x[2] for x in P)
     if p:
      q=Image.open(f'films/p/{ID[f]}').convert('RGB') if f in ID and f not in('Adult Supervision','Once upon a Time in the Middle East') else p
      if f in ID: q=q.resize((330,round(330*q.height/q.width)),Image.LANCZOS); open(f'films/t/{SL[f]}.webp','wb').write(enc(q,66))
@@ -117,11 +125,13 @@ def page(f):
     if not mm: me=['On the Academy’s shortlist'] if f in SHORT else me
     GN=(m.get('genre') or [])[:3]; GN=[{'Sci-Fi':'Science fiction','Biography':'True story'}.get(x,x) for x in GN] or [gen]
     a,bb=release(f); sc=[]
-    if m.get('imdbRating'): sc.append((m['imdbRating'],10,'IMDb',f'https://www.imdb.com/title/{ID[f]}/'))
-    if X.meta(f): sc.append((X.meta(f),100,'Metacritic','https://www.metacritic.com/search/'+__import__('urllib.parse',fromlist=['x']).quote(f)+'/'))
-    lk=(f'https://web.stremio.com/#/detail/movie/{ID[f]}' if f in ID else 'https://www.google.com/search?q='+__import__('urllib.parse',fromlist=['x']).quote_plus(f'"{f}" short film 2026'))
+    z=RT.get(f,{}); tt=ID.get(f) or z.get('imdb'); im=z.get('im') or m.get('imdbRating'); mc=z.get('mc') or X.meta(f)
+    if tt: sc.append((im,10,'IMDb',f'https://www.imdb.com/title/{tt}/'))
+    if z.get('lbs'): sc.append((z.get('lb'),5,'Letterboxd',f'https://letterboxd.com/film/{z["lbs"]}/'))
+    if mc: sc.append((mc,100,'Metacritic','https://www.metacritic.com/'+(f'movie/{z["mcs"]}/' if z.get('mcs') else 'search/'+__import__('urllib.parse',fromlist=['x']).quote(f)+'/')))
+    lk=f'https://web.stremio.com/#/detail/movie/{tt}' if tt else 'https://web.stremio.com/#/search?search='+__import__('urllib.parse',fromlist=['x']).quote(f)
     if f in SHORT: a,bb='Short film','On the Academy’s shortlist'
-    wn='Open <strong>Stremio</strong>' if f in ID else 'Find it <strong>online</strong>'
+    wn='Open <strong>Stremio</strong>'
     if not story: story=f'One of the 15 films on the Academy’s shortlist for {SHORT[f]}.' if f in SHORT else 'An Oscar nominee of 2027.'
     shows=[dict(name=nm,count=str(len(v)),items=[item(*z) for z in v]) for nm,T in (('Critics Choice',X.CC),('Golden Globes',X.GG)) for v in [T.get(f)] if v]
     ws=[g(x) for x in (m.get('writer') or people)[:2]]; wr=' and '.join(ws); wr=wr if len(wr)<=22 else (ws or [''])[0]; fill=lambda Z:[[c,nm or (wr if 'Screenplay' in c else ''),*z] for c,nm,*z in Z]; P2,R2=fill(P),fill(R); exp=[x for x in P2 if x[2]]
@@ -143,15 +153,17 @@ def page(f):
     if not ca: hd=('Director',''); ca='<ul class="ca3 cc">'+''.join(f'<li><b class="w">{W(z)}</b></li>' for z in people)+'</ul>' if people else ''
     lh=lg[2] if lg else 0; ty=f'<span class="ty">{title(f)}</span>'
     h1=f'<h1 class="lg" data-h="{lh}">'+(f'<img src="LOGO_" alt="{esc(f)}" style="width:{lg[1]}px;height:{lh}px">' if lg else ty)+'</h1>'
-    root=dict(p2=L['p2'],amr=rgb(L['am']),bg=L['bg'],am=L['am'],mu=L['mu'],li=L['li'],cr=L['cr'],rgb=rgb(L['bg']),fade=one.DT.K.fade(rgb(L['bg'])),tex=MO.tex(w,L['am']),ts='%dpx %dpx'%tuple(MO.W[w]['tex'][:2]),ic=MO.icon(w,L['am'],24,1.5),t1=t1)
+    A0=p or Image.open(io.BytesIO(base64.b64decode(json.load(open(q))['art'].split(',')[1]))).convert('RGB'); k0=A0.width/W0; box=lambda x:np.asarray(A0.crop([round(v*k0) for v in(x-l0,24,x-l0+40,64)]).convert('RGB').resize((8,8)),float)/255
+    lu=max(np.median((box(x)**2.2)@[.2126,.7152,.0722]) for x in(18,332)) if not L['light'] else min(np.median((box(x)**2.2)@[.2126,.7152,.0722]) for x in(18,332)); ti='#1d1410' if lu>.3 else '#fff6ea'
+    root=dict(ti=ti,p2=L['p2'],amr=rgb(L['am']),bg=L['bg'],am=L['am'],mu=L['mu'],li=L['li'],cr=L['cr'],rgb=rgb(L['bg']),fade=one.DT.K.fade(rgb(L['bg'])),tex=MO.tex(w,L['am']),ts='%dpx %dpx'%tuple(MO.W[w]['tex'][:2]),ic=MO.icon(w,L['am'],24,1.5),t1=t1)
     note='Expected nominations are predictions, December 2026. Official nominations come out January 21.'
-    body=f'''<main id="scr"{' class="own"' if own else ''} data-push="{push}"><div class="flow"><i class="sn s0"></i><i class="sn s1"></i>
+    body=f'''<main id="scr"{' class="'+' '.join(['own']*own+['day']*L['light'])+'"' if own or L['light'] else ''} data-push="{push}"><div class="flow"><i class="sn s0"></i><i class="sn s1"></i>
 <div class="pin"><div class="shot"><div class="im" role="img" aria-label="{esc(f)} poster" style="left:{l0}px;top:0px;width:{W0}px;height:{W0*r:.1f}px"></div><div class="sd"></div><div class="fd"></div></div></div><div class="tx"></div>
 <div class="pin up"><div class="hw"><div class="hud"><div class="ix">{''.join(f'<button data-g="{x}" aria-label="{y}"></button>' for x,y in (('story','Story'),('you','You'),('oscars','Oscars'),('cast','Cast')))}</div><span class="nm" aria-hidden="true">Details</span></div></div><div class="tp"><button class="bk" aria-label="Back">{ic('M15 5l-7 7 7 7')}</button><button class="wl" aria-label="Add to watchlist">{ic('M6 3h12v18l-6-4-6 4zM12 7v6M9 10h6',22)}</button></div></div>
 <p class="by">{esc(by)}</p>{h1}<p class="me">{esc(' · '.join(me))}</p>
 <div class="po">{strip(f,P,R,L)}<div class="hr"></div></div>
 <div class="de"><div class="car">
-<section id="story" aria-label="Story"><div class="bd"><div class="ge"><i></i><span>{esc(' · '.join(GN))}</span><i></i></div><p class="st">{esc(story)}</p><div class="big3"><div class="sg top"><a class="wn" href="{lk}" target="_blank" rel="noopener">{ic('M7 17L17 7M8.500 7H17v8.500',24)}<span>{wn}</span></a><div class="av"><b>{W(a)}</b><span>{esc(bb)}</span></div></div><div class="sg mid"><div class="sc" style="grid-template-columns:repeat({len(sc)+1},1fr)">{''.join(f'<a href="{u}" target="_blank" rel="noopener"><b>{v}<small>/{mx}</small></b>{nm}</a>' for v,mx,nm,u in sc)}<button data-g="you" class="ms" aria-label="My score"><b></b>My score</button></div></div></div>{shelf}{one.go('you','What did you think?')}</div></section>
+<section id="story" aria-label="Story"><div class="bd"><div class="ge"><i></i><span>{esc(' · '.join(GN))}</span><i></i></div><p class="st">{esc(story)}</p><div class="big3"><div class="sg top"><a class="wn" href="{lk}" target="_blank" rel="noopener">{ic('M7 17L17 7M8.500 7H17v8.500',24)}<span>{wn}</span></a><a class="av" href="{lk}" target="_blank" rel="noopener"><b>{W(a)}</b><span>{esc(bb)}</span></a></div><div class="sg mid"><div class="sc" style="grid-template-columns:repeat({len(sc)+1},1fr)">{''.join(f'<a href="{u}" target="_blank" rel="noopener">'+(f'<b>{v}<small>/{mx}</small></b>' if v else '<b class="nr" aria-hidden="true">'+ic('M7 17L17 7M8.500 7H17v8.500',22)+'</b>')+f'{nm}</a>' for v,mx,nm,u in sc)}<button data-g="you" class="ms" aria-label="My score"><b></b>My score</button></div></div></div>{shelf}{one.go('you','What did you think?')}</div></section>
 <section id="you" aria-label="My diary"><div class="pat"></div><div class="bd"><div class="dia"><div class="dpo" role="img" aria-label="{esc(f)} poster"></div><div><h2 class="vd" aria-live="polite">What did you <strong>think?</strong></h2><div class="stars"></div><span class="l"><i>Tap a star</i></span></div></div><div class="ac dac"><button data-t="w">{ic(one.EYE)}<span>Watch</span></button><button data-t="l">{ic(one.HRT)}<span>Like</span></button></div><label class="rv"><textarea maxlength="2000" rows="1" aria-label="My review" placeholder="Write your review"></textarea></label>{one.go('oscars','Oscars')}</div></section>
 <section id="oscars" aria-label="Oscars"><div class="pic stg"></div><div class="pat"></div><i class="osc" aria-hidden="true"></i><div class="bd"><div class="hd3"><b class="big">{str(cnt)[:-1]}<strong>{str(cnt)[-1]}</strong></b><h2 class="w">{lab}</h2></div><div class="big3">{TK}</div><p class="sm">{note}</p>{one.go('cast','Cast')}</div></section>
 <section id="cast" aria-label="Cast"><div class="pat"></div><div class="bd">{f'<h2 class="w">{hd[0]} <strong>{hd[1]}</strong></h2>{ca}' if ca else ''}<div class="ph{'' if b else ' np'}">{one.go('story','Back to the top')}</div></div></section></div>
@@ -168,10 +180,11 @@ def stage():
     im=Image.fromarray(np.dstack([c.clip(0,255),al]).astype(np.uint8),'RGBA'); im.save('home/stage-any.webp',quality=80,method=6)
 CSS=one.CSS+'''
 .lg .ty{display:block;width:342px;margin:0 auto;font:200 46px/1.02 Fr,serif;letter-spacing:-.02em;color:var(--cr);text-wrap:balance}.lg .ty strong{font-weight:800}.lg .ty small{display:block;font:500 15px/20px Jost,sans-serif;letter-spacing:.02em;margin-bottom:3px;color:var(--mu)}.lg img{display:block;margin:0 auto}.by{white-space:nowrap}
+.tp button{transition:color .2s}.on0 .tp button{color:var(--ti)!important}
 .own .shot{height:calc(680px + max(0px,-1*var(--d,0px)))}.own .pin:not(.up){height:calc(1029px + 2*max(0px,-1*var(--d,0px)))}
-#oscars .stg{background:url(STAGE_) center/cover}#cast .ph{background:var(--still) center/cover no-repeat}#cast .ph.np{height:120px;background:none}#cast .ph.np:before{display:none}
+#oscars .stg{background:url(STAGE_) center/cover}#cast .ph{background:var(--still) center/cover no-repeat}#oscars .hd3 h2,#oscars .hd3 h2 *{color:#fff1d6}#cast .ph.np{height:120px;background:none}#cast .ph.np:before{display:none}
 .ca3.cc li{display:block!important;text-align:center!important}.ca3.cc b{display:block;text-align:center}
-.sc>.ms:first-child{border-left:0!important}.nr b.w{flex:0 1 auto;min-width:0;text-wrap:balance}.nr li>span:last-child{flex:0 0 auto;max-width:112px}.nq{overflow:hidden;text-overflow:ellipsis}
+.sc>.ms:first-child{border-left:0!important}.nq{overflow:hidden;text-overflow:ellipsis}
 #wait{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:400 17px/24px Jost,sans-serif;color:#fdf1de;padding:40px}'''
 def patch(js):
     def r(a,b):
@@ -180,9 +193,12 @@ def patch(js):
     r("function draw(){if(!A)return;","""// lettering of any height sits on the same line; a poster that already shows its title keeps the lettering back until the details
 const lgE=$('.lg'),byE=$('.by'),meE=$('.me'),OWN=S.classList.contains('own'),PUSH=OWN?+S.dataset.push:0;let LH=0;const wide=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};
 function letter(){const t=$('.ty',lgE);if(t){let z=54;t.style.fontSize=z+'px';while(z>27&&(t.scrollWidth>342||t.offsetHeight>104)){z-=1;t.style.fontSize=z+'px'}}LH=t?t.offsetHeight:+lgE.dataset.h;lgE.style.top=629-LH+'px';byE.style.top=629-LH-13-16+'px';let q=.18;byE.style.letterSpacing='.18em';while(q>.02&&wide(byE)>346){q-=.02;byE.style.letterSpacing=q+'em'}q=13;while(q>10.5&&wide(meE)>346){q-=.25;meE.style.fontSize=q+'px'}}
+// a long name never touches its label: the label takes a second line, and only then the name gets a little smaller
+function names(){for(const e of document.querySelectorAll('.po .nq')){const p=e.parentNode,r=e.nextElementSibling;let z=17;e.style.fontSize=z+'px';if(r)r.style.fontSize='13.4px';while(z>12.5&&e.scrollWidth>e.clientWidth){z-=.5;e.style.fontSize=z+'px';if(r)r.style.fontSize=Math.max(11.5,z*.79)+'px'}}}
+names();document.fonts&&document.fonts.ready.then(names);
 letter();document.fonts&&document.fonts.ready.then(letter);
 function draw(){if(!A)return;""")
-    r("fd.style.transform=`translateY(${off*p}px)`;","fd.style.transform=`translateY(${off*p+PUSH*(1-p)}px)`;if(OWN){lgE.style.opacity=sm(.2,.62,p);byE.style.transform=p<1?`translateY(${(LH+13)*(1-p)}px)`:''}")
+    r("fd.style.transform=`translateY(${off*p}px)`;","fd.style.transform=`translateY(${off*p+PUSH*(1-p)}px)`;S.classList.toggle('on0',p<.5);if(OWN){lgE.style.opacity=sm(.2,.62,p);byE.style.transform=p<1?`translateY(${(LH+13)*(1-p)}px)`:''}")
     return js
 SH='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Film</title><style>:root{--bg:#2b0f0a}CSS_</style></head><body><div id="wait" role="status"></div><script type="text/plain" id="js">JS_</script><script>
 (function(){var js=document.getElementById('js').textContent,on=false;function ask(){if(!on)parent.postMessage({oscarsFilm:'get'},'*')}var h=location.hash;if(/^#[0-9a-f]{6}$/.test(h))document.documentElement.style.setProperty('--bg',h);
@@ -190,7 +206,7 @@ addEventListener('message',function(e){var d=e.data;if(!d||e.source!==parent||on
 var s=document.createElement('style'),k,c='';for(k in d.root)c+='--'+k+':'+d.root[k]+';';s.textContent=':root{'+c+'--art:url('+d.art+');--still:url('+d.still+')}';document.head.appendChild(s);document.title=d.t;document.body.innerHTML=d.body.replace('LOGO_',d.logo);
 s=document.createElement('script');s.textContent='const SLUG='+JSON.stringify(d.slug)+',START=0;'+js;document.body.appendChild(s);dispatchEvent(new Event('load'));dispatchEvent(new Event('resize'));document.documentElement.style.removeProperty('--bg');document.fonts.ready.then(function(){requestAnimationFrame(function(){parent.postMessage({oscarsFilm:'shown'},'*')})})});
 ask();setTimeout(ask,600);setTimeout(ask,2500)})()</script></body></html>'''
-CACHE=json.load(open('films/cache.json')) if os.path.exists('films/cache.json') and '--fresh' not in sys.argv else {}
+CACHE=json.loads(open('films/cache.json').read()) if os.path.exists('films/cache.json') and '--fresh' not in sys.argv else {}
 def main():
     os.makedirs(O,exist_ok=True); os.makedirs('films/t',exist_ok=True)
     if not os.path.exists('home/stage-any.webp'): stage()
@@ -208,7 +224,11 @@ def main():
     print(len(R),'films',round(sum(r[2] for r in R)/1e6,1),'MB, largest',max(r[2] for r in R)//1000,'KB')
 def official(h,f):
     "The Odyssey and The Debut have a page of their own; only their strip is made here once the nominations are out"
-    if not NW.NOM: return h
+    # ratings of today
+    z=RT[f]
+    for nm,v in (('IMDb',z.get('im')),('Letterboxd',z.get('lb')),('Metacritic',z.get('mc'))):
+        h,n=re.subn(r'<b>[^<]*(<small>/\d+</small></b>'+nm+')',lambda m:f'<b>{v}{m[1]}',h) if v else (h,1); assert n==1,(f,nm,n)
+    if not NW.NOM: return NW.words(h)
     k={'The Odyssey':'o','The Debut':'d'}[f]; import details as DT; L=DT.F[k]; P,R=rows(f)
     h,n=re.subn(r'(<div class="po">)<a data-go.*?</a>',lambda m:m[1]+strip(f,P,R,dict(am=L['am'],mu=L['mu'])),h,count=1,flags=re.S); assert n==1; return NW.words(h)
 if __name__=='__main__': main()

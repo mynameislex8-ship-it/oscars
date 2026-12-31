@@ -3,7 +3,7 @@ import os,glob,shutil,base64
 shutil.rmtree('app',ignore_errors=True); os.makedirs('app/screens')
 one=lambda k:open(glob.glob(f'new/{k}*')[0]).read()
 F={'home':open('home/bold3.html').read(),'moods':open('home/mood.html').read(),'picks':open('home/picks.html').read(),'movies':open('home/movies.html').read(),'soon':open('home/soon.html').read(),'odyssey':open('home/one-6505fe2c.html').read(),'debut':open('home/one-501ab8a7.html').read(),'shortlists':one('8cdcae28').replace('height: 844px; position: relative','height: 100vh; position: relative'),'watch':one('d8901c94').replace('height: 844px; position: relative','height: 100vh; position: relative')}
-import json
+import json,sys; sys.path.insert(0,'tools'); import paint as PT
 FM=json.load(open('home/films-map.json')); shutil.copytree('out/films','app/films'); os.rename('app/films/film.html','app/screens/film.html')
 for k in('shortlists','watch'): assert 'height: 100vh' in F[k]
 for k,h in F.items(): open(f'app/screens/{k}.html','w').write(h)
@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <script>
 (function(){
 // name of each screen, its title, and the colour around it
-var S={home:['Home','#2b0f0a'],moods:['Moods','#3a1017'],movies:['Movies','#0c2f28'],picks:['My predictions','#362551'],soon:['Coming soon','#14223a'],odyssey:['The Odyssey','#2b0f0a'],debut:['The Debut','#5c0f12'],shortlists:['Shortlists','#2b0f0a'],watch:['Where to watch','#2b0f0a']};
+var S={home:['Home','#2b0f0a'],moods:['Moods','#3a1017'],movies:['Movies','#0c2f28'],picks:['My predictions','#362551'],soon:['Coming soon','#14223a'],odyssey:['The Odyssey','ODY_'],debut:['The Debut','DEB_'],shortlists:['Shortlists','#2b0f0a'],watch:['Where to watch','#2b0f0a']};
 var TO={Main:'home',Mood:'moods',Movies:'movies',Picks:'picks',Soon:'soon',Results:'shortlists',Film:'odyssey',Poster:'odyssey',Debut:'debut',DebutPoster:'debut',Watch:'watch'};
 // every other film: name, colour and version; the page itself is one, filled in with the film that was tapped
 var FB=FILMS_,cur='';
@@ -51,5 +51,5 @@ addEventListener('resize',size);size();
 f.home.addEventListener('load',function(){document.getElementById('open').classList.add('off');['movies','picks','moods','soon','odyssey','debut','shortlists','watch'].reduce(function(p,k){return p.then(function(){return new Promise(function(r){if(f[k].dataset.on)return r();f[k].addEventListener('load',r,{once:true});load(k);setTimeout(r,8000)})})},Promise.resolve())});
 show('home');
 })();
-'''.replace('STATUE',statue).replace('FILMS_',json.dumps({v[0]:[k,v[1],*v[2:]] for k,v in FM.items()},ensure_ascii=False,separators=(',',':')))+open('tools/store.js').read()+'''</script></body></html>''')
+'''.replace('ODY_',PT.make(*PT.C['The Odyssey'])['bg']).replace('DEB_',PT.make(*PT.C['The Debut'])['bg']).replace('STATUE',statue).replace('FILMS_',json.dumps({v[0]:[k,v[1],*v[2:]] for k,v in FM.items()},ensure_ascii=False,separators=(',',':')))+open('tools/store.js').read()+'''</script></body></html>''')
 print('app MB',round(sum(os.path.getsize(p) for p in glob.glob('app/**/*.*',recursive=True))/1e6,2))
