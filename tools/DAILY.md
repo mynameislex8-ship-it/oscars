@@ -30,3 +30,6 @@ E. After the Oscar nominations (January 21, 2027) only nominated movies stay in 
 F. BAFTA and Actor Awards nominations and winners go into `home/news.json` like the others, with short category names. The trophy on the movie page is then lit and its pop-up appears by itself. Without results there is no pop-up.
 G. If anything in the app changed (a new movie, a new order, a date, nominations, winners): update all three places, look at the changed pages, run `bash tools/tests.sh` and `node tools/fchk.js`, then send ONE phone notification that says what changed, under 200 characters, in plain words. If nothing changed and no ceremony is today: no notification.
 H. `tools/ship.sh` keeps a backup of the last 3 days.
+
+## Checks are part of the update
+`tools/ship.sh` runs every check by itself and stops when one fails. Never go around it. When it stops: read the lines after "NOT OK", repair the cause, run it again. A new page, list or pop-up is found by `tools/sheets.js` by itself; if it opens in a new way, add its button to the list at the end of that file.

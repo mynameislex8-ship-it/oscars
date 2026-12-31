@@ -5,7 +5,7 @@ g=H.H if hasattr(H,'H') else H
 G=E.G; M=E.M
 src=open('home/bold3.html').read(); LA=json.loads(re.search(r'const LA=(\[.*?\]);\n',src,re.S)[1])
 ROOM='''#app{background:var(--pg)}.scr{position:absolute;inset:0;overflow:hidden auto;padding:0 0 104px}
-.rm{position:relative;padding:40px 16px 72px;margin-bottom:-32px;border-radius:32px 32px 0 0;overflow:hidden;color:var(--t);background:linear-gradient(180deg,var(--a),var(--b));--t:#f5ecd8;--l:#d9bf78;--s:#d5dbe8}.rm:last-child{margin-bottom:0}
+.rm{position:relative;padding:40px 24px 72px 13px;margin-bottom:-32px;border-radius:32px 32px 0 0;overflow:hidden;color:var(--t);background:linear-gradient(180deg,var(--a),var(--b));--t:#f5ecd8;--l:#d9bf78;--s:#d5dbe8}.rm:last-child{margin-bottom:0}
 .ln{position:absolute;left:0;top:0;fill:none;stroke:var(--l);stroke-width:1;opacity:.4;pointer-events:none;-webkit-mask-image:linear-gradient(200deg,#000 10%,transparent 72%);mask-image:linear-gradient(200deg,#000 10%,transparent 72%)}.rm>*:not(.ln){position:relative}
 .big{font:400 56px/52px 'Instrument Serif',serif;letter-spacing:-.03em;margin:0 0 22px}
 nav{background:linear-gradient(180deg,transparent,var(--pg) 34%)!important}nav a{background:var(--pg);border-color:var(--nb);color:#f5ecd8}nav a.on{background:#bda15b;border-color:#bda15b;color:#14223a}:focus-visible{outline-color:#f5ecd8}
@@ -54,23 +54,24 @@ EX|={'Watch tonight':[-6,-2,0,5,11,0,36,-9,2,24,0,0,1],'Short watch':[-9,-9,0,17
 mcss=ROOM+'''#app{--pg:#3a1017;--nb:#7a3039}
 .top{position:relative;height:392px;overflow:hidden;text-align:center;background:radial-gradient(230px 230px at 50% 128px,#b8434a,#7c2430 58%,#5b1722)}.top .ln{opacity:.3;-webkit-mask-image:none;mask-image:none}.mask{position:absolute;left:50%;top:20px;margin-left:-125px;filter:drop-shadow(0 16px 18px rgba(30,4,10,.45))}
 .top h1{position:absolute;left:60px;right:60px;top:264px;font:400 48px/45px 'Instrument Serif',serif;letter-spacing:-.03em;text-wrap:balance;color:#fff8ea}
-.wall{margin-top:-28px;padding:28px 16px 90px;background:#3a1017;border-radius:32px 32px 0 0;position:relative}.sub{text-align:center;font-size:16px;margin:0 0 20px;color:#f0cfc4}
+.wall{margin-top:-28px;padding:28px 24px 90px;background:#3a1017;border-radius:32px 32px 0 0;position:relative}.sub{text-align:center;font-size:16px;margin:0 0 20px;color:#f0cfc4}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.c{position:relative;height:212px;border-radius:14px;overflow:hidden;background:var(--sky);box-shadow:0 14px 28px -8px rgba(20,2,6,.7);transition:transform .15s ease-out}.c:active{transform:scale(.97)}
 .c .fan{position:absolute;left:0;right:0;top:14px;height:110px}.c .fan .po{transition:transform .3s cubic-bezier(.2,.8,.2,1);transform:translate(var(--x),24px) rotate(var(--r))}.c[aria-pressed=true] .fan .po{transform:translate(calc(var(--x)*1.18),0) rotate(calc(var(--r)*1.5))}
 .sc{position:absolute;left:0;bottom:0;width:100%;height:140px;overflow:visible}.c .n{position:absolute;left:14px;right:8px;bottom:12px;font:400 25px/24px 'Instrument Serif',serif;letter-spacing:-.02em;color:#f5ecd8}
 .c .n small{display:block;font:400 14px/17px Jost,sans-serif;letter-spacing:0;opacity:.85;margin-top:2px}.c:after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,244,214,.25);transition:box-shadow .15s}.c[aria-pressed=true]:after{box-shadow:inset 0 0 0 3px #fff8ea}
 .ck{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;background:#fff8ea;color:#7c2430;display:flex;align-items:center;justify-content:center;transform:scale(.5);opacity:0;transition:.15s;z-index:5}.c[aria-pressed=true] .ck{transform:none;opacity:1}
 .go{position:absolute;left:16px;right:16px;bottom:92px;height:58px;border-radius:29px;background:#e6cb7e;color:#2b0f0a;display:flex;align-items:center;justify-content:center;gap:12px;font-size:17px;font-weight:500;z-index:4;transform:translateY(24px);opacity:0;visibility:hidden;transition:.2s cubic-bezier(.2,.8,.2,1);box-shadow:0 14px 28px rgba(20,2,6,.5)}.go.in{transform:none;opacity:1;visibility:visible}.go i{font-style:normal;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:#2b0f0a;color:#fff8ea;display:flex;align-items:center;justify-content:center;font-size:16px}
-.sheet{background:#5b1722;padding:0}.sheet{--xs:#5b1722}.sheet .x{top:30px;margin:30px 9px 0 -53px;color:#fff8ea}.sheet .hd3{position:relative;margin-top:0;padding:24px 16px 56px;overflow:hidden;background:radial-gradient(260px 200px at 22% 90px,#b8434a,#7c2430 60%,#5b1722)}.sheet .hd3 .ln{opacity:.3}.sheet .hd3 .ms3{position:relative;display:flex;margin-left:-8px}.sheet .hd3 .ms3 svg{margin-right:-34px}
+.sheet{background:#5b1722;padding:0}.sheet{--xs:#5b1722}.sheet .x{top:30px;margin:30px 9px 0 -53px;color:#fff8ea}.sheet .hd3{position:relative;margin-top:0;padding:24px 24px 56px;overflow:hidden;background:radial-gradient(260px 200px at 22% 90px,#b8434a,#7c2430 60%,#5b1722)}.sheet .hd3 .ln{opacity:.3}.sheet .hd3 .ms3{position:relative;display:flex;margin-left:-8px}.sheet .hd3 .ms3 svg{margin-right:-34px}
 .sheet .hd3 h2{position:relative;margin:4px 0 0;padding:0;border:0;font:400 56px/52px 'Instrument Serif',serif;letter-spacing:-.03em;color:#fff8ea}.rs{margin-top:-32px;position:relative}
-.sheet h3.big{color:var(--t);display:block}.fl{display:flex;gap:16px;align-items:flex-start;padding:0 0 20px}.fl .t{display:block;font:400 27px/27px 'Instrument Serif',serif;letter-spacing:-.01em;text-wrap:balance}.fl .q{display:block;font:italic 400 18px/22px 'Instrument Serif',serif;margin:3px 0 6px;color:var(--s)}.fl .s{display:block;font-size:15px;line-height:21px}
+.sheet h3.big{color:var(--t);display:block}.fl{display:flex;gap:16px;align-items:flex-start;padding:0 0 20px}.fl .t{display:block;font:400 27px/27px 'Instrument Serif',serif;letter-spacing:-.01em;text-wrap:balance}.fl .q{display:block;font:italic 400 18px/22px 'Instrument Serif',serif;margin:3px 0 6px;color:var(--s)}.fl .s{display:block;font-size:15px;line-height:21px}.mis{display:block;margin-top:10px}.mi{display:flex;align-items:center;gap:8px;font:500 15px/24px Jost,sans-serif;color:var(--t)}.mi svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--s);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 '''
 rays=''.join(f'M195 128L{195+420*__import__("math").cos(k*3.14159/24):.0f} {128+420*__import__("math").sin(k*3.14159/24):.0f}' for k in range(48))
 mbody=f'<div class="scr"><header class="top"><svg class="ln" viewBox="0 0 390 392" width="390" height="392" aria-hidden="true"><path d="{rays}"/></svg><div id="mk"></div><h1>What are you <strong>looking for?</strong></h1></header><div class="wall"><div class="g" id="g"></div></div></div>'+H.nav('Mood')
 import tape as TP
 MF={f[0] for m_ in M.values() for f in m_['films']}
 mcss+=TP.BOX+TP.WEAR+'.fl{padding-bottom:36px!important}.fl .v3{z-index:0}'
-mjs=TP.data(MF,460,66)+TP.BOXJS+'const M=%s,GN=%s,SC=%s,RM=%s,EX=%s;'%tuple(json.dumps(x,ensure_ascii=False) for x in (M,G,CARD,{k:[v[0],*v[4:]] for k,v in SC.items()},EX))+r'''
+MI={t['f']:[t.get('t') or '',t.get('n') or 0] for t in json.load(open('home/tapes.json')) if t['f'] in MF}
+mjs='const MI=%s;'%json.dumps(MI,ensure_ascii=False,separators=(',',':'))+TP.data(MF,460,66)+TP.BOXJS+'const M=%s,GN=%s,SC=%s,RM=%s,EX=%s;'%tuple(json.dumps(x,ensure_ascii=False) for x in (M,G,CARD,{k:[v[0],*v[4:]] for k,v in SC.items()},EX))+r'''
 const N=Object.keys(M),g=document.getElementById('g'),calm=matchMedia('(prefers-reduced-motion: reduce)');
 // a cut-paper mask drawn from thirteen numbers, so that one face can turn into another
 function face(v,w,cls){const[bi,bo,up,et,eb,ti,mw,mc,mu,ml,sm,te,bl]=v,f=n=>n.toFixed(1);
@@ -83,8 +84,9 @@ g.innerHTML=N.map((n,i)=>{const t=M[n].films.map(x=>x[0]);return `<button class=
 g.onclick=e=>{const b=e.target.closest('.c');if(b)show(b)};
 // one tap opens the list
 function show(c){back=c;const n=N[+c.dataset.i],[,ra,rb,rt,rs]=RM[n];c.setAttribute('aria-pressed',true);feel(n);
-const r=([f,w])=>{const[o,z]=go_(f);return `<${o} class="fl">${box3(f)}<span><span class="t" style="font-size:34px;line-height:33px">${esc(f)}</span>${GN[f]?`<span class="q">${GN[f]}</span>`:''}<span class="s">${w}</span></span></${z}>`};
+const ic=(d,t)=>`<span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</span>`,meta=f=>{const[t,n]=MI[f]||[];return t||n?`<span class="mis">${t?ic('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>',t):''}${n?ic('<path d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0zM7.500 5.500H4.500c0 3 1 4.500 3.200 5M16.500 5.500h3c0 3-1 4.500-3.200 5M12 14v4M8.500 20h7M9.500 18h5"/>',n+(n>1?' nominations':' nomination')+' expected'):''}</span>`:''};
+const r=([f,w])=>{const[o,z]=go_(f);return `<${o} class="fl">${box3(f)}<span><span class="t" style="font-size:34px;line-height:33px">${esc(f)}</span>${GN[f]?`<span class="q">${GN[f]}</span>`:''}<span class="s">${w}</span>${meta(f)}</span></${z}>`};
 sh.innerHTML=`<button class="x" aria-label="Close">${X}</button><header class="hd3"><div class="ms3">${face(EX[n],132)}</div><h2>${n}</h2></header><div class="rs"><section class="rm" style="--a:${ra};--b:${rb};--t:${rt};--s:${rs};--l:${rt}">${M[n].films.map(r).join('')}</section></div>`;
-sh.style.background=rb;sh.scrollTop=0;sh.classList.add('in');const b=sh.querySelector('.x');b.onclick=()=>{sh.classList.remove('in');c.setAttribute('aria-pressed',false);feel('');c.focus({preventScroll:true})};b.focus({preventScroll:true})}'''
+sh.style.background=rb;sh.setAttribute('aria-label',n);sh.scrollTop=0;sh.classList.add('in');const b=sh.querySelector('.x');b.onclick=()=>{sh.classList.remove('in');c.setAttribute('aria-pressed',false);feel('');c.focus({preventScroll:true})};b.focus({preventScroll:true})}'''
 open('home/mood.html','w').write(H.page(mcss,mbody,mjs,'Moods',{f[0] for m_ in M.values() for f in m_['films']}))
 import soon2

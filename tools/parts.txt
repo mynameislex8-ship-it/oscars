@@ -456,3 +456,8 @@ tools/shelfpic.js
 tools/lk.sh
 tools/mont.py
 tools/behind.js
+tools/sheets.js
+tools/shelf.js
+tools/mov.js
+tools/near.js
+tools/tour.js
