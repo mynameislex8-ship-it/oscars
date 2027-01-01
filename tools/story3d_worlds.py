@@ -1,7 +1,8 @@
 from mathutils import noise as NO
 RN=random.Random(4)
+RUST=0
 def s1(): # The Odyssey: out of a stormy sea, the sun going down behind it
-    skyb([(-.2,'#3a1a14'),(0,'#ff9a4a'),(.10,'#e8643a'),(.30,'#6d3550'),(.7,'#1d2244')],.9)
+    skyb([(-.2,'#3a1a14'),(0,'#ffb35e'),(.09,'#f07a34'),(.24,'#a8401c'),(.42,'#5a2016'),(.75,'#1f0f12')],.95) if RUST else skyb([(-.2,'#3a1a14'),(0,'#ff9a4a'),(.10,'#e8643a'),(.30,'#6d3550'),(.7,'#1d2244')],.9)
     bpy.ops.mesh.primitive_plane_add(size=1); o=bpy.context.object; m=o.modifiers.new('o','OCEAN'); m.geometry_mode='GENERATE'; m.repeat_x=3; m.repeat_y=4; m.spatial_size=9; m.resolution=m.viewport_resolution=15; m.wave_scale=.62; m.wave_scale_min=.02; m.choppiness=1.35; m.wind_velocity=7.5; m.time=3.1; m.random_seed=5; m.use_normals=False; m.use_foam=True; m.foam_coverage=.22; m.foam_layer_name='foam'; o.location=(-13.5,-8.2,0)
     w_=mat('sea',hexc('#0c3540'),.07,IOR=1.33); t=w_.node_tree; at=t.nodes.new('ShaderNodeVertexColor'); at.layer_name='foam'; nz=t.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=7; nz.inputs['Detail'].default_value=10; mu=t.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; t.links.new(at.outputs[0],mu.inputs[0]); mr=t.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.45; mr.inputs[2].default_value=.62; t.links.new(nz.outputs[0],mr.inputs[0]); t.links.new(mr.outputs[0],mu.inputs[1]); mx=t.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=hexc('#0c3540'); mx.inputs[7].default_value=(.85,.88,.86,1); t.links.new(mu.outputs[0],mx.inputs[0]); t.links.new(mx.outputs[2],t.nodes['Principled BSDF'].inputs['Base Color']); ro=t.nodes.new('ShaderNodeMapRange'); ro.inputs[3].default_value=.06; ro.inputs[4].default_value=.7; t.links.new(mu.outputs[0],ro.inputs[0]); t.links.new(ro.outputs[0],t.nodes['Principled BSDF'].inputs['Roughness']); o.data.materials.append(w_)
     put(tape('odyssey',4,.585),.02,0,h/2-.14,rx=-9,ry=-13,rz=16)

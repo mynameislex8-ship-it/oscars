@@ -70,8 +70,8 @@ def m5(pic=''): world_of(s5,39,-.115,lambda: ticket3d('you-can-see-everything',3
 def m6(): m1('-type')
 def _n(f,d,p_='-type'):
     def g():
-        global SIDE,STORY
-        STORY=p_=='-own'; SIDE=d; f(p_)
+        global SIDE,STORY,RUST
+        STORY=RUST=p_=='-own'; SIDE=d; f(p_)
     return g
 n1,n2,n3,n4,n5=[_n(f,d) for f,d in((m1,1),(m2,-1),(m3,-1),(m4,-1),(m5,-1))]
 o1,o2,o3,o4,o5=[_n(f,d,'-own') for f,d in((m1,1),(m2,-1),(m3,-1),(m4,-1),(m5,-1))]
