@@ -22,12 +22,22 @@ def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=
     for i in range(math.ceil(v)): # solid gold stars, pressed in relief, stuck on the dark band
         X_=19+14.8+i*g_-158; Y_=75-112; star(e,X_*k_,Y_*k_,18*k_,(-5,4,-3,6,-4)[i],i+1>v,i*7+2,curl*W_*(.5*math.cos(X_/316*3.1+.5)+.25*math.sin((X_/316+.5)*6.3)*(Y_/150))+.003)
     return o
-def world_of(fn,lens,shift,after):
+def peek(e,up=.20):
+    "the black tape looks out of the top of its sleeve, with the ribs, the arrow and the letters pressed into the plastic"
+    g=cassette(e,0); L_=1.80; g.location=(0,0,h/2-L_/2+up); f=-.235/2; top=L_/2; grey=mat('gry',(.055,.055,.06,1),.35); lab=mat('pl',(.34,.34,.35,1),.5)
+    def add(bm,m,loc,rot=None): o=obj('k',bm,[m]); o.parent=g; o.location=loc; o.rotation_euler=rot or (0,0,0); return o
+    add(boxm(1.02,.010,.020,.004,2),grey,(0,f-.002,top-.030)); add(boxm(1.02,.010,.010,.003,2),grey,(0,f-.002,top-.062))
+    t_=text('VHS',.10,.004,lab,.0008); t_.parent=g; t_.location=(-.36,f-.003,top-.160); t_.rotation_euler=(math.radians(90),0,0); t_.data.shear=.25
+    bm=bmesh.new(); V=[bm.verts.new(q) for q in((-.045,0,-.035),(.045,0,-.035),(0,0,.04))]; bm.faces.new(V); q=bmesh.ops.extrude_face_region(bm,geom=bm.faces[:]); bmesh.ops.translate(bm,vec=(0,-.005,0),verts=[z for z in q['geom'] if isinstance(z,bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); add(bm,lab,(.05,f,top-.122))
+    for x in(-.50,.50): # the screws in the corners
+        bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=32,radius1=.026,radius2=.022,depth=.008); bmesh.ops.rotate(bm,matrix=Matrix.Rotation(math.radians(90),3,'X'),verts=bm.verts); add(bm,grey,(x*.93,f-.002,top-.11))
+    return e
+def world_of(fn,lens,shift,after,turn_=1.55):
     global tape
-    _t=tape; tape=lambda sl,v=0,y=.6,k=.185,hollow=False: _t(sl,0); fn(); tape=_t; k=S.camera.data; k.lens=lens; k.shift_y=shift; k.dof.aperture_fstop=max(7,k.dof.aperture_fstop); after()
+    _t=tape; tape=lambda sl,v=0,y=.6,k=.185,hollow=False: _E.append(peek(_t(sl,0))) or _E[-1]; _E=[]; fn(); _E[0].rotation_euler.z*=turn_; tape=_t; k=S.camera.data; k.lens=lens; k.shift_y=shift; k.dof.aperture_fstop=max(7,k.dof.aperture_fstop); after()
 def m1(pic=''): world_of(s1,44,-.105,lambda: ticket3d('odyssey',3.95,.50,.775,.86,-5,12,.03,4,sink=.012,glow=.30,v=4,pic=pic))
 def m2(): world_of(s2,45,-.115,lambda: ticket3d('dune-part-three',3.95,.50,.775,.86,4,8,.03,-4,sink=.012,v=3))
 def m3(): world_of(s3,26,-.085,lambda: ticket3d('backrooms',2.45,.50,.800,.86,-5,16,.03,6,sink=.0,glow=.34,v=3.5))
-def m4(): world_of(s4,45,-.115,lambda: ticket3d('the-invite',3.35,.50,.795,.86,-4,20,.03,3,sink=.0,v=4.5))
+def m4(): world_of(s4,43.5,-.110,lambda: ticket3d('the-invite',3.35,.50,.795,.86,-4,20,.03,3,sink=.0,v=4.5))
 def m5(): world_of(s5,39,-.115,lambda: ticket3d('you-can-see-everything',3.35,.50,.795,.86,5,6,.03,-5,sink=.0,glow=.36,v=4.5))
 def m6(): m1('-type')

@@ -22,6 +22,14 @@ def printed(n,img,ax,sx,sz,x0=0,z0=0,rough=.34,wear=1):
     nz=A('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=9; nz.inputs['Detail'].default_value=9; L.new(c.outputs['Object'],nz.inputs['Vector']); r=A('ShaderNodeMapRange'); r.inputs[1].default_value=.97; r.inputs[2].default_value=.84; L.new(d.outputs['Value'],r.inputs[0]); r2=A('ShaderNodeMapRange'); r2.inputs[1].default_value=.53; r2.inputs[2].default_value=.60; L.new(nz.outputs[0],r2.inputs[0]); mu=A('ShaderNodeMath'); mu.operation='MULTIPLY'; L.new(r.outputs[0],mu.inputs[0]); L.new(r2.outputs[0],mu.inputs[1]) if wear else setattr(mu.inputs[1],'default_value',0)
     mx=A('ShaderNodeMix'); mx.data_type='RGBA'; L.new(mu.outputs[0],mx.inputs[0]); L.new(i.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=(.82,.76,.66,1); L.new(mx.outputs[2],t.nodes['Principled BSDF'].inputs['Base Color'])
     return bump(m,2.2,.006,2)
+def sleeve_front(sl,t):
+    "the worn front: picture with the rubbed edges, and their height for the light"
+    import os; P_=f's3/t/{sl}-fw.png'
+    if not os.path.exists(P_): return printed(sl+'f',f's3/t/{sl}-f.png','X',w,h)
+    m=printed(sl+'f',P_,'X',w,h,rough=.36); t_=m.node_tree; L=t_.links; A=t_.nodes.new; p=t_.nodes['Principled BSDF']; im=[n for n in t_.nodes if n.type=='TEX_IMAGE'][0]; src=im.inputs[0].links[0].from_socket; k=t.get('wr',0); N_=[]
+    for q in('h','w'): i=A('ShaderNodeTexImage'); i.image=bpy.data.images.load(os.path.abspath(f's3/t/wear-{k}-{q}.png')); i.image.colorspace_settings.name='Non-Color'; i.interpolation='Cubic'; i.extension='EXTEND'; L.new(src,i.inputs[0]); N_.append(i)
+    old=p.inputs['Normal'].links[0].from_socket; b=A('ShaderNodeBump'); b.inputs['Distance'].default_value=.010; b.inputs['Strength'].default_value=.9; L.new(N_[0].outputs[0],b.inputs['Height']); L.new(old,b.inputs['Normal']); L.new(b.outputs[0],p.inputs['Normal'])
+    r=A('ShaderNodeMapRange'); r.inputs[3].default_value=.34; r.inputs[4].default_value=.95; L.new(N_[1].outputs[0],r.inputs[0]); L.new(r.outputs[0],p.inputs['Roughness']); c=A('ShaderNodeMapRange'); c.inputs[3].default_value=.22; c.inputs[4].default_value=0; L.new(N_[1].outputs[0],c.inputs[0]); L.new(c.outputs[0],p.inputs['Coat Weight']); return m
 def obj(n,bm,mats,smooth=True):
     me=bpy.data.meshes.new(n); bm.to_mesh(me); bm.free(); o=bpy.data.objects.new(n,me); C.objects.link(o)
     for m in mats: me.materials.append(m)
@@ -70,9 +78,9 @@ def tape(sl,v=0,y=.6,k=.185,hollow=False):
     t=T[sl]; d=t['w']/440*h; e=bpy.data.objects.new(sl,None); C.objects.link(e); bm=boxm(w,d,h,.014)
     if hollow:
         bm.faces.ensure_lookup_table(); q=min(bm.faces,key=lambda f:f.calc_center_median().z); bmesh.ops.inset_region(bm,faces=[q],thickness=.010,depth=0); bmesh.ops.translate(bm,vec=(0,0,.05),verts=q.verts)
-    o=obj('sleeve',bm,[printed(sl+'f',f's3/t/{sl}-f.png','X',w,h),printed(sl+'s',f's3/t/{sl}-s1.png','Y',-d,h),bump(mat(sl+'p',hexc(t['bg']),.4,Coat_Weight=.4),2.2,.006,2)]); o.parent=e
+    o=obj('sleeve',bm,[sleeve_front(sl,t),printed(sl+'s',f's3/t/{sl}-s1.png','Y',-d,h),bump(mat(sl+'p',hexc(t['bg']),.4,Coat_Weight=.4),2.2,.006,2),printed(sl+'r',f's3/t/{sl}-s1.png','Y',d,h)]); o.parent=e
     for p in o.data.polygons:
-        n=p.normal; p.material_index=0 if n.y<-.5 else 1 if n.x<-.7 else 2
+        n=p.normal; p.material_index=0 if n.y<-.5 else 1 if n.x<-.7 else 3 if n.x>.7 else 2
     from shapely import affinity as AF
     n=math.ceil(v); k=.23; G=LAY.get(n,[])
     while G: # as big as they can be without touching each other or leaving the cover
