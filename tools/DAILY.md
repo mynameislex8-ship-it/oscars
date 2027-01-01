@@ -48,3 +48,4 @@ Soon is no page of its own any more: it lies under the envelopes on Home (`tools
 `node tools/open.js` measures the time from a tap until a movie opens (slowed processor): about 0.3 s, never above 0.42 s, longest frame under 70 ms.
 Home: one envelope from the clock to the menu; nothing about Soon on it (the person removed the line "Coming soon"); Soon lies below and is reached by scrolling or a notification.
 The big trophies, the stage and the sealed envelope of Soon are pictures in `home/big` (`tools/crystal.py`, `bigtroph.py`, `envelope.py`; photos enlarged with Real-ESRGAN). Never show a small drawing large.
+`node tools/tabs.js` measures entering a tab, the first and the second time (frames, and pictures that are still unpacked while things move). Motion is always one `transform` per thing, and a shelf or row moves as one piece.
