@@ -223,7 +223,7 @@ const SC=[...carE.children],NAMES=['Story','You','Oscars','Cast'];let ci=0;
 new ResizeObserver(()=>{meas();mark()}).observe(carE);
 function mark(){if(!vh)meas();const t=car.scrollTop,on=t+(t+vh>=sH-4?vh:260);ci=0;SY.forEach((v,i)=>{if(v<=on)ci=i});$('.hud').classList.toggle('sh',t>24)}
 function side(i){i=Math.max(0,Math.min(SC.length-1,i));if(!at)return glide(D);car.scrollTo({top:i?SC[i].offsetTop-($('.pic',SC[i])?0:40):0,behavior:calm.matches?'auto':'smooth'})}
-const pats=()=>{txE.style.height=SC[1].offsetTop+DD-520+'px';SC.forEach(x=>{const p=$('.pat',x),b=$('.bd',x);if(p)p.style.height=b.offsetHeight-p.offsetTop+'px';if(p)p.style.backgroundPositionY=171-x.offsetTop-p.offsetTop+'px'})};addEventListener('load',pats);addEventListener('resize',pats);document.fonts&&document.fonts.ready.then(pats);addEventListener('load',()=>{meas();stage()});addEventListener('resize',()=>{meas();stage();mark()});document.fonts&&document.fonts.ready.then(()=>{meas();stage()});
+const pats=()=>{if(!carE.offsetHeight)return;const h=SC[1].offsetTop+DD-520,M=SC.map(x=>{const p=$('.pat',x);return p&&[p,$('.bd',x).offsetHeight-p.offsetTop,171-x.offsetTop-p.offsetTop]});txE.style.height=h+'px';M.forEach(m=>{if(m){m[0].style.height=m[1]+'px';m[0].style.backgroundPositionY=m[2]+'px'}})};addEventListener('load',pats);addEventListener('resize',pats);document.fonts&&document.fonts.ready.then(pats);addEventListener('load',()=>{meas();stage()});addEventListener('resize',()=>{meas();stage();mark()});document.fonts&&document.fonts.ready.then(()=>{meas();stage()});
 S.addEventListener('scroll',()=>{if(run)return;if(!at){if(S.scrollTop)S.scrollTop=0;return}mark();stage()},{passive:true});
 // a small pull is enough. In the details it counts only at the very top, so reading on never leads back to the poster by accident
 let fy=0,fx=0,ref=null,first=false,spent=false;
@@ -256,7 +256,7 @@ addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classLi
 // pulled down or swiped away: the shared finger movements (tools/gesture.js) do that for every pop-up
 // ---- the verdict follows the stars
 const VD=['What did you|think?','I walked|out','Not for|me','It lost|me','Almost|there','It was|fine','Pretty|good','Really|good','Loved|it','Nearly|perfect','A true|masterpiece'];
-const grow=()=>{const t=$('textarea');if(!t.offsetWidth)return;const was=t.style.height;t.style.transition='none';t.style.height='0px';const h=Math.max(46,t.scrollHeight+1)+'px';t.style.height=was||h;t.offsetHeight;t.style.transition='';t.style.height=h};
+let grown='';const grow=()=>{const t=$('textarea'),w=t.offsetWidth,q=w+'|'+t.value+'|'+document.fonts.status;if(!w||q===grown)return;grown=q;const was=t.style.height;t.style.transition='none';t.style.height='0px';const h=Math.max(46,t.scrollHeight+1)+'px';t.style.height=was||h;t.offsetHeight;t.style.transition='';t.style.height=h};
 document.addEventListener('click',e=>{const x=q=>e.target.closest(q);let a;
   if(a=x('[data-p]'))return pop(a);if(x('.xx')||e.target===ov)return shut();
   if(a=x('[data-r]')){const v=+a.dataset.r;me.r=me.r===v?0:v;if(me.r&&!me.w){me.w=true;keep()}say({oscarsRating:'set',film:SLUG,v:me.r});paint()}

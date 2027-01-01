@@ -212,6 +212,7 @@ CSS=one.CSS+'''
 #oscars .stg{background:url(STAGE_) center/cover}#cast .ph{background:center/cover no-repeat}.day #oscars .hd3 h2,.day #oscars .hd3 h2 *,.day #oscars .big,.day #oscars .big *{color:var(--cr)!important}#cast .ph.np{height:120px;background:none}#cast .ph.np:before{display:none}
 .ca3.cc li{display:block!important;text-align:center!important}.ca3.cc b{display:block;text-align:center}
 .sc>.ms:first-child{border-left:0!important}.nq{overflow:hidden;text-overflow:ellipsis}
+.pz .car{display:none}
 #wait{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:400 17px/24px Jost,sans-serif;color:#fdf1de;padding:40px}'''
 def patch(js):
     def r(a,b):
@@ -222,16 +223,23 @@ def patch(js):
 const wide=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width};
 function letter(){const t=$('.ty',lgE);if(t){let z=54;t.style.fontSize=z+'px';while(z>27&&(t.scrollWidth>342||t.offsetHeight>104)){z-=1;t.style.fontSize=z+'px'}}LH=t?t.offsetHeight:+lgE.dataset.h;lgE.style.top=629-LH+'px';byE.style.top=629-LH-13-16+'px';let q=.18;byE.style.letterSpacing='.18em';while(q>.02&&wide(byE)>346){q-=.02;byE.style.letterSpacing=q+'em'}q=13;while(q>10.5&&wide(meE)>346){q-=.25;meE.style.fontSize=q+'px'}}
 // a long name never touches its label: the label takes a second line, and only then the name gets a little smaller
-function names(){for(const e of document.querySelectorAll('.po .nq')){const p=e.parentNode,r=e.nextElementSibling;let z=17;e.style.fontSize=z+'px';if(r)r.style.fontSize='13.4px';while(z>12.5&&e.scrollWidth>e.clientWidth){z-=.5;e.style.fontSize=z+'px';if(r)r.style.fontSize=Math.max(11.5,z*.79)+'px'}}}
-names();document.fonts&&document.fonts.ready.then(names);
+// all names are measured together, and only the long ones again: one by one it held up the opening
+function names(){let L=[...document.querySelectorAll('.po .nq')].map(e=>({e,r:e.nextElementSibling,z:17}));L.forEach(q=>{q.e.style.fontSize='17px';if(q.r)q.r.style.fontSize='13.4px'});while(L.length){const w=L.map(q=>q.e.scrollWidth>q.e.clientWidth);L=L.filter((q,i)=>w[i]&&q.z>12.5);L.forEach(q=>{q.z-=.5;q.e.style.fontSize=q.z+'px';if(q.r)q.r.style.fontSize=Math.max(11.5,q.z*.79)+'px'})}}
+// what depends on the letters is only done twice when the letters were not there yet
+const again=f=>{document.fonts&&document.fonts.status!=='loaded'&&document.fonts.ready.then(f)};names();again(names);
+// the details are left out while the poster grows; they get ready in the quiet moment after it, or at once when somebody is faster
+S.classList.add('pz');const late=()=>{if(!S.classList.contains('pz'))return;S.classList.remove('pz');pats();grow();meas();mark();stage()};setTimeout(late,1250);
 """)
-    r("fit();addEventListener('resize',fit);","letter();document.fonts&&document.fonts.ready.then(()=>{letter();where()});fit();addEventListener('resize',fit);")
+    r("function glide(to,v0=2.5){","function glide(to,v0=2.5){late();")
+    r("function rest(a){","function rest(a){a&&late();")
+    r("fit();addEventListener('resize',fit);","letter();again(()=>{letter();where()});fit();addEventListener('resize',fit);")
     return js
 SH='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Film</title><style>:root{--bg:#2b0f0a}CSS_</style></head><body><div id="wait" role="status"></div><script type="text/plain" id="js">JS_</script><script>
-(function(){var js=document.getElementById('js').textContent,on=false;function ask(){if(!on)parent.postMessage({oscarsFilm:'get'},'*')}var h=location.hash;if(/^#[0-9a-f]{6}$/.test(h))document.documentElement.style.setProperty('--bg',h);
+(function(){var js=document.getElementById('js').textContent,on=false;// the letters are there before the first movie is
+document.fonts&&document.fonts.load&&['200 20px Fr','800 20px Fr','400 16px Jost','italic 400 16px Instrument Serif'].forEach(function(q){document.fonts.load(q)});function ask(){if(!on)parent.postMessage({oscarsFilm:'get'},'*')}var h=location.hash;if(/^#[0-9a-f]{6}$/.test(h))document.documentElement.style.setProperty('--bg',h);
 addEventListener('message',function(e){var d=e.data;if(!d||e.source!==parent||on)return;if(d.oscarsFilm==='none'){document.getElementById('wait').textContent='This film is not on your phone yet. Connect to the internet and open it again.';return}if(d.oscarsFilm!=='data')return;on=true;
 var s=document.createElement('style'),k,c='';for(k in d.root)c+='--'+k+':'+d.root[k]+';';s.textContent=':root{'+c+'}'+(d.still?'#cast .ph{background-image:url('+d.still+')!important}':'')+'.shot .im{background-image:url('+d.art+')!important}.dpo{background-image:url('+(d.mini||d.art)+')!important}';document.head.appendChild(s);document.title=d.t;document.body.innerHTML=d.body.replace('LOGO_',d.logo);
-s=document.createElement('script');s.textContent='const SLUG='+JSON.stringify(d.slug)+',START=0;'+js;document.body.appendChild(s);dispatchEvent(new Event('load'));dispatchEvent(new Event('resize'));document.documentElement.style.removeProperty('--bg');var im=new Image,go=function(){if(go){go=0;requestAnimationFrame(function(){requestAnimationFrame(function(){parent.postMessage({oscarsFilm:'shown'},'*')})})}};im.src=d.art;setTimeout(function(){go&&go()},500);Promise.all([document.fonts.ready,im.decode?im.decode().catch(function(){}):0]).then(function(){go&&go()})});
+s=document.createElement('script');s.textContent='const SLUG='+JSON.stringify(d.slug)+',START=0;'+js;document.body.appendChild(s);dispatchEvent(new Event('resize'));document.documentElement.style.removeProperty('--bg');var im=new Image,go=function(){if(go){go=0;parent.postMessage({oscarsFilm:'shown'},'*')}};im.src=d.art;setTimeout(function(){go&&go()},500);Promise.all([document.fonts.ready,im.decode?im.decode().catch(function(){}):0]).then(function(){go&&go()})});
 ask();setTimeout(ask,600);setTimeout(ask,2500)})()</script></body></html>'''
 CACHE=json.loads(open('films/cache.json').read()) if os.path.exists('films/cache.json') and '--fresh' not in sys.argv else {}
 def main():
