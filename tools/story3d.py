@@ -151,6 +151,6 @@ def cassette(e,out):
     lb=printed('lab','s3/t/label.png','X',.60,.36,rough=.55,wear=0); o=add(boxm(.60,.004,.36,.006,2),lb,(-.06,f-.001,0))
     return g
 exec(open('tools/story3d_worlds.py').read()); exec(open('tools/story3d_any.py').read()); exec(open('tools/story3d_hard.py').read()); exec(open('tools/story3d_mesh.py').read())
-(globals()[N] if N[0] in 'ahkvmn' else globals()['s'+N])()
+(globals()[N] if N[0] in 'ahkvmno' else globals()['s'+N])()
 R=S.render; R.engine='CYCLES'; y=S.cycles; y.samples=SM; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.use_adaptive_sampling=True; y.adaptive_threshold=.015; y.max_bounces=7; y.caustics_reflective=False; y.sample_clamp_indirect=6
-S.view_settings.view_transform='Khronos PBR Neutral'; R.resolution_x=W; R.resolution_y=W*16//9; R.image_settings.file_format='PNG'; R.filepath=__import__('os').path.abspath(OUT); R.threads_mode='AUTO'; bpy.ops.render.render(write_still=True)
+S.view_settings.view_transform='Khronos PBR Neutral'; R.resolution_x=W; R.resolution_y=W*16//9; R.image_settings.file_format='PNG'; R.image_settings.color_mode='RGBA'; R.film_transparent=R.film_transparent or bool(__import__('os').environ.get('BOX') and 0); R.filepath=__import__('os').path.abspath(OUT); R.threads_mode='AUTO'; bpy.ops.render.render(write_still=True)

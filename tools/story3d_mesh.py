@@ -1,5 +1,8 @@
 """The tape in the world of its movie, and the ticket with the punched stars as a real thing in the same scene."""
 def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=.24,v=5,pic=''):
+    V_=OS_.environ.get('V')
+    if V_: v=float(V_); tag=f'{v:g}'
+    else: tag=''
     "stands where it is seen at (sx,sy) of the picture, as wide as frac of it"
     bpy.context.view_layer.update(); c=S.camera; k=c.data
     if sink is not None: # as far away as the ground allows: the lower edge touches it (sink: how much of the picture's height it goes in)
@@ -13,12 +16,18 @@ def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=
         for i in range(nx):
             f=bm.faces.new((G[j][i],G[j][i+1],G[j+1][i+1],G[j+1][i]))
             for l,(a,b) in zip(f.loops,((i,j),(i+1,j),(i+1,j+1),(i,j+1))): l[uv].uv=(a/nx,b/ny)
-    m=mat('tkt',rough=.75,Specular_IOR_Level=.2); t=m.node_tree; im=t.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(OS_.path.abspath(f's3/t/tk-{sl}{pic}.png')); im.interpolation='Cubic'; im.extension='CLIP'; p=t.nodes['Principled BSDF']; t.links.new(im.outputs[0],p.inputs['Base Color']); t.links.new(im.outputs[1],p.inputs['Alpha'])
+    m=mat('tkt',rough=.75,Specular_IOR_Level=.2); t=m.node_tree; im=t.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(OS_.path.abspath(f's3/t/tk-{sl}{pic}{tag}.png')); im.interpolation='Cubic'; im.extension='CLIP'; p=t.nodes['Principled BSDF']; t.links.new(im.outputs[0],p.inputs['Base Color']); t.links.new(im.outputs[1],p.inputs['Alpha'])
     o=obj('tkt',bm,[m]); s_=o.modifiers.new('s','SOLIDIFY'); s_.thickness=.006; s_.use_rim=False
     cx=(sx-.5)*2*hw+k.shift_x*2*hh; cy=(.5-sy)*2*hh+k.shift_y*2*hh
     o.matrix_world=c.matrix_world@Matrix.Translation((cx,cy,-depth))@Matrix.Rotation(math.radians(roll),4,'Z')@Matrix.Rotation(math.radians(-lean),4,'X')@Matrix.Rotation(math.radians(turn),4,'Y')
     p.inputs['Emission Strength'].default_value=glow; t.links.new(im.outputs[0],p.inputs['Emission Color']); bump(m,70,.0016,6)
     e=bpy.data.objects.new('te',None); C.objects.link(e); e.matrix_world=o.matrix_world@Matrix.Rotation(math.radians(-90),4,'X'); k_=W_/316; g_=(242-38-29.6)/4; fm=one('foil',foil); q=fm.node_tree.nodes['Principled BSDF']; q.inputs['Emission Color'].default_value=hexc('#f2a71e'); q.inputs['Emission Strength'].default_value=.16
+    if OS_.environ.get('BOX'):
+        R_=S.render; R_.use_border=True; R_.use_crop_to_border=False; a_=frac*9/16*150/316/2+.055; R_.border_min_x,R_.border_max_x,R_.border_min_y,R_.border_max_y=0,1,max(0,1-sy-a_),1-sy+a_
+    if pic=='-own':
+        for i,(x_,y_,r_) in enumerate(json.load(open('s3/t/stars.json'))[sl]):
+            if i<v: X_,Y_=x_-158,75-y_; star(e,X_*k_,Y_*k_,r_*1.10*k_,(-5,4,-3,6,-4)[i],i+1>v,i*7+2,curl*W_*(.5*math.cos(X_/316*3.1+.5)+.25*math.sin((X_/316+.5)*6.3)*(Y_/150))+.003)
+        return o
     for i in range(math.ceil(v)): # solid gold stars, pressed in relief, stuck on the dark band
         X_=19+14.8+i*g_-158; Y_=75-112; star(e,X_*k_,Y_*k_,18*k_,(-5,4,-3,6,-4)[i],i+1>v,i*7+2,curl*W_*(.5*math.cos(X_/316*3.1+.5)+.25*math.sin((X_/316+.5)*6.3)*(Y_/150))+.003)
     return o
@@ -50,9 +59,10 @@ def m3(pic=''): world_of(s3,26,-.085,lambda: ticket3d('backrooms',2.45,.50,.800,
 def m4(pic=''): world_of(s4,43.5,-.110,lambda: ticket3d('the-invite',3.35,.50,.795,.86,-4,20,.03,3,sink=.0,v=4.5,pic=pic))
 def m5(pic=''): world_of(s5,39,-.115,lambda: ticket3d('you-can-see-everything',3.35,.50,.795,.86,5,6,.03,-5,sink=.0,glow=.36,v=4.5,pic=pic))
 def m6(): m1('-type')
-def _n(f,d):
+def _n(f,d,p_='-type'):
     def g():
         global SIDE
-        SIDE=d; f('-type')
+        SIDE=d; f(p_)
     return g
 n1,n2,n3,n4,n5=[_n(f,d) for f,d in((m1,1),(m2,-1),(m3,-1),(m4,-1),(m5,-1))]
+o1,o2,o3,o4,o5=[_n(f,d,'-own') for f,d in((m1,1),(m2,-1),(m3,-1),(m4,-1),(m5,-1))]
