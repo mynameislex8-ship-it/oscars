@@ -1,12 +1,16 @@
 "reads the public Letterboxd feed of one person and keeps only the movies that are in Sealed: python3 read.py OUT.json"
-import sys,json,re,html,os,urllib.request,xml.etree.ElementTree as ET
+import sys,json,re,html,os,urllib.request,urllib.error,xml.etree.ElementTree as ET
 H=os.path.dirname(os.path.abspath(__file__)); OUT=sys.argv[1]; UA={'User-Agent':'sealed-feed-reader/1.0 (reads one RSS feed once an hour)'}
 def get(u): r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40); return r.geturl(),r.read()
 src=sys.argv[2] if len(sys.argv)>2 else ''
 if src: data=open(src,'rb').read()
 else:
     p=open(H+'/profile.txt').read().strip()
-    if 'boxd.it/' in p: p=get(p)[0]
+    if 'boxd.it/' in p:  # only where the short link leads to; the profile page itself is never opened
+        class Stay(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self,*a): return None
+        try: urllib.request.build_opener(Stay).open(urllib.request.Request(p,headers=UA),timeout=40); p=''
+        except urllib.error.HTTPError as e: p=e.headers.get('Location') or ''
     m=re.match(r'https://letterboxd\.com/([A-Za-z0-9_]{1,30})/?',p)
     if not m: sys.exit('the link does not lead to a Letterboxd profile')
     data=get(f'https://letterboxd.com/{m[1]}/rss/')[1]
