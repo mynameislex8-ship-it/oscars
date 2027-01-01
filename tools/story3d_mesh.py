@@ -32,12 +32,27 @@ def peek(e,up=.20):
     for x in(-.50,.50): # the screws in the corners
         bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=32,radius1=.026,radius2=.022,depth=.008); bmesh.ops.rotate(bm,matrix=Matrix.Rotation(math.radians(90),3,'X'),verts=bm.verts); add(bm,grey,(x*.93,f-.002,top-.11))
     return e
+SIDE=0
+def aside(e,out=.53):
+    "the black tape slides out sideways, on the side away from the drawn spine, with a window and a reel to be seen"
+    g=cassette(e,0); d_=SIDE; g.location=(d_*out,0,0); g.rotation_euler=(0,math.pi if d_>0 else 0,0); f=-.235/2; lab=mat('pl',(.34,.34,.35,1),.5); grey=mat('gry',(.055,.055,.06,1),.35)
+    def add(bm,m,loc): o=obj('k',bm,[m]); o.parent=e; o.location=loc; return o
+    x=d_*(out+1.09/2); add(boxm(.012,.010,1.66,.003,2),grey,(x-d_*.035,f-.002,0)); pass
+    for z in(-.82,.82):
+        bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=32,radius1=.026,radius2=.022,depth=.008); bmesh.ops.rotate(bm,matrix=Matrix.Rotation(math.radians(90),3,'X'),verts=bm.verts); add(bm,grey,(x-d_*.09,f-.002,z))
+    return e
 def world_of(fn,lens,shift,after,turn_=1.55):
     global tape
-    _t=tape; tape=lambda sl,v=0,y=.6,k=.185,hollow=False: _E.append(peek(_t(sl,0))) or _E[-1]; _E=[]; fn(); _E[0].rotation_euler.z*=turn_; tape=_t; k=S.camera.data; k.lens=lens; k.shift_y=shift; k.dof.aperture_fstop=max(7,k.dof.aperture_fstop); after()
+    _t=tape; tape=lambda sl,v=0,y=.6,k=.185,hollow=False: _E.append((aside if SIDE else peek)(_t(sl,0))) or _E[-1]; _E=[]; fn(); _E[0].rotation_euler.z*=turn_; _E[0].location.x-=SIDE*.27; tape=_t; k=S.camera.data; k.lens=lens*(.925 if SIDE else 1); k.shift_y=shift; k.dof.aperture_fstop=max(7,k.dof.aperture_fstop); after()
 def m1(pic=''): world_of(s1,44,-.105,lambda: ticket3d('odyssey',3.95,.50,.775,.86,-5,12,.03,4,sink=.012,glow=.30,v=4,pic=pic))
-def m2(): world_of(s2,45,-.115,lambda: ticket3d('dune-part-three',3.95,.50,.775,.86,4,8,.03,-4,sink=.012,v=3))
-def m3(): world_of(s3,26,-.085,lambda: ticket3d('backrooms',2.45,.50,.800,.86,-5,16,.03,6,sink=.0,glow=.34,v=3.5))
-def m4(): world_of(s4,43.5,-.110,lambda: ticket3d('the-invite',3.35,.50,.795,.86,-4,20,.03,3,sink=.0,v=4.5))
-def m5(): world_of(s5,39,-.115,lambda: ticket3d('you-can-see-everything',3.35,.50,.795,.86,5,6,.03,-5,sink=.0,glow=.36,v=4.5))
+def m2(pic=''): world_of(s2,45,-.115,lambda: ticket3d('dune-part-three',3.95,.50,.775,.86,4,8,.03,-4,sink=.012,v=3,pic=pic))
+def m3(pic=''): world_of(s3,26,-.085,lambda: ticket3d('backrooms',2.45,.50,.800,.86,-5,16,.03,6,sink=.0,glow=.34,v=3.5,pic=pic))
+def m4(pic=''): world_of(s4,43.5,-.110,lambda: ticket3d('the-invite',3.35,.50,.795,.86,-4,20,.03,3,sink=.0,v=4.5,pic=pic))
+def m5(pic=''): world_of(s5,39,-.115,lambda: ticket3d('you-can-see-everything',3.35,.50,.795,.86,5,6,.03,-5,sink=.0,glow=.36,v=4.5,pic=pic))
 def m6(): m1('-type')
+def _n(f,d):
+    def g():
+        global SIDE
+        SIDE=d; f('-type')
+    return g
+n1,n2,n3,n4,n5=[_n(f,d) for f,d in((m1,1),(m2,-1),(m3,-1),(m4,-1),(m5,-1))]
