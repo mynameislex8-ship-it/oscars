@@ -1,17 +1,18 @@
 """The tape in the world of its movie, and the ticket with the punched stars as a real thing in the same scene."""
 def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=.24,v=5,pic=''):
     V_=OS_.environ.get('V')
+    if STORY: frac,sy=.86,.690
     if V_: v=float(V_); tag=f'{v:g}'
     else: tag=''
     "stands where it is seen at (sx,sy) of the picture, as wide as frac of it"
     bpy.context.view_layer.update(); c=S.camera; k=c.data
     if sink is not None: # as far away as the ground allows: the lower edge touches it (sink: how much of the picture's height it goes in)
-        u=k.sensor_height/2/k.lens; bt=sy+frac*9/16*150/316/2+.012-sink; D=[]; dg=bpy.context.evaluated_depsgraph_get(); M_=c.matrix_world
+        u=k.sensor_height/2/k.lens; bt=sy+frac*9/16*150/(354 if pic=='-own' else 316)/2+.012-sink; D=[]; dg=bpy.context.evaluated_depsgraph_get(); M_=c.matrix_world
         for q in(-.5,-.33,-.17,0,.17,.33,.5):
             vv=Vector(((sx+q*frac-.5)*2*u*9/16+k.shift_x*2*u,(.5-(bt-q*math.tan(math.radians(roll))*frac*9/16))*2*u+k.shift_y*2*u,-1)); w_=(M_.to_3x3()@vv); hit,lo,*_=S.ray_cast(dg,M_.translation,w_.normalized())
             if hit: D.append(-(M_.inverted()@lo).z)
         depth=min(D)-.03 if D else depth; print('depth',[round(x,2) for x in D])
-    hh=depth*k.sensor_height/2/k.lens; hw=hh*9/16; W_=2*hw*frac; H_=W_*150/316; bm=bmesh.new(); nx,ny=64,20; uv=bm.loops.layers.uv.new('u'); G=[[bm.verts.new(((i/nx-.5)*W_,(j/ny-.5)*H_,curl*W_*(.5*math.cos((i/nx-.5)*3.1+.5)+.25*math.sin(i/nx*6.3)*(j/ny-.5)))) for i in range(nx+1)] for j in range(ny+1)]
+    hh=depth*k.sensor_height/2/k.lens; hw=hh*9/16; W_=2*hw*frac; TW=354 if pic=='-own' else 316; H_=W_*150/TW; bm=bmesh.new(); nx,ny=64,20; uv=bm.loops.layers.uv.new('u'); G=[[bm.verts.new(((i/nx-.5)*W_,(j/ny-.5)*H_,curl*W_*(.5*math.cos((i/nx-.5)*3.1+.5)+.25*math.sin(i/nx*6.3)*(j/ny-.5)))) for i in range(nx+1)] for j in range(ny+1)]
     for j in range(ny):
         for i in range(nx):
             f=bm.faces.new((G[j][i],G[j][i+1],G[j+1][i+1],G[j+1][i]))
@@ -21,12 +22,12 @@ def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=
     cx=(sx-.5)*2*hw+k.shift_x*2*hh; cy=(.5-sy)*2*hh+k.shift_y*2*hh
     o.matrix_world=c.matrix_world@Matrix.Translation((cx,cy,-depth))@Matrix.Rotation(math.radians(roll),4,'Z')@Matrix.Rotation(math.radians(-lean),4,'X')@Matrix.Rotation(math.radians(turn),4,'Y')
     p.inputs['Emission Strength'].default_value=glow; t.links.new(im.outputs[0],p.inputs['Emission Color']); bump(m,70,.0016,6)
-    e=bpy.data.objects.new('te',None); C.objects.link(e); e.matrix_world=o.matrix_world@Matrix.Rotation(math.radians(-90),4,'X'); k_=W_/316; g_=(242-38-29.6)/4; fm=one('foil',foil); q=fm.node_tree.nodes['Principled BSDF']; q.inputs['Emission Color'].default_value=hexc('#f2a71e'); q.inputs['Emission Strength'].default_value=.16
+    e=bpy.data.objects.new('te',None); C.objects.link(e); e.matrix_world=o.matrix_world@Matrix.Rotation(math.radians(-90),4,'X'); k_=W_/TW; g_=(242-38-29.6)/4; fm=one('foil',foil); q=fm.node_tree.nodes['Principled BSDF']; q.inputs['Emission Color'].default_value=hexc('#f2a71e'); q.inputs['Emission Strength'].default_value=.16
     if OS_.environ.get('BOX'):
-        R_=S.render; R_.use_border=True; R_.use_crop_to_border=False; a_=frac*9/16*150/316/2+.055; R_.border_min_x,R_.border_max_x,R_.border_min_y,R_.border_max_y=0,1,max(0,1-sy-a_),1-sy+a_
+        R_=S.render; R_.use_border=True; R_.use_crop_to_border=False; a_=frac*9/16*150/(354 if pic=='-own' else 316)/2+.055; R_.border_min_x,R_.border_max_x,R_.border_min_y,R_.border_max_y=0,1,max(0,1-sy-a_),1-sy+a_
     if pic=='-own':
         for i,(x_,y_,r_) in enumerate(json.load(open('s3/t/stars.json'))[sl]):
-            if i<v: X_,Y_=x_-158,75-y_; star(e,X_*k_,Y_*k_,r_*1.10*k_,(-5,4,-3,6,-4)[i],i+1>v,i*7+2,curl*W_*(.5*math.cos(X_/316*3.1+.5)+.25*math.sin((X_/316+.5)*6.3)*(Y_/150))+.003)
+            if i<v: X_,Y_=x_-TW/2,75-y_; star(e,X_*k_,Y_*k_,r_*1.10*k_,(-5,4,-3,6,-4)[i],i+1>v,i*7+2,curl*W_*(.5*math.cos(X_/TW*3.1+.5)+.25*math.sin((X_/TW+.5)*6.3)*(Y_/150))+.003)
         return o
     for i in range(math.ceil(v)): # solid gold stars, pressed in relief, stuck on the dark band
         X_=19+14.8+i*g_-158; Y_=75-112; star(e,X_*k_,Y_*k_,18*k_,(-5,4,-3,6,-4)[i],i+1>v,i*7+2,curl*W_*(.5*math.cos(X_/316*3.1+.5)+.25*math.sin((X_/316+.5)*6.3)*(Y_/150))+.003)
@@ -50,9 +51,17 @@ def aside(e,out=.53):
     for z in(-.82,.82):
         bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=32,radius1=.026,radius2=.022,depth=.008); bmesh.ops.rotate(bm,matrix=Matrix.Rotation(math.radians(90),3,'X'),verts=bm.verts); add(bm,grey,(x-d_*.09,f-.002,z))
     return e
+STORY=0
+def frame_story(e,top=.150,bottom=.635,wide=.90):
+    "Instagram covers the upper 14 and the lower 20 hundredths: the tape fills the free part, its middle on the middle of the picture"
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    c=S.camera; k=c.data; R_=S.render; R_.resolution_x,R_.resolution_y=1080,1920; k.shift_x=k.shift_y=0
+    def box():
+        bpy.context.view_layer.update(); P=[wv(S,c,o.matrix_world@Vector(q)) for o in e.children_recursive if o.type=='MESH' for q in o.bound_box]; return min(p.x for p in P),max(p.x for p in P),1-max(p.y for p in P),1-min(p.y for p in P)
+    a,b,t,u=box(); k.lens*=min((bottom-top)/(u-t),wide/(b-a)); a,b,t,u=box(); k.shift_x=((a+b)/2-.5)*9/16; k.shift_y=-((t+u)/2-(top+bottom)/2); print('tape',[round(x,3) for x in box()])
 def world_of(fn,lens,shift,after,turn_=1.55):
     global tape
-    _t=tape; tape=lambda sl,v=0,y=.6,k=.185,hollow=False: _E.append((aside if SIDE else peek)(_t(sl,0))) or _E[-1]; _E=[]; fn(); _E[0].rotation_euler.z*=turn_; _E[0].location.x-=SIDE*.27; tape=_t; k=S.camera.data; k.lens=lens*(.925 if SIDE else 1); k.shift_y=shift; k.dof.aperture_fstop=max(7,k.dof.aperture_fstop); after()
+    _t=tape; tape=lambda sl,v=0,y=.6,k=.185,hollow=False: _E.append((aside if SIDE else peek)(_t(sl,0))) or _E[-1]; _E=[]; fn(); _E[0].rotation_euler.z*=turn_; _E[0].location.x-=SIDE*.27; tape=_t; k=S.camera.data; k.lens=lens*(.925 if SIDE else 1); k.shift_y=shift; k.dof.aperture_fstop=max(7,k.dof.aperture_fstop); frame_story(_E[0]) if STORY else None; after()
 def m1(pic=''): world_of(s1,44,-.105,lambda: ticket3d('odyssey',3.95,.50,.775,.86,-5,12,.03,4,sink=.012,glow=.30,v=4,pic=pic))
 def m2(pic=''): world_of(s2,45,-.115,lambda: ticket3d('dune-part-three',3.95,.50,.775,.86,4,8,.03,-4,sink=.012,v=3,pic=pic))
 def m3(pic=''): world_of(s3,26,-.085,lambda: ticket3d('backrooms',2.45,.50,.800,.86,-5,16,.03,6,sink=.0,glow=.34,v=3.5,pic=pic))
@@ -61,8 +70,8 @@ def m5(pic=''): world_of(s5,39,-.115,lambda: ticket3d('you-can-see-everything',3
 def m6(): m1('-type')
 def _n(f,d,p_='-type'):
     def g():
-        global SIDE
-        SIDE=d; f(p_)
+        global SIDE,STORY
+        STORY=p_=='-own'; SIDE=d; f(p_)
     return g
 n1,n2,n3,n4,n5=[_n(f,d) for f,d in((m1,1),(m2,-1),(m3,-1),(m4,-1),(m5,-1))]
 o1,o2,o3,o4,o5=[_n(f,d,'-own') for f,d in((m1,1),(m2,-1),(m3,-1),(m4,-1),(m5,-1))]
