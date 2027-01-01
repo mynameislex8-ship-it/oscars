@@ -107,18 +107,20 @@ def dots(P,m,sub=1):
         v=bmesh.ops.create_icosphere(bm,subdivisions=sub,radius=q)['verts']; bmesh.ops.translate(bm,vec=(x,y,z),verts=v)
     return obj('dots',bm,[m])
 def shine(c,e): m=mat('sh',c,.5); p=m.node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value=c; p.inputs['Emission Strength'].default_value=e; return m
-def skyb(stops,e=1):
+def skyb(stops,e=1,foilsky=None):
     "a sky in bands of colour, from the horizon up"
     q=bpy.data.worlds.new('w'); S.world=q; q.use_nodes=True; t=q.node_tree; L=t.links; A=t.nodes.new; b=t.nodes.get('Background'); b.inputs[1].default_value=e; co=A('ShaderNodeTexCoord'); x=A('ShaderNodeSeparateXYZ'); L.new(co.outputs['Generated'],x.inputs[0]); m=A('ShaderNodeMapRange'); m.inputs[1].default_value=-1; L.new(x.outputs['Z'],m.inputs[0]); rp=A('ShaderNodeValToRGB'); R_=rp.color_ramp; R_.elements[0].position=(stops[0][0]+1)/2; R_.elements[0].color=hexc(stops[0][1]); R_.elements[1].position=(stops[-1][0]+1)/2; R_.elements[1].color=hexc(stops[-1][1])
     for z,c in stops[1:-1]: k=R_.elements.new((z+1)/2); k.color=hexc(c)
     L.new(m.outputs[0],rp.inputs[0]); L.new(rp.outputs[0],b.inputs[0])
+    if foilsky: # shiny things mirror warm light and dark gaps, not the blue
+        nz=A('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=2.6; nz.inputs['Detail'].default_value=1; L.new(co.outputs['Generated'],nz.inputs['Vector']); r3=A('ShaderNodeValToRGB'); q3=r3.color_ramp.elements; q3[0].position=.38; q3[0].color=(.10,.05,.02,1); q3[1].position=.60; q3[1].color=(1,.95,.86,1); L.new(nz.outputs[0],r3.inputs[0]); b2=A('ShaderNodeBackground'); b2.inputs[1].default_value=foilsky; L.new(r3.outputs[0],b2.inputs[0]); lp=A('ShaderNodeLightPath'); mxs=A('ShaderNodeMixShader'); L.new(lp.outputs['Is Glossy Ray'],mxs.inputs[0]); L.new(b.outputs[0],mxs.inputs[1]); L.new(b2.outputs[0],mxs.inputs[2]); L.new(mxs.outputs[0],[x for x in t.nodes if x.type=='OUTPUT_WORLD'][0].inputs[0])
 def world(e,c=(1,1,1)): 
     q=bpy.data.worlds.new('w'); S.world=q; q.use_nodes=True; b=q.node_tree.nodes.get('Background'); b.inputs[1].default_value=e
     t=q.node_tree; L=t.links; A=t.nodes.new; co=A('ShaderNodeTexCoord'); x=A('ShaderNodeSeparateXYZ'); L.new(co.outputs['Generated'],x.inputs[0]); rp=A('ShaderNodeValToRGB'); L.new(x.outputs['Z'],rp.inputs[0]); R_=rp.color_ramp; R_.elements[0].position=0; R_.elements[0].color=(.16,.11,.07,1); R_.elements[1].position=.75; R_.elements[1].color=(1,.98,.95,1); k=R_.elements.new(.28); k.color=(.50,.42,.34,1)
     m=A('ShaderNodeMapRange'); m.inputs[1].default_value=-1; L.new(x.outputs['Z'],m.inputs[0]); L.new(m.outputs[0],rp.inputs[0]); L.new(rp.outputs[0],b.inputs[0])
     # what the foil mirrors: a studio with bright panels and dark gaps
     nz=A('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=3.4; nz.inputs['Detail'].default_value=1.5; L.new(co.outputs['Generated'],nz.inputs['Vector']); r3=A('ShaderNodeValToRGB'); q3=r3.color_ramp; q3.elements[0].position=.40; q3.elements[0].color=(.05,.03,.02,1); q3.elements[1].position=.60; q3.elements[1].color=(1,.96,.90,1); z3=q3.elements.new(.50); z3.color=(.34,.28,.22,1); L.new(nz.outputs[0],r3.inputs[0])
-    b2=A('ShaderNodeBackground'); b2.inputs[1].default_value=2.1; L.new(r3.outputs[0],b2.inputs[0]); lp=A('ShaderNodeLightPath'); mxs=A('ShaderNodeMixShader'); L.new(lp.outputs['Is Glossy Ray'],mxs.inputs[0]); L.new(b.outputs[0],mxs.inputs[1]); L.new(b2.outputs[0],mxs.inputs[2]); L.new(mxs.outputs[0],[x for x in t.nodes if x.type=='OUTPUT_WORLD'][0].inputs[0])
+    b2=A('ShaderNodeBackground'); b2.inputs[1].default_value=min(2.1,.6+e*2.6); L.new(r3.outputs[0],b2.inputs[0]); lp=A('ShaderNodeLightPath'); mxs=A('ShaderNodeMixShader'); L.new(lp.outputs['Is Glossy Ray'],mxs.inputs[0]); L.new(b.outputs[0],mxs.inputs[1]); L.new(b2.outputs[0],mxs.inputs[2]); L.new(mxs.outputs[0],[x for x in t.nodes if x.type=='OUTPUT_WORLD'][0].inputs[0])
 def still(o,loc,cols): o.matrix_world=Matrix.Translation(loc)@Matrix([[cols[j][i] for j in range(3)] for i in range(3)]).to_4x4(); return o
 def lying(sl,z,x=0,y=0,rz=0):
     "flat on its back, spine to the camera"
@@ -140,7 +142,7 @@ def cassette(e,out):
             a=k*math.pi/3+.3; o=add(boxm(.024,.02,.036,.004,2),wht,(-.06+.072*math.sin(a),f-.012,z+.072*math.cos(a))); o.rotation_euler=(0,a,0)
     lb=printed('lab','s3/t/label.png','X',.60,.36,rough=.55,wear=0); o=add(boxm(.60,.004,.36,.006,2),lb,(-.06,f-.001,0))
     return g
-exec(open('tools/story3d_scenes.py').read())
-getattr(sys.modules[__name__],'s'+N)()
+exec(open('tools/story3d_worlds.py').read()); exec(open('tools/story3d_any.py').read())
+(globals()[N] if N[0]=='a' else globals()['s'+N])()
 R=S.render; R.engine='CYCLES'; y=S.cycles; y.samples=SM; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.use_adaptive_sampling=True; y.adaptive_threshold=.015; y.max_bounces=7; y.caustics_reflective=False; y.sample_clamp_indirect=6
 S.view_settings.view_transform='Khronos PBR Neutral'; R.resolution_x=W; R.resolution_y=W*16//9; R.image_settings.file_format='PNG'; R.filepath=__import__('os').path.abspath(OUT); R.threads_mode='AUTO'; bpy.ops.render.render(write_still=True)
