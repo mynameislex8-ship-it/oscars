@@ -6,6 +6,6 @@ for x in F+['tools/'+j for j in JS]+['tools/'+x for x in os.listdir('tools') if 
     if os.path.isfile(x): os.makedirs(os.path.dirname(f'{T}/{x}'),exist_ok=True); shutil.copy(x,f'{T}/{x}')
 # the checks, the movements, the notifications and the drawn pictures belong to the workshop too
 import re
-for d,ok in(('tools',lambda x:x in('tests.sh','backup.sh','enter.js','gesture.js','heavy.js','open.js','tabs.js','start.js','strip.js','tour.js','near.js') or x in re.findall(r'tools/([a-z]+\.js)',open('tools/tests.sh').read())),('tools/bell',lambda x:True),('home/stickers',lambda x:True),('home/box',lambda x:True),('home/big',lambda x:True),('up',lambda x:x.endswith(('.png','.py')))):
+for d,ok in(('tools',lambda x:x in('tests.sh','backup.sh','enter.js','gesture.js','heavy.js','open.js','tabs.js','start.js','strip.js','tour.js','near.js') or x in re.findall(r'tools/([a-z]+\.js)',open('tools/tests.sh').read())),('tools/bell',lambda x:True),('home/stickers',lambda x:True),('home/box',lambda x:True),('tools/letterboxd',lambda x:True),('home/big',lambda x:True),('up',lambda x:x.endswith(('.png','.py')))):
     for x in os.listdir(d):
         if ok(x) and os.path.isfile(f'{d}/{x}'): os.makedirs(f'{T}/{d}',exist_ok=True); shutil.copy(f'{d}/{x}',f'{T}/{d}/{x}')

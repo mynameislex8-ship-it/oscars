@@ -1,0 +1,31 @@
+name: Letterboxd to Sealed
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/letterboxd/**', '.github/workflows/letterboxd.yml']
+permissions:
+  contents: write
+concurrency: letterboxd
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - name: Read the feed and keep what is in Sealed
+        run: |
+          git fetch -q origin letterboxd:refs/remotes/origin/letterboxd || true
+          mkdir -p "$RUNNER_TEMP/o" && cd "$RUNNER_TEMP/o"
+          git init -q . && git -C "$GITHUB_WORKSPACE" show origin/letterboxd:letterboxd.json > letterboxd.json 2>/dev/null || rm -f letterboxd.json
+          cp letterboxd.json before.json 2>/dev/null || true
+          python3 "$GITHUB_WORKSPACE/.github/letterboxd/read.py" letterboxd.json
+          cmp -s before.json letterboxd.json && { echo "nothing new"; exit 0; }
+          cd "$GITHUB_WORKSPACE"
+          b=$(git hash-object -w "$RUNNER_TEMP/o/letterboxd.json"); t=$(printf '100644 blob %s\tletterboxd.json\n' "$b" | git mktree)
+          c=$(git -c user.name=sealed -c user.email=sealed@users.noreply.github.com commit-tree "$t" -m "Letterboxd")
+          git push -q -f origin "$c:refs/heads/letterboxd"

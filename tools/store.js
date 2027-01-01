@@ -61,6 +61,8 @@ window.addEventListener('message',function(e){
   mine().forEach(function(x){if(x.contentWindow!==e.source)tell(x.contentWindow)});
   rate(d.film);
 });
+/* What came over from Letterboxd: already saved, here it only has to reach the pages */
+window.LBNEW=function(l){load.then(function(){l.forEach(function(x){if(typeof x.rating==='number'&&!(x.film in rnext)){kept[x.film]=x.rating;delete rated[x.film]}if(x.mine&&!(x.film in mnext)){held[x.film]=x.mine;delete marks[x.film]}});mine().forEach(function(x){if(x.contentWindow){tell(x.contentWindow);show(x.contentWindow)}})})};
 /* Watched, liked, watchlist and review: the same way */
 function show(w){w.postMessage({oscarsMine:'data',mine:Object.assign({},held,marks)},'*')}
 async function put(f){

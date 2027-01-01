@@ -51,6 +51,16 @@ if(m)try{if(join(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].r
 var last=function(p){return p.split('/').pop()};
 window.claude={use:async function(n){if(n==='user')return{id:async function(){return'me'}};if(n==='db')return{collection:function(){return{get:async function(){await ready;return{metadata:{fromCache:false},docs:Object.keys(D).map(function(k){return{data:function(){return D[k]}}})}}}},doc:function(p){return{set:async function(v){join(read());var o=D[last(p)],x=Object.assign({},v,{at:Date.now()});if(x.mine&&!text(x)&&(text(o)||o&&o.gone))x.gone=1;D[last(p)]=x;keep();second()}}}};return null}};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+// Letterboxd, one way: a job on GitHub reads the person's public feed every hour and leaves the movies that are in here in a small file.
+// Stars given in Sealed win: something from Letterboxd is only taken where nothing was given here, or where what stands here is still what came from Letterboxd
+var LBM=LBM_,LBN=LBN_,LBU='https://raw.githubusercontent.com/mynameislex8-ship-it/oscars/letterboxd/letterboxd.json',lbT=0;
+function lbIn(j){var out=[],now=Date.now(),F=j&&j.films||{};Object.keys(F).forEach(function(k){var x=F[k],s=LBM[k]||LBN[String(x&&x.n||'').toLowerCase()+'|'+(x&&x.y||'')];if(!s||!x||typeof x!=='object')return;
+var L=(D['lb-'+s]||{}).lb,R=D['rating-'+s],M=D['mine-'+s],r=typeof x.r==='number'&&x.r>=.5&&x.r<=5?Math.round(x.r*2)/2:0,t=String(x.t||'').slice(0,2000),l=!!x.l,cur=R&&R.rating||0,m=Object.assign({w:false,l:false,b:false,t:''},M&&M.mine),o={film:s},ch=0;
+if(r&&r!==cur&&(L?cur===(L.r||0)&&r!==L.r:!cur)){D['rating-'+s]={film:s,rating:r,at:now};o.rating=r;ch=1}
+var was=JSON.stringify(m);if(!L&&!m.w)m.w=true;if(L?l!==!!L.l&&m.l===!!L.l:l)m.l=l;if(t&&(L?t!==L.t&&m.t===(L.t||''):!m.t&&!(M&&M.gone)))m.t=t;if(JSON.stringify(m)!==was){D['mine-'+s]={film:s,mine:m,at:now};o.mine=m;ch=1}
+if(!L||L.r!==r||!!L.l!==l||L.t!==t)D['lb-'+s]={film:s,lb:{r:r,l:l,t:t},at:now},ch=ch||2;if(ch===1)out.push(o);lbIn.ch=lbIn.ch||ch});return out}
+function lbGet(){if(!window.LBURL&&!/github\\.io$/.test(location.hostname)||!navigator.onLine||Date.now()-lbT<240000)return;lbT=Date.now();ready.then(function(){return fetch(window.LBURL||LBU,{cache:'no-store'})}).then(function(q){if(!q.ok)throw 0;return q.json()}).then(function(j){join(read());lbIn.ch=0;var n=lbIn(j);if(lbIn.ch){keep();second()}if(n.length&&window.LBNEW)LBNEW(n)}).catch(function(){})}
+setTimeout(lbGet,1200);document.addEventListener('visibilitychange',function(){if(!document.hidden)lbGet()});
 // a newer version replaces the app, never what is saved: at once just after opening, otherwise the next time the app is left or opened
 if('serviceWorker'in navigator){var W=navigator.serviceWorker,had=!!W.controller,t0=Date.now(),fresh=false,go=function(){if(fresh){fresh=false;location.reload()}};
 W.addEventListener('controllerchange',function(){if(!had){had=true;return}fresh=true;if(Date.now()-t0<8000||document.hidden)go()});
@@ -59,6 +69,11 @@ W.register('sw.js').then(function(r){document.addEventListener('visibilitychange
 <script>
 (function(){
 // name of each screen'''
+_fm=json.load(open('home/films-map.json')); _sc=json.load(open('films/scores.json')); _sl={f:v[0] for f,v in _fm.items()}|{'The Odyssey':'the-odyssey','The Debut':'the-debut'}
+LBM={_sc[f]['lbs']:s for f,s in _sl.items() if (_sc.get(f) or {}).get('lbs')}; LBN={f'{f.lower()}|{y}':s for f,s in _sl.items() if s not in LBM.values() for y in(2025,2026)}
+assert len(LBM)>70 and len(set(LBM.values()))==len(LBM); SHIM=SHIM.replace('LBM_',json.dumps(LBM,separators=(',',':'))).replace('LBN_',json.dumps(LBN,ensure_ascii=False,separators=(',',':')))
+os.makedirs(O+'/.github/letterboxd',exist_ok=True); json.dump({'slugs':sorted(LBM),'names':sorted(LBN)},open(O+'/.github/letterboxd/films.json','w'),ensure_ascii=False,indent=0)
+shutil.copy('tools/letterboxd/read.py',O+'/.github/letterboxd/read.py'); shutil.copy('tools/letterboxd/profile.txt',O+'/.github/letterboxd/profile.txt'); os.makedirs(O+'/.github/workflows',exist_ok=True); shutil.copy('tools/letterboxd/letterboxd.yml',O+'/.github/workflows/letterboxd.yml')
 r('<script>\n(function(){\n// name of each screen',SHIM)
 # a tapped notification opens the page it is about
 r("show('home');\n})();","function told(k){if(k==='soon'){if(now!=='home'){trail=[];show('home')}f.home.contentWindow.postMessage({oscarsSoon:1},'*');return}if(f[k]&&now&&k!==now){trail=[];show(k)}}if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.go)told(e.data.go)});show('home');var gm=/[#&]go=(soon|ratings|picks|movies|moods)/.exec(location.hash);if(gm){history.replaceState(null,'',location.pathname);setTimeout(function(){told(gm[1])},900)}\n})();")
@@ -75,7 +90,7 @@ setTimeout(function(){var c=document.createElement('div');c.className='mvc';c.se
 b[0].onclick=function(){var u=W.MOVE(),ok=function(){b[0].textContent='Copied, now paste it in Safari';b[1].textContent='Close'},old=function(){var t=document.createElement('textarea');t.value=u;c.appendChild(t);t.select();document.execCommand('copy');t.remove();ok()};try{W.navigator.clipboard.writeText(u).then(ok,old)}catch(e){old()}};
 b[1].onclick=function(){a.push(day);L.setItem('sealed-later',JSON.stringify(a));c.classList.remove('in');setTimeout(function(){c.remove()},380)}},1600)})()</script>""".replace('IMG_',im)
 q=open(O+'/screens/home.html').read(); i=q.rindex('</body>'); open(O+'/screens/home.html','w').write(q[:i]+CARD+open('tools/bell/card.html').read().replace('PUB_',BK[0]).replace('BOX_',BK[1]).replace('TOPIC_',BK[2])+q[i:])
-fs=sorted(os.path.relpath(os.path.join(d,x),O) for d,_,l in os.walk(O) for x in l); v=hashlib.sha256(b''.join(open(O+'/'+x,'rb').read() for x in fs)).hexdigest()[:10]
+fs=sorted(os.path.relpath(os.path.join(d,x),O) for d,_,l in os.walk(O) if '.github' not in d for x in l); v=hashlib.sha256(b''.join(open(O+'/'+x,'rb').read() for x in fs)).hexdigest()[:10]
 hs=lambda x:hashlib.sha256(open(O+'/'+x,'rb').read()).hexdigest()[:12]
 open(O+'/sw.js','w').write("const V='oscars-%s',L=%s;\n"%(v,json.dumps({('./' if x=='index.html' else x):hs(x) for x in fs if not x.startswith('films/')}))+'''// an update only fetches the pages that changed; the others are taken over from the version before
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V),K=(await caches.keys()).filter(k=>k.startsWith('oscars-')&&k!==V);let o=null,M={};for(const k of K.reverse()){const q=await caches.open(k),m=await q.match('__list');if(m){o=q;M=await m.json();break}}
