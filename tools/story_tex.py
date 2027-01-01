@@ -1,6 +1,6 @@
 import sys,json,os; sys.path.insert(0,'tools')
 import tape as TP,home as H,films as F
-SP=json.load(open('vhs/sp.json')); L=['The Invite','You Can See Everything','The Odyssey','Backrooms','Rose','Dune: Part Three','Fatherland','Fjord']; X=TP.facts(set(L)); R='file://'+os.getcwd()+'/'; O={}
+SP=json.load(open('vhs/sp.json')); L=['The Invite','You Can See Everything','The Odyssey','Backrooms','Rose','Dune: Part Three','Fatherland','Fjord','Possible Love','All of a Sudden','NAZA','Tangles','Artificial']; X=TP.facts(set(L)); R='file://'+os.getcwd()+'/'; O={}
 import home
 for f in L:
     i=F.ID.get(f); p=f'films/p/{i}' if i else None
