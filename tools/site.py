@@ -9,7 +9,7 @@ icon(180).save(O+'/apple-touch-icon.png'); icon(192,.12).save(O+'/icon-192.png')
 json.dump({'name':'Sealed','short_name':'Sealed','display':'standalone','orientation':'portrait','background_color':'#2b0f0a','theme_color':'#2b0f0a','icons':[{'src':'icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icon-512.png','sizes':'512x512','type':'image/png'}]},open(O+'/manifest.webmanifest','w'))
 h=open(O+'/index.html').read()
 T=json.load(open('home/tops.json')); G=lambda k:'linear-gradient(90deg,'+','.join(c for i,c in enumerate(T[k]) if not(k=='picks' and i==6))+')'
-SO='linear-gradient(90deg,#14223a 5.9%,'+T['soon'][3]+' 5.9% 94.1%,#14223a 94.1%)'
+SO='#f5a8a4'
 def r(a,b):
     global h
     assert h.count(a)==1,(h.count(a),a[:70]); h=h.replace(a,b)
@@ -26,10 +26,10 @@ r("addEventListener('resize',size);size();","""addEventListener('resize',size);s
 addEventListener('load',function(e){if(e.target.tagName==='IFRAME')up()},true);
 var MID={moods:'MO_',movies:'MV_',picks:'MP_'};
 // the strip behind the clock takes the colour of the page under it
-var C={moods:'M_',movies:'V_',picks:'P_',soon:'S_',odyssey:S.odyssey[1],debut:S.debut[1],watch:'#2b0f0a'};
-function strip(){var t=document.getElementById('top'),a=document.getElementById('sf').offsetHeight;t.style.height=(innerWidth>600?0:a)+'px';if(!now)return;if(now!==strip.k||cur!==strip.c){if(strip.k&&t.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)t.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});strip.k=now;strip.c=cur}else if(now!=='home'&&now!=='movies'&&now!=='picks'&&strip.w===innerWidth)return;strip.w=innerWidth;var OP=false;var c=now==='film'?S.film[1]:C[now];if(now==='movies')try{c=f.movies.contentDocument.body.dataset.c||S.movies[1]}catch(e){c=S.movies[1]}if(now==='picks')try{var pb=f.picks.contentDocument.body.dataset.c;if(pb)c=pb==='#2c1330'?'linear-gradient(90deg,#231638 50%,#3a0d16 50%)':pb}catch(e){}if(now==='home')try{var h=f.home.contentDocument.getElementById('h');c=h.parentNode.scrollTop>h.offsetHeight-70?'#2b0f0a':h.classList.contains('dk')?h.dataset.ln:getComputedStyle(h).getPropertyValue('--f')||'#2b0f0a';OP=h.classList.contains('dk')&&c===h.dataset.ln;var sh=h.ownerDocument.querySelector('.sheet.in');if(sh){OP=false;c=sh.classList.contains('lst')?sh.dataset.c:'#2b0f0a'}}catch(e){c='#2b0f0a'}c=c||'#2b0f0a';
+var C={moods:'M_',movies:'V_',picks:'P_',ratings:'S_',odyssey:S.odyssey[1],debut:S.debut[1],watch:'#2b0f0a'};
+function strip(){var t=document.getElementById('top'),a=document.getElementById('sf').offsetHeight;t.style.height=(innerWidth>600?0:a)+'px';if(!now)return;if(now!==strip.k||cur!==strip.c){if(strip.k&&t.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)t.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});strip.k=now;strip.c=cur}else if(now!=='home'&&now!=='movies'&&now!=='picks'&&now!=='ratings'&&strip.w===innerWidth)return;strip.w=innerWidth;var OP=false;var c=now==='film'?S.film[1]:C[now];if(now==='movies')try{c=f.movies.contentDocument.body.dataset.c||S.movies[1]}catch(e){c=S.movies[1]}if(now==='ratings')try{c=f.ratings.contentDocument.body.dataset.c||S.ratings[1]}catch(e){c=S.ratings[1]}if(now==='picks')try{var pb=f.picks.contentDocument.body.dataset.c;if(pb)c=pb==='#2c1330'?'linear-gradient(90deg,#231638 50%,#3a0d16 50%)':pb}catch(e){}if(now==='home')try{var h=f.home.contentDocument.getElementById('h');c=h.parentNode.scrollTop>h.offsetHeight-70?'#0c0a0a':h.classList.contains('dk')?h.dataset.ln:getComputedStyle(h).getPropertyValue('--f')||'#2b0f0a';OP=h.classList.contains('dk')&&c===h.dataset.ln;var sh=h.ownerDocument.querySelector('.sheet.in');if(sh){OP=false;c=sh.classList.contains('lst')?sh.dataset.c:'#2b0f0a'}}catch(e){c='#2b0f0a'}c=c||'#2b0f0a';
 // the phone shades the clock area with the page's own colour, so that colour is always the one on screen
-var m=now==='soon'?'#14223a':/^linear/.test(c)?now==='picks'&&pb||MID[now]:c;// on a light page the clock is white, so the colour behind it is a shade deeper; a poster melts into it without an edge
+var m=/^linear/.test(c)?now==='picks'&&pb||MID[now]:c;// on a light page the clock is white, so the colour behind it is a shade deeper; a poster melts into it without an edge
 var d=document.getElementById('px');d.style.color=m;var q=getComputedStyle(d).color.match(/\d+/g).map(Number),l=.2126*Math.pow(q[0]/255,2.2)+.7152*Math.pow(q[1]/255,2.2)+.0722*Math.pow(q[2]/255,2.2);if(l>.3)m='rgb('+q.slice(0,3).map(function(v){return Math.round(v*.8)}).join()+')';
 t.style.background=UP&&!OLD[now]?'none':c;
 document.documentElement.style.backgroundColor=document.body.style.backgroundColor=m;if(scrollY)scrollTo(0,0)}
@@ -61,7 +61,7 @@ W.register('sw.js').then(function(r){document.addEventListener('visibilitychange
 // name of each screen'''
 r('<script>\n(function(){\n// name of each screen',SHIM)
 # a tapped notification opens the page it is about
-r("show('home');\n})();","function told(k){if(f[k]&&now&&k!==now){trail=[];show(k)}}if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.go)told(e.data.go)});show('home');var gm=/[#&]go=(soon|picks|movies|moods)/.exec(location.hash);if(gm){history.replaceState(null,'',location.pathname);setTimeout(function(){told(gm[1])},900)}\n})();")
+r("show('home');\n})();","function told(k){if(k==='soon'){if(now!=='home'){trail=[];show('home')}f.home.contentWindow.postMessage({oscarsSoon:1},'*');return}if(f[k]&&now&&k!==now){trail=[];show(k)}}if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.go)told(e.data.go)});show('home');var gm=/[#&]go=(soon|ratings|picks|movies|moods)/.exec(location.hash);if(gm){history.replaceState(null,'',location.pathname);setTimeout(function(){told(gm[1])},900)}\n})();")
 open(O+'/index.html','w').write(h)
 # the app got a new name and icon: whoever has the old icon on the phone gets one card that hands over a link with everything saved
 im=__import__('io').BytesIO(); icon(168).save(im,'WEBP',quality=88); im=__import__('base64').b64encode(im.getvalue()).decode()
@@ -72,7 +72,10 @@ b[0].onclick=function(){var u=W.MOVE(),ok=function(){b[0].textContent='Copied, n
 b[1].onclick=function(){a.push(day);L.setItem('sealed-later',JSON.stringify(a));c.classList.remove('in');setTimeout(function(){c.remove()},380)}},1600)})()</script>""".replace('IMG_',im)
 q=open(O+'/screens/home.html').read(); i=q.rindex('</body>'); open(O+'/screens/home.html','w').write(q[:i]+CARD+open('tools/bell/card.html').read().replace('PUB_',BK[0]).replace('BOX_',BK[1]).replace('TOPIC_',BK[2])+q[i:])
 fs=sorted(os.path.relpath(os.path.join(d,x),O) for d,_,l in os.walk(O) for x in l); v=hashlib.sha256(b''.join(open(O+'/'+x,'rb').read() for x in fs)).hexdigest()[:10]
-open(O+'/sw.js','w').write("const V='oscars-%s',L=%s;\n"%(v,json.dumps(['./']+[x for x in fs if x!='index.html' and not x.startswith('films/')]))+'''self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+hs=lambda x:hashlib.sha256(open(O+'/'+x,'rb').read()).hexdigest()[:12]
+open(O+'/sw.js','w').write("const V='oscars-%s',L=%s;\n"%(v,json.dumps({('./' if x=='index.html' else x):hs(x) for x in fs if not x.startswith('films/')}))+'''// an update only fetches the pages that changed; the others are taken over from the version before
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V),K=(await caches.keys()).filter(k=>k.startsWith('oscars-')&&k!==V);let o=null,M={};for(const k of K.reverse()){const q=await caches.open(k),m=await q.match('__list');if(m){o=q;M=await m.json();break}}
+for(const u in L){if(o&&M[u]===L[u]){const r=await o.match(u);if(r){await c.put(u,r);continue}}await c.add(new Request(u,{cache:'reload'}))}await c.put('__list',new Response(JSON.stringify(L)));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('oscars-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
 // a film is kept on the phone from the first time it is opened, and fetched again only when it changed

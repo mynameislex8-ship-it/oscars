@@ -60,7 +60,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href$=".dc.htm
 '''
 OSC='.osc{display:block;flex:none;height:var(--h);width:calc(var(--h)*%.4f);background:url(data:image/webp;base64,%s) center/100%% 100%% no-repeat}'%(__import__('PIL.Image',fromlist=['x']).open('home/oscar.webp').width/720,base64.b64encode(open('home/oscar.webp','rb').read()).decode())
 import detail as DT_
-def nav(on): return '<nav aria-label="Main">'+''.join(f'<a href="{h}.dc.html"'+(' class="on" aria-current="page"' if h==on else '')+f'><svg viewBox="0 0 24 24" aria-hidden="true">{DT_.TAB[h]}</svg>{t}</a>' for h,t in (('Main','Home'),('Movies','Movies'),('Mood','Moods'),('Picks','My picks'),('Soon','Soon')))+'</nav>'
+def nav(on): return '<nav aria-label="Main">'+''.join(f'<a href="{h}.dc.html"'+(' class="on" aria-current="page"' if h==on else '')+f'><svg viewBox="0 0 24 24" aria-hidden="true">{DT_.TAB[h]}</svg>{t}</a>' for h,t in (('Main','Home'),('Movies','Movies'),('Mood','Moods'),('Picks','My picks'),('Ratings','Ratings')))+'</nav>'
 NAV=nav('Main')
 V={}
 V['A']=('''.scr{position:absolute;inset:0;overflow-y:auto;padding:44px 20px 170px}.scr h1{font-size:46px;line-height:.98;text-align:center;text-wrap:balance}.sub{text-align:center;margin:10px 0 24px}

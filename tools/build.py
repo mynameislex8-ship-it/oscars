@@ -198,7 +198,7 @@ o.r('<h2>Categories</h2>','<h2>Home</h2>').r('title="Categories"','title="Home"'
 # new screens, placed right after the home page
 import uuid
 sec=''
-for title,fn in (('Moods','mood'),('My predictions','picks'),('Coming soon','soon'),('Movies','movies')):
+for title,fn in (('Moods','mood'),('My predictions','picks'),('My ratings','ratings'),('Movies','movies')):
     k=str(uuid.uuid5(uuid.NAMESPACE_URL,'oscars/'+fn)); M[k]={'mime':'text/html','compressed':True,'data':base64.b64encode(gzip.compress(open('home/'+fn+'.html','rb').read(),9)).decode()}
     H=re.sub(r'(<script type="__bundler/page_order">\s*\[)',lambda m:m[1]+'"'+k+'",',H,count=1)
     sec+=f'<section class="board"><h2>{title}</h2><iframe src="about:blank#{k}" title="{title}" width="390" height="844" loading="eager" style="width:390px;height:844px;border-radius:44px"></iframe></section>\n'
@@ -216,7 +216,7 @@ assert 'id="ff"' in o.t
 for k in ('49034927','fe148b0b','8cdcae28'):   # two rating previews and the old shortlists page, which the person deleted
     o.t,c=re.subn(r'<section class="board"><h2>[^<]*</h2><iframe src="about:blank#%s[^>]*></iframe></section>\s*'%k,'',o.t); assert c==1
     u=[x for x in M if x.startswith(k)][0]; del M[u]; H=re.sub(r'(<script type="__bundler/page_order">)(.*?)(</script>)',lambda m:m[1]+json.dumps([x for x in json.loads(m[2]) if x!=u])+m[3],H,count=1,flags=re.S)
-files={'Main':0,'Mood':1,'Picks':2,'Soon':3,'Movies':4,'Film':5,'Poster':6,'Watch':7,'Debut':8,'DebutPoster':9}
+files={'Main':0,'Mood':1,'Picks':2,'Ratings':3,'Soon':3,'Movies':4,'Film':5,'Poster':6,'Watch':7,'Debut':8,'DebutPoster':9}
 o.r('</body>','''<script>
 (function(){var FB=%s,cur='digger';
 // the words of a film and its pictures come separately: only the words change with the news

@@ -1,0 +1,53 @@
+"""Soon, on the home page under the envelopes: a red staircase, one step for every week. Prizes and movies stand on their day.
+A movie's edge is mint for cinemas in Brazil and lilac for VOD, a ceremony has a golden number. A tapped day tells what happens under the stairs, an award opens its pop-up."""
+import json,re
+import soon2 as S
+def scope(css,p='.sn '):
+    "every rule only counts inside .sn; what belongs to the old page itself is left out"
+    o=''
+    for sel,body in re.findall(r'([^{}]+)\{([^{}]*)\}',css):
+        q=[x.strip() for x in sel.strip().split(',')]; q=[x for x in q if not re.match(r'(#app|\.scr|\.top|\.mo\b|\.mcal|\.rng|\.lg|\.gd0|\.dy0|nav|\.un|\.osc|@)',x)]
+        if q: o+=','.join(('.sn' if x.startswith('.kb0') or x.startswith('.kv0') or x.startswith('.ka0') else '.sn')+' '+x if not x.startswith('.kb ') else '.kb .sn '+x[4:] for x in q)+'{'+body+'}'
+    return o
+import season as SE
+OWN=S.css[S.css.index('#app{'):S.css.index('@media (prefers-reduced')]
+CSS=SE.css()+scope(OWN)+'''
+.sn{--tl:#0f5d57;background:#0f5d57;color:#fff1d6;display:block}.sn.sov{background:none;display:contents}
+.sn .mcal{position:relative;padding:12px 0 0;touch-action:pan-y;overflow:hidden}.sn .cs{margin:0;padding:0 24px;font:300 34px/42px Fr,serif;letter-spacing:-.03em;color:#fff1d6}.sn .cs strong{font-weight:800}
+.sn .hh0{display:grid;grid-template-columns:1fr auto;padding:26px 24px 0;align-items:start}.sn .mo{display:contents}.sn .mo button{grid-column:2;height:44px;padding-left:16px;text-align:right;font:300 27px/44px Fr,serif;letter-spacing:-.03em;color:#b9dbd1;order:2}.sn .mo [aria-selected=true]{grid-column:1/3;grid-row:1;justify-self:start;padding:0;margin:0 0 0 -3px;height:112px;font:800 104px/96px Fr,serif;letter-spacing:-.052em;color:#f8b93d;text-align:left}
+.sn #nx1{grid-column:1;grid-row:2/4;padding-top:10px;font:400 17px/24px Jost,sans-serif;color:#fff1d6}.sn #nx1 b{display:block;font-weight:600}
+.sn .lg{display:grid;grid-template-columns:auto auto;justify-content:start;gap:7px 26px;padding:22px 24px 26px;margin:0;font:400 16px/20px Jost,sans-serif;color:#fff1d6}.sn .lg span{display:flex;align-items:center;gap:8px}.sn .lg i{width:15px;height:15px;background:var(--e)}.sn .lg .y i{background:#f8b93d}.sn .lg .z i{background:none;border:2px solid #f8b93d;border-radius:50%}
+.sn .kb0{--kc:#0f7a5a;--e:#7fe3b8}.sn .kv0{--kc:#6a3fc0;--e:#cdb4ff}.sn .ka0{--kc:#cfa740}
+.sn .wd0{display:grid;grid-template-columns:repeat(7,1fr);padding:0 46px;text-align:center;font:500 15px/26px Jost,sans-serif;color:#b9dbd1}
+.sn .stp0{position:relative;height:var(--t)}.sn .stp0>svg{position:absolute;left:0;top:0}.sn .c7{position:absolute;inset:0;padding:0 var(--p);display:grid;grid-template-columns:repeat(7,1fr);align-items:end}
+.sn .dy0{position:relative;height:100%;min-width:0;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;color:#fff1d6;-webkit-tap-highlight-color:transparent}.sn .dy0 b{flex:none;position:relative;height:34px;width:100%;text-align:center;font:300 25px/33px Fr,serif;letter-spacing:-.04em}.sn .dy0.has b{font-weight:800;color:#ffd37a}.sn .dy0 b u{text-decoration:none;display:inline-block;min-width:30px;padding:0 5px;height:27px;line-height:28px;margin-top:3px;text-align:center}.sn .dy0.cer b u{background:#f8b93d;color:#5e0d18}.sn .dy0.now b u{box-shadow:0 0 0 1.500px #fff1d6}.sn .dy0[aria-pressed=true] b u{background:#fff1d6;color:#5e0d18}.sn .dy0.past{opacity:.5}
+.sn .obj{position:relative;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;margin-bottom:3px}.sn .obj img{display:block;width:44px;height:66px;object-fit:cover;border:3px solid var(--e);border-bottom:0;box-shadow:3px 0 0 rgba(0,0,0,.28)}.sn .obj .b2{position:absolute;left:-7px;top:-9px;z-index:-1;filter:brightness(.72)}.sn .obj{z-index:0}.sn .obj i{filter:drop-shadow(3px 2px 0 rgba(0,0,0,.28));--h:var(--hh)}.sn .obj .fr1{position:absolute;left:-13px;bottom:0;z-index:2}.sn .obj svg{width:31px;height:31px;margin-bottom:5px;fill:none;stroke:#ffd37a;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.sn #day{position:relative}.sn .bd2{text-align:left}.sn .un{background:#0f5d57;color:#fff1d6;padding:34px 24px 124px;flex:none}.sn .un h2{font:300 34px/38px Fr,serif;letter-spacing:-.03em;margin-bottom:20px}.sn .un h2 strong{font-weight:800}.sn .un .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 14px}.sn .un .g3>*{display:block;min-width:0;color:inherit}.sn .un .pw{display:block;border:4px solid var(--e);border-bottom:0;box-shadow:3px 4px 0 rgba(0,0,0,.24)}.sn .un .po{box-shadow:none;border-radius:0;width:100%!important;height:auto!important;aspect-ratio:2/3}.sn .un b{display:block;font:400 18px/20px Fr,serif;letter-spacing:-.02em;margin-top:10px;text-wrap:balance}.sn .un small{display:block;font-size:15px;line-height:19px;margin-top:3px;color:#cfe5dd}.sn .un p{font-size:15px;line-height:21px;color:#cfe5dd;margin-top:26px}
+@media (prefers-reduced-motion:reduce){.sn .ov,.sn .sh3{transition:none!important}}'''
+HTML='<div class="sn" id="sn"><section class="mcal" id="cal"><h2 class="cs">Coming <strong>soon</strong></h2><div class="hh0"><div class="mo" role="tablist" id="mo"></div><p id="nx1"></p></div><div class="lg"><span class="kb0"><i></i>Brazil cinemas</span><span class="y"><i></i>Ceremony</span><span class="kv0"><i></i>VOD</span><span class="z"><i></i>Nominations, voting</span></div><div class="wd0" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="gd1" id="gd"></div></section><div id="day" aria-live="polite"></div><section class="un" id="un"></section></div>'
+OV='<div class="sn sov"><div class="ov" id="ov" hidden><div class="sh3" role="dialog" aria-modal="true"><button class="xx" aria-label="Close"></button><div class="sr"></div></div></div></div>'
+j=S.js; a=j.index('function month(m,d){'); b=j.index('function pick(d){')
+MONTH=r'''const nxe=EV.find(e=>cer(e)&&end(e)>=t0);if(nxe){const n=left(day(nxe[0],nxe[1])).replace('today','is today').replace('tomorrow','is tomorrow'),x=day(nxe[0],nxe[1]);$('nx1').innerHTML=`<b>${nxe[4].replace('Critics Choice Awards','Critics Choice').replace('The 99th Oscars','The Oscars')} ${n}</b>${WD[x.getDay()]}, ${TM[nxe[4]]?TM[nxe[4]]+', Brasília':'time not confirmed yet'}`}
+const RG=['#d8283f','#cf2238'],size=()=>{const b=document.querySelector('#mo [aria-selected=true]');b.style.fontSize='';const w=b.scrollWidth;if(w>345)b.style.fontSize=Math.floor(104*342/w)+'px'};
+// what stands on a day: up to two movies, one behind the other, and a prize in front
+function stand(l){const f=l.filter(y=>y[0]!='a'),a=l.filter(y=>y[0]=='a').map(y=>y[1]),t=a.find(e=>!sg(e));let h=0,o='';
+if(f.length){h=69;o=(f[1]?`<img class="b2 ${kc[f[1][0]]}" src="${IMG[f[1][1][3]]||''}" alt="">`:'')+`<img class="${kc[f[0][0]]}" src="${IMG[f[0][1][3]]||''}" alt="">`;if(f[1])h=78;if(t)o+=mark(t).replace('class="','style="--hh:58px" class="fr1 ')}
+else if(t){h=cer(t)?100:76;o=mark(t).replace('class="',`style="--hh:${KY[t[4]]=='ba'?h-10:h}px" class="`)}else{h=36;o=ico(a[0])}return[h,o]}
+function month(m,d){mon=m;document.querySelectorAll('#mo button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.m==m);b.style.fontSize=''});size();const n=new Date(2027,m,0).getDate(),o=day(m,1).getDay(),W=Math.ceil((o+n)/7);let next=0,h='';
+for(let w=0;w<W;w++){let top=0,c7='';for(let k=0;k<7;k++){const d=w*7+k-o+1;if(d<1||d>n){c7+='<span></span>';continue}const x=day(m,d),c=(x<t0?' past':'')+(+x==+t0?' now':''),l=on(m,d);if(!l.length){c7+=`<span class="dy0${c}"><b><u>${d}</u></b></span>`;continue}
+if(!next&&x>=t0&&!(l.length==1&&l[0][1][2]&&l[0][0]=='a'&&+day(l[0][1][0],l[0][1][1])!=+x))next=d;const[hh,ob]=stand(l),f=l.filter(y=>y[0]!='a'),a=l.filter(y=>y[0]=='a').map(y=>y[1]),lab=l.map(([k,y])=>k=='a'?y[4]:y[3]+', '+(k=='b'?'Brazil cinemas':'VOD')).join(', ');top=Math.max(top,hh);
+c7+=`<button class="dy0 has${f.length?'':' aw'}${a.some(cer)?' cer':''}${!f.length&&a[0][2]&&a.length==1?' vo':''}${c}" data-d="${d}" aria-pressed="false" aria-label="${WD[x.getDay()]}, ${MN[m-1]} ${d}: ${esc(lab)}"><span class="obj" aria-hidden="true">${ob}</span><b><u>${d}</u></b></button>`}
+const T=34+(top?top+18:34),p=Math.round(46-w*36/(W-1)),q=p-Math.round(36/(W-1));h+=`<div class="stp0" style="--t:${T}px;--p:${p}px"><svg width="390" height="${T}" viewBox="0 0 390 ${T}" aria-hidden="true"><path fill="#0a4540" d="M0 0H390V${T}H0z"/><path fill="${RG[w%2]}" d="M${p} 0H${390-p}L${390-q} ${T-34}H${q}z"/><path fill="#000" fill-opacity=".2" d="M${p} 0H${390-p}l1 8H${p-1}z"/><path fill="#8d1022" d="M${q} ${T-34}H${390-q}V${T}H${q}z"/><path fill="#e9c46a" d="M${q-3} ${T-36}H${393-q}v4H${q-3}z"/></svg><div class="c7">${c7}</div></div>`}
+$('gd').innerHTML=h;const u=R.filter(x=>x[0]==m&&typeof x[1]=='string');$('un').innerHTML=(u.length?`<h2>Day <strong>not confirmed</strong></h2><div class="g3">${u.map(x=>{const[o,z]=go_(x[3]),w=x[1]?x[1][0].toUpperCase()+x[1].slice(1)+' '+MN[m-1]:MN[m-1];return `<${o} class="${kc[x[2]]}"><span class="pw">${po(x[3],104)}</span><b>${esc(x[3])}</b><small>${w}<br>${x[2]=='b'?'Brazil cinemas':'VOD'}</small></${z}>`}).join('')}</div>`:'')+'<p>VOD dates are for the US. All dates can still change.</p>';
+pick(d||next||0)}
+'''
+JS=j[:a]+MONTH+j[b:]
+i=JS.index('// the menu always has the colour'); JS=JS[:i]+r'''// the menu always has the colour that lies right above it
+function hue(){const s=$('s'),v=document.querySelector('nav'),y=s.scrollTop+v.offsetTop-1,g=$('gd');let c=['#0f5d57','#fff1d6'];if(y>=g.offsetTop+$('cal').offsetTop&&y<$('day').offsetTop)c=['#8d1022','#fff1d6'];for(const b of $('day').children)if(b.offsetTop+(b.offsetParent===$('day')?$('day').offsetTop:0)<=y)c=b.classList.contains('kb0')?['#0f7a5a','#fff8ea']:b.classList.contains('kv0')?['#6a3fc0','#fff8ea']:b.classList.contains('cer')?['#c01a2b','#fff3e2']:['#d9b557','#14223a'];if($('un').offsetTop<=y)c=['#0f5d57','#fff1d6'];v.style.setProperty('--nb',c[0]);v.style.setProperty('--ni',c[1])}
+window.soonHue=hue;addEventListener('resize',hue);month(mon);document.fonts.ready.then(size);
+// a notification about a date opens the page here
+window.toSoon=q=>$('s').scrollTo({top:$('sn').offsetTop,behavior:q||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.oscarsSoon)toSoon()})'''
+JS='{'+JS+'}'
+JS=JS.replace("if(s.scrollTop<y)s.scrollTo","y;if(s.scrollTop<y)s.scrollTo")
+CSS=re.sub(r'\.w0\b','.wl0',CSS); JS=re.sub(r'(class="[^"]*)\bw0\b',r'\1wl0',JS)  # w0 is already a worn tape in this page
+FILMS=S.films

@@ -89,4 +89,4 @@ const r=([f,w])=>{const[o,z]=go_(f);return `<${o} class="fl">${box3(f)}<span><sp
 sh.innerHTML=`<button class="x" aria-label="Close">${X}</button><header class="hd3"><div class="ms3">${face(EX[n],132)}</div><h2>${n}</h2></header><div class="rs"><section class="rm" style="--a:${ra};--b:${rb};--t:${rt};--s:${rs};--l:${rt}">${M[n].films.map(r).join('')}</section></div>`;
 sh.style.background=rb;sh.setAttribute('aria-label',n);sh.scrollTop=0;sh.classList.add('in');const b=sh.querySelector('.x');b.onclick=()=>{sh.classList.remove('in');c.setAttribute('aria-pressed',false);feel('');c.focus({preventScroll:true})};b.focus({preventScroll:true})}'''
 open('home/mood.html','w').write(H.page(mcss,mbody,mjs,'Moods',{f[0] for m_ in M.values() for f in m_['films']}))
-import soon2
+import ratings

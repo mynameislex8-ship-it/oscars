@@ -61,4 +61,3 @@ ov.onclick=e=>{if(e.target===ov||e.target.closest('.xx'))shut()};addEventListene
 // the menu always has the colour that lies right above it
 function hue(){const s=$('s'),v=document.querySelector('nav'),y=s.scrollTop+v.offsetTop-1;let c=['#f3e6c5','#14223a'];for(const b of $('day').children)if(b.offsetTop<=y)c=b.classList.contains('kb0')?['#0f7a5a','#fff8ea']:b.classList.contains('kv0')?['#6a3fc0','#fff8ea']:b.classList.contains('cer')?['#c01a2b','#fff3e2']:['#d9b557','#14223a'];if($('un').offsetTop<=y)c=['#14223a','#f3e6c5'];v.style.setProperty('--nb',c[0]);v.style.setProperty('--ni',c[1])}
 $('s').addEventListener('scroll',hue,{passive:true});addEventListener('resize',hue);month(mon);'''
-open('home/soon.html','w').write(H.page(css,body,js,'Coming soon',films))

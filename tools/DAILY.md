@@ -14,7 +14,7 @@ The workshop is the branch `source` of this repository; the web address serves t
    - Set `checked` to today.
 5. `python3 tools/news.py` must say `news fine`. A `NOTE` about a film without a page is allowed: it is shown by name without a link. For an Oscar nominee it gets a drawn page by itself.
 6. `python3 tools/scores.py` refreshes the ratings (Letterboxd, IMDb, Metacritic). Then `bash tools/ship.sh "Golden Globes winners"` builds, checks and updates the web address and this branch. Then `node tools/fchk.js` must report 0 faults. Node needs Playwright's Chromium.
-7. The phone app and the design board are artifacts (slugs are in the task's text). Read the version with `get_artifact`, then `publish_files` with only the changed files: from `app/`: `index.html`, `screens/{home,movies,moods,picks,soon,odyssey,debut,film}.html`, `films/words-0.json` to `films/words-7.json` (new film pictures too, if there are any). From `out/board/`: `index.html`, `films/film.html`, `films/words-0.json` to `films/words-7.json`, and `films/pictures-*.json` only if a film was added. Never delete files, never touch the database: it holds the person's picks, scores and reviews.
+7. The phone app and the design board are artifacts (slugs are in the task's text). Read the version with `get_artifact`, then `publish_files` with only the changed files: from `app/`: `index.html`, `screens/{home,movies,moods,picks,ratings,odyssey,debut,film}.html`, `films/words-0.json` to `films/words-7.json` (new film pictures too, if there are any). From `out/board/`: `index.html`, `films/film.html`, `films/words-0.json` to `films/words-7.json`, and `films/pictures-*.json` only if a film was added. Never delete files, never touch the database: it holds the person's picks, scores and reviews.
 8. Finish with one or two plain sentences: what came out and the biggest winners. No technical words.
 
 
@@ -41,3 +41,7 @@ Never through Claude (no PushNotification). The person tapped one button in the 
 2. `node tools/bell/phones.js` picks up the address of the phone (every day, before sending). When it says "new", save `phone.json` to the board again and send a welcome.
 3. `node tools/bell/send.js "Title" "Text" page` sends (page: home, soon, picks, movies, moods).
 Send: on a ceremony day the name and the start time in Brasilia time; when nominations or winners are in the app; when something a user would notice changed. Short and concrete. Nothing when nothing changed. "Apple took it" is not "it arrived".
+
+## Since January 1, 2027
+Soon is no page of its own any more: it lies under the envelopes on Home (`tools/soon3.py`, data in `soon2.py`): the picture of the chosen day, the month on it. A new date in `CIN` or `HOM` brings its picture by itself (from `out/films`); look at it, and if the number covers a face, give the movie a place in `PS`. The fifth tab is My ratings (`tools/ratings.py`): a box with the tapes that got a star. Stickers and cardboard are pictures (`tools/stickers.py`, `tools/cardboard.py`). `send.js … soon` opens Home at the calendar.
+`node tools/heavy.js all` measures how heavy every movement is on a slowed processor, `node tools/start.js` the first seconds. Run them after every bigger change; no movement should wait longer than about 120 ms, and nothing may stall right after opening.
