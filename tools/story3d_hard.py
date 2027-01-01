@@ -159,3 +159,8 @@ def h5(): # Artificial: he is fired; his things are in a box on the long table, 
     area((-2.4,-4.4,3.6),(0,0,1.2),2.0,210,(1,.93,.86)); area((3.2,-2.5,2),(0,0,1.2),1.6,50,(.75,.65,1)); sun((.35,-.8,-.25),1.3,2,(1,.60,.55)); cam((.55,-6.9,2.35),(.02,0,1.18 if KS else 1.36),47 if KS else 52,3.6,(0,-.6,1.2),4)
 
 k1,k2,k3,k4,k5=[_k(f) for f in(h1,h2,h3,h4,h5)]
+def v1(): # only the tape, for the page look: SL slug, C1 light in the movie's colour, C2 plank, SH=1 stands on a shelf
+    E_=OS_.environ; sl=E_['SL']; sh=E_.get('SH')=='1'; S.render.film_transparent=True; c1=hexc(E_['C1'])[:3]; world(.55); m_=max(c1); c1=tuple(.25+.75*q/m_ for q in c1)
+    put(tape(sl),0,0,h/2,rx=0 if sh else -3,ry=0 if sh else 5,rz=21)
+    if sh: wd=wood(E_['C2'],E_['C3'],.8,.38); box_(9,1.5,.15,(0,.25,-.075),wd,.014)
+    sun((-.55,.75,-.55),2.3,.9); area((-2.6,-5,3.4),(0,0,1),3,120); area((3.0,1.6,2.0),(0,0,1),1.6,210,c1); area((-3.0,1.4,1.6),(0,0,1),1.4,130,c1); cam((0,-7.2,1.62 if sh else 1.35),(.0,0,.53 if sh else .60),70 if sh else 72)
