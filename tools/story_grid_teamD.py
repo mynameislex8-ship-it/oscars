@@ -27,7 +27,7 @@ st_='<path d="M5 24H349M5 28.500H349" stroke="#bfe0d8" stroke-width="1.100" stro
 card=f'<path d="M47 0V22M77 0V22" stroke="#c9d3d3" stroke-width="0"/><rect x="25" y="33" width="76" height="99" rx="5" fill="#0c2a2c" opacity=".4"/><rect x="22" y="30" width="76" height="99" rx="5" fill="{WH}"/><path d="M22 35Q22 30 27 30H93Q98 30 98 35V47H22Z" fill="{NV}"/><rect x="49" y="35" width="22" height="5.400" rx="2.700" fill="{TE}"/><path d="M52 6H68V40H52Z" fill="#9fadb0"/><path d="M52 6H68V12H52Z" fill="#c9d3d3"/><circle cx="60" cy="27" r="3" fill="#6b7a7e"/>{num(v,60,103,56,NV)}<path d="M34 115H86M34 121H70" stroke="#9db5b6" stroke-width="2.400" stroke-linecap="round"/>'
 pen='<path d="M292 3H300V24H292Z" fill="#15323c"/><path d="M299 5H302.500V21H299Z" fill="#c9d3d3"/>'
 P=[(136+i*34.5,112.5,12) for i in range(5)]
-art=f'<rect width="354" height="150" fill="{TE}"/>{wv_}<path d="M0 0H354V26H0Z" fill="{T2}"/>{st_}{card}{pen}{T(116,54,22,"American",CR,300)}{T(115,88,42,"Doctor",CR)}{tl(305,54,"do no harm",CR,"end",9.800)}<rect x="115" y="95" width="191" height="35" rx="3" fill="{NV}"/>{empt(v,P,CR)}{stub(CR,90,313,345.5,80,.94)}'
+art=f'<rect width="354" height="150" fill="{TE}"/>{wv_}<path d="M0 0H354V26H0Z" fill="{T2}"/>{st_}{card}{pen}{T(116,54,22,"American",CR,300)}{T(115,88,42,"Doctor",CR)}{tl(305,54,"do no harm",CR,"end",9.800)}<rect x="115" y="95" width="191" height="35" rx="3" fill="{NV}"/>{empt(v,P,CR)}{stub(CR,93,313,345.5,80,.94)}'
 build('american-doctor',v,f'<path d="{sh}"/>',art,P)
 
 # Musk: the chainsaw of his poster; the score is on its motor, the name on the blade
