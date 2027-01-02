@@ -110,6 +110,9 @@ def lathe(pts,m,loc,seg=72,smooth=True):
     bm=bmesh.new(); V=[bm.verts.new((a,0,b)) for a,b in pts]; E=[bm.edges.new((V[i],V[i+1])) for i in range(len(V)-1)]; bmesh.ops.spin(bm,geom=V+E,cent=(0,0,0),axis=(0,0,1),dvec=(0,0,0),angle=2*math.pi,steps=seg,use_merge=True); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); o=obj('l',bm,[m],smooth); o.location=loc; return o
 def dots(P,m,sub=1):
     "many small balls in one mesh: drops, sand, crumbs"
+    import numpy as np
+    if len(P)>400:
+        b=bmesh.new(); bmesh.ops.create_icosphere(b,subdivisions=max(1,sub),radius=1); b.verts.ensure_lookup_table(); V=np.array([v.co[:] for v in b.verts]); F=np.array([[v.index for v in f.verts] for f in b.faces]); b.free(); Q=np.array(P,float); n=len(Q); vv=(V[None]*Q[:,3][:,None,None]+Q[:,None,:3]).reshape(-1,3); ff=(F[None]+np.arange(n)[:,None,None]*len(V)).reshape(-1,3); me=bpy.data.meshes.new('dots'); me.from_pydata(vv.tolist(),[],ff.tolist()); me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); o=bpy.data.objects.new('dots',me); C.objects.link(o); me.materials.append(m); return o
     bm=bmesh.new()
     for x,y,z,q in P:
         v=bmesh.ops.create_icosphere(bm,subdivisions=sub,radius=q)['verts']; bmesh.ops.translate(bm,vec=(x,y,z),verts=v)
