@@ -60,7 +60,7 @@ def frame_story(e,top=.150,bottom=.635,wide=.90):
     from bpy_extras.object_utils import world_to_camera_view as wv
     c=S.camera; k=c.data; R_=S.render; R_.resolution_x,R_.resolution_y=1080,1920; k.shift_x=k.shift_y=0
     def box():
-        bpy.context.view_layer.update(); P=[wv(S,c,o.matrix_world@Vector(q)) for o in e.children_recursive if o.type=='MESH' and not(o.parent and o.parent.name.startswith('crown')) for q in o.bound_box]; return min(p.x for p in P),max(p.x for p in P),1-max(p.y for p in P),1-min(p.y for p in P)
+        bpy.context.view_layer.update(); P=[wv(S,c,o.matrix_world@Vector(q)) for o in e.children_recursive if o.type=='MESH' and not(o.parent and o.parent.name.startswith(('crown','cam_','scr'))) for q in o.bound_box]; return min(p.x for p in P),max(p.x for p in P),1-max(p.y for p in P),1-min(p.y for p in P)
     a,b,t,u=box(); k.lens*=min((bottom-top)/(u-t),wide/(b-a)); a,b,t,u=box(); k.shift_x=((a+b)/2-.5)*9/16; k.shift_y=-((t+u)/2-(top+bottom)/2); print('tape',[round(x,3) for x in box()])
 def world_of(fn,lens,shift,after,turn_=1.55):
     global tape
