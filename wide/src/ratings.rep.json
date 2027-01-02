@@ -1,0 +1,66 @@
+[
+[
+"const ut=()=>parseFloat(",
+"const w7=()=>innerWidth>=700&&window.RW;const ut=()=>parseFloat("
+],
+[
+"function size(){H=st.clientHeight;",
+"function size(){if(w7())return w7().size();H=st.clientHeight;"
+],
+[
+"const rest=()=>`translate(",
+"const rest=()=>w7()?w7().rest():`translate("
+],
+[
+"const from=k=>{const[x,w]=X[k],",
+"const from=k=>{if(w7())return w7().from(k);const[x,w]=X[k],"
+],
+[
+"function build(){let x=14,",
+"function build(){if(w7())return w7().build();let x=14,"
+],
+[
+"function note(k,d){fr.query",
+"function note(k,d){if(w7())return w7().note(k,d);fr.query"
+],
+[
+"if(HI[k])sharp(e,HI[k]);else if(parent!==window)",
+"if(HI[k])sharp(e,HI[k]);else if(w7())w7().art(k);else if(parent!==window)"
+],
+[
+"(Math.hypot(Math.max(x,390-x),rt+30)",
+"(Math.hypot(Math.max(x,st.clientWidth-x),rt+30)"
+],
+[
+"Math.max(10,Math.min(380,x-rk.scrollLeft+w/2))",
+"rk.offsetLeft+Math.max(10,Math.min(rk.clientWidth-10,x-rk.scrollLeft+w/2))"
+],
+[
+"const to=Math.max(0,x+w/2-195)",
+"const to=Math.max(0,x+w/2-rk.clientWidth/2)"
+],
+[
+"if(now||calm){fr.innerHTML='';",
+"if(now||calm){lock=0;fr.innerHTML='';"
+],
+[
+"x-rk.scrollLeft>390)",
+"x-rk.scrollLeft>rk.clientWidth)"
+],
+[
+"q=JSON.stringify([H,ut(),",
+"q=JSON.stringify([H,st.clientWidth,ut(),"
+],
+[
+"!e.target.closest('.tp7,.nt7'))return;g=",
+"!e.target.closest('.tp7,.nt7,.bk7'))return;g="
+],
+[
+"else if(e.target.closest('.nt7'))",
+"else if(e.target.closest('.nt7,.bk7'))"
+],
+[
+"size();addEventListener('resize',()=>{size();draw()});",
+"window.R7={st,fr,rk,row,EA,calm,STK,BX,SL,X0:()=>X,sharp,nm,esc,HI,PTN,WO,TPF,TPS,box3,show,get L(){return L},get RA(){return RA},get MI(){return MI},get cur(){return cur},get lock(){return lock},get g(){return g},get z(){return z},set z(v){z=v},get rt(){return rt},set rt(v){rt=v},get H(){return H},set H(v){H=v},set X(v){X=v},draw(){key='';size();draw()}};size();addEventListener('resize',()=>{size();draw()});"
+]
+]

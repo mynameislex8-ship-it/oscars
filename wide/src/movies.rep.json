@@ -1,0 +1,66 @@
+[
+ [
+  "style=\"width:${w}px\" aria-label=\"${esc(f)}${x.n",
+  "style=\"width:${w}px;--w:${x.w}\" aria-label=\"${esc(f)}${x.n"
+ ],
+ [
+  "const c=SC[t]||{b:'#e23b1e',n:'#fff1d6',h:esc(t),fs:112};return `<section class=\"ai\" data-c=\"${c.b}\" style=\"--b:${c.b};--n:${c.n}\">",
+  "const c=SC[t]||{b:'#e23b1e',n:'#fff1d6',h:esc(t),fs:112,y:4,z:innerWidth<700?'':SC['Most expected'].z},q=fs.reduce((a,f)=>a+byF[f].w,0)/440;return `<section class=\"ai\" data-t=\"${t}\" data-c=\"${c.b}\" style=\"--b:${c.b};--n:${c.n};--q:${q.toFixed(4)};--c:${fs.length}${q>4?';--lo:var(--l2)':''}\">"
+ ],
+ [
+  "<path fill=\\\"#0d5552\\\" d=\\\"M206 74L-10-30v260L206 104z\\\"/>",
+  "<path class=\\\"ph\\\" fill=\\\"#0d5552\\\" d=\\\"M206 74L-10-30v260L206 104z\\\"/><path class=\\\"wd\\\" style=\\\"display:none\\\" fill=\\\"#0d5552\\\" d=\\\"M206 74L-1200 110V1500L206 104z\\\"/>"
+ ],
+ [
+  "EA='cubic-bezier(.22,1,.36,1)',GAP=372;",
+  "EA='cubic-bezier(.22,1,.36,1)',GAP=372,LG=()=>innerWidth>=1024&&innerWidth>=innerHeight*1.1;let GL=GAP,GR=GAP;const X0=k=>k*(k<0?GL:GR);"
+ ],
+ [
+  "G={top:u+30+29+24}}",
+  "G={top:u+30+29+24,max:480};window.wideG&&wideG()}"
+ ],
+ [
+  "function fit(o){const el=o.el,x=byF[o.f],T=o.inf[1].offsetTop-24-o.inf[0].offsetHeight-24-G.top",
+  "function fit(o){window.wideName&&wideName(o);const el=o.el,x=byF[o.f],T=G.h||o.inf[1].offsetTop-24-o.inf[0].offsetHeight-24-G.top"
+ ],
+ [
+  "h=Math.min(480,T/k)}",
+  "h=Math.min(G.max,T/k)}"
+ ],
+ [
+  "S.setProperty('--m',m.toFixed(2)+'px')}",
+  "S.setProperty('--m',m.toFixed(2)+'px');window.wideFit&&wideFit(o,h,m)}"
+ ],
+ [
+  "translate3d(${(k*GAP).toFixed(1)}px,0px",
+  "translate3d(${X0(k).toFixed(1)}px,0px"
+ ],
+ [
+  "let p=mv/GAP;",
+  "let p=mv/(mv>0?GR:GL);"
+ ],
+ [
+  "v=calm?0:vx/GAP,",
+  "v=calm?0:vx/(vx>0?GR:GL),"
+ ],
+ [
+  "aisle('Found',l):'<div class=",
+  "aisle('Found',l):innerWidth>699?none0():'<div class="
+ ],
+ [
+  "const wh=t=>{",
+  "const none0=()=>`<section class=\"ai non\" data-t=\"Found\" data-c=\"#e23b1e\" style=\"--b:#e23b1e;--n:#fff1d6;--q:1;--c:0\"><div class=\"sg\"><h2>Not on<br>the shelves</h2><span>Try a shorter word, or the name of an actor or director.</span></div><div class=\"pz\"><svg viewBox=\"0 0 390 330\" aria-hidden=\"true\"><g transform=\"translate(0 4)\">${SC['Most expected'].z}</g></svg></div></section>`;const wh=t=>{"
+ ],
+ [
+  "${(r.top+r.height/2-q.top-h/2).toFixed(1)}px,0) scale(${s.toFixed(4)}) rotateY(90deg)`",
+  "${(r.top+r.height/2-q.top-h/2).toFixed(1)}px,${innerWidth<700?0:(-.315*h*1).toFixed(1)+'px'}) scale(${s.toFixed(4)}) rotateY(90deg)`"
+ ],
+ [
+  "return{x,y,s:+(/scale\\(([\\d.]+)/",
+  "return{x,y,w:innerWidth<700?0:+(/3d\\([^,]+,[^,]+, ?(-?[\\d.]+)/.exec(q)||[0,0])[1],s:+(/scale\\(([\\d.]+)/"
+ ],
+ [
+  "(h(A.y,B.y,o.vy||0)-l).toFixed(2)}px,0px) scale(",
+  "(h(A.y,B.y,o.vy||0)-l).toFixed(2)}px,${A.w||B.w?((A.w||0)+((B.w||0)-(A.w||0))*t).toFixed(2):0}px) scale("
+ ]
+]

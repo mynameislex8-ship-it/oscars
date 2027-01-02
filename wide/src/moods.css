@@ -1,0 +1,85 @@
+/* Moods on iPad and PC: the stage with the mask fills the window, the cards lie on its rays */
+@media (min-width:700px){
+#app{--gold:#e6cb7e}
+.top h1 strong{white-space:nowrap}
+/* a card is the phone's card, drawn larger: --u is one of its points */
+.g{gap:16px}
+.c{--u:calc(100cqw/165);height:auto;aspect-ratio:165/212;container-type:inline-size;border-radius:20px}
+.c:after{border-radius:20px}
+.c .fan{top:calc(14*var(--u));height:calc(110*var(--u))}
+.c .fan .po{--w:calc(72*var(--u))!important;margin-left:calc(-36*var(--u))!important;transform:translate(calc(var(--dx)*var(--u)),calc(24*var(--u))) rotate(var(--r))}
+.c .fan .po:nth-child(1){--dx:-36}.c .fan .po:nth-child(2){--dx:36}.c .fan .po:nth-child(3){--dx:0}
+.c[aria-pressed=true] .fan .po{transform:translate(calc(var(--dx)*1.18*var(--u)),0) rotate(calc(var(--r)*1.5))}
+.c .sc{height:calc(140*var(--u))}
+.c .n{left:calc(14*var(--u));right:calc(8*var(--u));bottom:calc(12*var(--u));font-size:calc(21*var(--u));line-height:1}
+.c .n small{font-size:clamp(14px,calc(13*var(--u)),18px);line-height:1.25;margin-top:calc(3*var(--u))}
+.c .ck{right:14px;top:14px}
+.c:focus-visible{outline:3px solid #fff8ea;outline-offset:4px;border-radius:20px}
+/* the movies of a mood: rental boxes, two or three in a row, the last row always full */
+.rs{margin-top:0}
+.sheet .rm{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;min-height:100%;align-content:start}
+.sheet .rm>.fl{grid-column:span 2;flex-direction:column;gap:20px;padding:0!important;min-width:0;max-width:none}
+.fl:first-child:nth-last-child(4),.fl:first-child:nth-last-child(4)~.fl,
+.fl:first-child:nth-last-child(5),.fl:first-child:nth-last-child(5)+.fl,
+.fl:first-child:nth-last-child(8),.fl:first-child:nth-last-child(8)+.fl,
+.fl:first-child:nth-last-child(7),.fl:first-child:nth-last-child(7)+.fl,.fl:first-child:nth-last-child(7)+.fl+.fl,.fl:first-child:nth-last-child(7)+.fl+.fl+.fl{grid-column:span 3!important;--q:var(--qb)}
+.fl:first-child:nth-last-child(3)~.fl{grid-column:span 3!important;--q:var(--qb)}
+.sheet .rm>.fl:first-child:nth-last-child(3){grid-column:1/-1;flex-direction:row;align-items:center;gap:32px;--q:var(--qc)}
+.fl:first-child:nth-last-child(3) .t{font-size:clamp(48px,6.4vw,76px)!important;line-height:.92!important;margin-bottom:12px}.fl:first-child:nth-last-child(3) .q{font-size:24px;line-height:28px}.fl:first-child:nth-last-child(3) .s{font-size:18px;line-height:26px}
+.sheet .rm>.fl:first-child:nth-last-child(3){margin-bottom:14px}
+.fl .v3{flex:none;transform:scale(var(--q));transform-origin:0 0;margin:0 calc(132px*(var(--q) - 1)) calc(184px*(var(--q) - 1)) calc(-8px*var(--q));transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.fl .t{font-size:30px!important;line-height:1!important;letter-spacing:-.02em}
+.fl .q{font-size:19px;line-height:23px;margin:6px 0 8px}
+.fl .t+.s{margin-top:8px}.fl .s{font-size:16px;line-height:23px;max-width:44ch}
+.fl .mi{font-size:16px;align-items:flex-start}.fl .mi svg{margin-top:2px}
+.fl:focus-visible{outline:3px solid var(--t);outline-offset:8px;border-radius:6px}
+.sheet .x{width:48px;height:48px;color:var(--ink,#fff8ea)}
+.sheet .x:before{top:-52px;right:-36px;width:100vw;height:132px;background:linear-gradient(var(--pa) 55%,transparent)}
+.kb .x:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+}
+@media (hover:hover) and (min-width:700px) and (prefers-reduced-motion:no-preference){
+.c .fan .po{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.c:hover .fan .po{transform:translate(calc(var(--dx)*1.12*var(--u)),calc(12*var(--u))) rotate(calc(var(--r)*1.25))}
+.fl:hover .v3{transform:translateY(-8px) scale(var(--q))}
+}
+/* M: iPad upright. Mask and question side by side on top, three cards in a row */
+@media (min-width:700px) and (max-width:1023px){
+.top{height:calc(54vw + var(--ut,0px));text-align:left;--mx:28vw;--my:23vw;background:radial-gradient(64vw 52vw at 28vw calc(23vw + var(--ut,0px)),#b8434a,#7c2430 58%,#5b1722)}
+.top .mask{width:52vw;height:auto;left:32px;margin-left:-3.2vw;top:2.4vw}
+.top h1{left:54vw;right:24px;top:13.6vw;font-size:9.7vw;line-height:.9;text-wrap:wrap}
+.top h1 strong{display:block}
+.scr{padding-bottom:88px}
+.wall{margin-top:-28px;padding:32px 32px 48px}
+.g{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sheet{background:var(--pa)!important;--q:1.6;--qb:2.3;--qc:2.5}
+.sheet .x{top:calc(24px + var(--ut,0px));margin:calc(24px + var(--ut,0px)) 20px 0 -68px}
+.sheet .hd3{display:flex;align-items:center;gap:8px;height:calc(40vw + var(--ut,0px));padding:calc(0px + var(--ut,0px)) 88px 28px 32px;background:radial-gradient(60vw 44vw at 24vw 18vw,#b8434a,#7c2430 60%,#5b1722)}
+.sheet .hd3 .ms3{margin:0 0 0 -3.6vw;flex:none}.sheet .hd3 .ms3 svg{width:42vw;height:auto;margin:0}
+.sheet .hd3 h2{margin:0;font-size:min(10.4vw,var(--nm,10.4vw));line-height:.9;min-width:0}
+.rs{margin-top:-28px}
+.sheet .rm{padding:44px 32px 64px;gap:48px 24px;background:var(--a)}
+.sheet:not(.overlist) .x:before{opacity:0}
+}
+@media (min-width:700px) and (max-width:790px){.sheet{--q:1.42;--qb:2.05;--qc:2.3}}
+/* L: iPad sideways and PC. The mask keeps its place at the left, the cards, and then the movies of a mood, pass at the right */
+@media (min-width:1024px){
+#app{--pane:calc((100vw - 104px)*.385);--mw:min(calc(var(--pane)*1.14),66vh)}
+nav{--nb:#5b1722}
+.scr{left:var(--rail);padding:0;display:grid;grid-template-columns:var(--pane) minmax(0,1fr)}
+.top{grid-area:1/1/2/3;position:sticky;top:0;height:100vh;height:100dvh;--mx:calc(var(--pane)*.5 + 8px);--my:calc(50vh - var(--mw)*.19);background:radial-gradient(calc(var(--pane)*1.02) 62vh at var(--mx) var(--my),#b8434a,#7c2430 58%,#5b1722)}
+.top .mask{width:var(--mw);height:auto;left:var(--mx);margin-left:calc(var(--mw)*-.5);top:calc(50vh - var(--mw)*.66)}
+.top h1{left:24px;right:auto;width:calc(var(--pane) - 32px);top:calc(50vh + var(--mw)*.3);font-size:calc(var(--pane)*.19);line-height:.9;text-wrap:balance}
+.wall{grid-area:1/2/2/3;margin:0;background:none;border-radius:0;padding:48px 48px 48px 28px}
+.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sheet{background:linear-gradient(var(--pa),var(--pb))!important;left:calc(var(--rail) + var(--pane) + 4px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:max-content minmax(max-content,1fr);--q:1.55;--qb:2.15;--qc:2.5;box-shadow:-10px 0 34px rgba(20,2,6,.45)}
+.sheet .x{grid-area:1/1;justify-self:end;align-self:start;float:none;top:28px;margin:28px 36px 0 0}
+.sheet .hd3{grid-area:1/1;padding:44px 110px 10px 48px;background:none}
+.sheet .hd3 .ms3{display:none}
+.sheet .hd3 h2{margin:0;font-size:clamp(64px,7.2vw,104px);line-height:.88;color:var(--ink,#fff8ea)}
+.rs{grid-area:2/1}
+.sheet .rm{border-radius:0;background:none;padding:34px 48px 56px;gap:44px 28px}
+.sheet .rm:after{display:none}
+}
+@media (min-width:1300px){.g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1024px) and (max-width:1299px){.sheet{--q:1.28;--qb:1.8;--qc:2.1}.sheet .rm{column-gap:24px}.fl .t{font-size:27px!important}}
+@media (min-width:1500px){.sheet{--q:1.72;--qb:2.4;--qc:2.7}}

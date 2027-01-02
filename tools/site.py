@@ -90,9 +90,14 @@ setTimeout(function(){var c=document.createElement('div');c.className='mvc';c.se
 b[0].onclick=function(){var u=W.MOVE(),ok=function(){b[0].textContent='Copied, now paste it in Safari';b[1].textContent='Close'},old=function(){var t=document.createElement('textarea');t.value=u;c.appendChild(t);t.select();document.execCommand('copy');t.remove();ok()};try{W.navigator.clipboard.writeText(u).then(ok,old)}catch(e){old()}};
 b[1].onclick=function(){a.push(day);L.setItem('sealed-later',JSON.stringify(a));c.classList.remove('in');setTimeout(function(){c.remove()},380)}},1600)})()</script>""".replace('IMG_',im)
 q=open(O+'/screens/home.html').read(); i=q.rindex('</body>'); open(O+'/screens/home.html','w').write(q[:i]+CARD+open('tools/bell/card.html').read().replace('PUB_',BK[0]).replace('BOX_',BK[1]).replace('TOPIC_',BK[2])+q[i:])
+# iPad and PC (tools/wide.py): only once tools/wide.on exists
+WIDE=os.path.exists('tools/wide.on')
+if WIDE:
+    import sys; sys.path.insert(0,'tools'); import wide; wide.apply(O)
+    mf=json.load(open(O+'/manifest.webmanifest')); mf.pop('orientation',None); json.dump(mf,open(O+'/manifest.webmanifest','w'))
 fs=sorted(os.path.relpath(os.path.join(d,x),O) for d,_,l in os.walk(O) if '.github' not in d for x in l); v=hashlib.sha256(b''.join(open(O+'/'+x,'rb').read() for x in fs)).hexdigest()[:10]
 hs=lambda x:hashlib.sha256(open(O+'/'+x,'rb').read()).hexdigest()[:12]
-open(O+'/sw.js','w').write("const V='oscars-%s',L=%s;\n"%(v,json.dumps({('./' if x=='index.html' else x):hs(x) for x in fs if not x.startswith(('films/','stories/'))}))+'''// an update only fetches the pages that changed; the others are taken over from the version before
+open(O+'/sw.js','w').write("const V='oscars-%s',L=%s;\n"%(v,json.dumps({('./' if x=='index.html' else x):hs(x) for x in fs if not x.startswith(('films/','stories/','wide/'))}))+'''// an update only fetches the pages that changed; the others are taken over from the version before
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(V),K=(await caches.keys()).filter(k=>k.startsWith('oscars-')&&k!==V);let o=null,M={};for(const k of K.reverse()){const q=await caches.open(k),m=await q.match('__list');if(m){o=q;M=await m.json();break}}
 for(const u in L){if(o&&M[u]===L[u]){const r=await o.match(u);if(r){await c.put(u,r);continue}}await c.add(new Request(u,{cache:'reload'}))}await c.put('__list',new Response(JSON.stringify(L)));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('oscars-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
@@ -104,4 +109,7 @@ e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.req
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}e.waitUntil(self.registration.showNotification(d.title||'Sealed',{body:d.body||'There is something new in the app.',icon:'icon-192.png',badge:'icon-192.png',data:{go:d.go||'home'}}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const go=e.notification.data&&e.notification.data.go||'home';e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{if(l.length){l[0].postMessage({go});return l[0].focus()}return clients.openWindow('./'+(go==='home'?'':'#go='+go))}))});
 ''')
+if WIDE: # the wide pages are kept from the first time a large window uses them, never fetched by a phone: styles and scripts carry their version, pictures are asked for anew and kept for when there is no connection
+    t=open(O+'/sw.js').read(); k="if(u.pathname.includes('/films/')){"; assert t.count(k)==1
+    t=t.replace(k,"if(u.pathname.includes('/wide/')&&!u.search){e.respondWith(caches.open('films').then(c=>fetch(e.request).then(n=>{if(n.ok)c.put(e.request,n.clone());return n}).catch(x=>c.match(e.request).then(o=>{if(o)return o;throw x}))));return}\nif(u.pathname.includes('/films/')||u.pathname.includes('/wide/')){"); open(O+'/sw.js','w').write(t)
 open(O+'/.nojekyll','w').close(); print(v,round(sum(os.path.getsize(O+'/'+x) for x in fs)/1e6,2),'MB',len(fs),'files')

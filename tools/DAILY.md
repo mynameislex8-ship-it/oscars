@@ -52,3 +52,7 @@ The big trophies, the stage and the sealed envelope of Soon are pictures in `hom
 
 ## Letterboxd (since January 1, 2027)
 One way, Letterboxd to Sealed. A job in `main` (`.github/workflows/letterboxd.yml`, source in `tools/letterboxd/`) reads the person's public feed once an hour and writes `letterboxd.json` on the branch `letterboxd`; only movies that are in Sealed (`films.json`, made by `tools/site.py`). The app fetches that file on opening. Stars given in Sealed win. The feed holds only the latest entries; what came over stays. Check in the daily round: `gh run list --workflow letterboxd.yml` must show success. Never open Letterboxd profile pages, only the feed. Checked by `tools/lb.js`. A new movie needs its `lbs` in `films/scores.json` to be matched (otherwise name and year).
+
+## iPad and computer, and pictures for Stories (since January 2, 2027)
+The wide pages live in `wide/src` and are put into every build by `tools/wide.py` (only while `tools/wide.on` exists); a phone loads none of them. A change to a page's own script can break a text in `wide/src/*.rep.json`: the build stops and names it. `tools/widetest.js` checks five window sizes. A new movie works at once; for a sharp picture on large screens run `python3 wide/hd.py films SLUG`, `python3 wide/ratings-posters.py` and `python3 wide/out-home/mkhd.py`, and look at its page in `pc` and `ipad`.
+Story pictures: `home/stories` and `home/stories.json`. A new movie needs its own scene and ticket (STORY-PICTURE-MANUAL.md in the memory repository); until then it simply has none.

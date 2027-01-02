@@ -1,0 +1,18 @@
+[
+[
+"padding: 0 24px 32px\\\">\\n    <h1",
+"padding: 0 24px 32px\\\"><div class=\\\"wl\\\" style=\\\"display:contents\\\"><h1"
+],
+[
+"<h2 style=\\\"margin: 32px 0 12px;",
+"<\\u002Fdiv><div class=\\\"wr\\\" style=\\\"display:contents\\\"><div class=\\\"wh\\\" style=\\\"display:contents\\\"><h2 style=\\\"margin: 32px 0 12px;"
+],
+[
+"<\\u002Fsc-for>\\n    <\\u002Fdiv>\\n    <sc-for list=\\\"{{ rows }}\\\"",
+"<\\u002Fsc-for>\\n    <\\u002Fdiv><\\u002Fdiv><div class=\\\"wg\\\" style=\\\"display:contents\\\"><sc-for list=\\\"{{ rows }}\\\""
+],
+[
+"<\\u002Fa>\\n    <\\u002Fsc-for>\\n  <\\u002Fdiv>\\n<\\u002Fdiv>\\n<\\u002Fx-dc>",
+"<\\u002Fa>\\n    <\\u002Fsc-for><\\u002Fdiv><\\u002Fdiv>\\n  <\\u002Fdiv>\\n<\\u002Fdiv>\\n<\\u002Fx-dc>"
+]
+]

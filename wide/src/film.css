@@ -1,0 +1,140 @@
+/* A movie on iPad and PC. --pw picture, --rw the side with the words; both are set by film.js */
+@media (min-width:700px){
+#scr.wL,#scr.wM{--m:48px;--ml:40px;--th:1.3;--tk:clamp(338px,26vw,376px);width:100%;height:100vh;height:100dvh}
+.wM#scr{--m:32px;--ml:32px;--th:1.32}
+#scr.wL,#scr.wL *,#scr.wM,#scr.wM *{touch-action:pan-y}
+.wL .flow,.wM .flow{display:block;height:auto!important;min-height:100%!important;margin:0!important;position:relative}
+.wL .flow{display:flex;align-items:stretch}
+.wL .wpi{flex:none;width:var(--pw);height:100vh;height:100dvh;position:sticky;top:0;overflow:hidden;z-index:2}
+.wM .wpi{position:relative;width:100%;height:var(--ph);overflow:hidden}
+.wde{position:relative;flex:1;min-width:0;z-index:3}
+.wde>*{position:relative}
+/* one pattern from the first word to the last */
+.wL .flow>.tx,.wM .flow>.tx{display:block;visibility:visible!important;top:0!important;bottom:0!important;height:auto!important;left:0;right:0;transform:none!important;-webkit-mask-image:none;mask-image:none;z-index:0}
+.wM .flow>.tx{top:calc(var(--ph) - 130px)!important;-webkit-mask-image:linear-gradient(transparent,#000 150px);mask-image:linear-gradient(transparent,#000 150px)}
+.wL .car .pat,.wM .car .pat{display:none}
+/* the picture */
+.wpi .pin:not(.up),.wpi .pin.up{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0}
+.wpi .pin:not(.up){visibility:visible!important}
+.wpi .shot{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.wpi .shot .im{left:var(--ix)!important;top:var(--iy)!important;width:var(--iw)!important;height:var(--ih)!important;transform:none!important}.wpi .shot .im:before{display:none}
+.wpi .sd{height:120px;opacity:.8}
+.wpi .fd{transform:none!important;top:auto!important;bottom:-2px!important;height:50%!important;background:linear-gradient(var(--bg),var(--bg)) 0 100%/100% 44% no-repeat}.wpi .fd:before{height:56.5%;background:var(--fade)}
+.wL.own .wpi .fd{display:none}.wL.clr .wpi .fd{height:44%!important;background-size:100% 32%}.wL.clr .wpi .fd:before{height:68.5%}
+.wM .wpi .fd{height:66%!important;background-size:100% 12%}.wM .wpi .fd:before{height:88.5%}
+.wpi .pin.up{z-index:4;pointer-events:none}.wpi .hw{display:none}
+.wpi .tp{position:absolute;inset:0 0 auto;height:0}.wpi .tp>*{top:26px;width:48px;height:48px;margin:0}.wpi .tp .bk{left:calc(var(--m) - 15px)}.wM .wpi .tp .wl{right:calc(var(--m) - 14px)}.wL .wpi .tp .bk{left:33px}.wL .wpi .tp .wl{right:22px}
+.wL .wpi .tp button,.wM .wpi .tp button{color:var(--ti)}
+/* the movie's own lettering on it */
+.wL .lg,.wM .lg{transform:none!important;opacity:1!important;top:auto!important}
+.wL .lg{left:48px;right:48px;bottom:44px;min-height:120px;display:flex;align-items:center;justify-content:center}
+.wL.own .lg{display:none}
+.wL .lg img,.wM .lg img{width:var(--lgw)!important;height:auto!important}
+.wL .lg .ty,.wM .lg .ty{width:100%}
+/* head of the words: who made it, number and main awards */
+.whe .by,.whe .me,.whe .lg,.whe .po{position:relative;inset:auto!important;transform:none!important;opacity:1!important;width:auto;height:auto;text-align:left;visibility:visible!important}
+.whe .by{font-size:14px!important;line-height:20px;letter-spacing:.16em!important;white-space:normal;text-wrap:balance}.whe .me{font-size:14px!important;line-height:20px;letter-spacing:.02em;white-space:normal;margin-top:4px}
+.wL .whe{padding:40px var(--m) 0 var(--ml)}
+.whe .po .hr{display:none}
+#scr.at .whe .po,#scr.at .whe .po *{pointer-events:auto!important}
+.whe .po>a{--n:288px;--k:28px;position:relative!important;inset:auto!important;height:auto!important;width:100%;display:grid!important;text-align:left;justify-content:start!important;align-items:start!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"n l" "n s" "n k";gap:0 clamp(28px,2.6vw,44px)!important;border-radius:6px}
+.wL .whe .po>a{border-top:1px solid var(--li);border-radius:0;margin-top:20px;padding:32px 0 0!important;min-height:272px}
+.whe .po>a>div:first-child{display:contents!important}
+.whe .po>a>div:first-child>div:nth-child(1){grid-area:n;font-size:var(--n)!important;line-height:.72!important;height:auto!important;letter-spacing:-.045em!important;margin:0 0 0 -.03em!important;padding:0 .03em 0 0}
+.whe .po>a>div:first-child>div:nth-child(2){grid-area:l;font-size:calc(var(--k)*1.3)!important;line-height:1.05!important;margin:0!important;white-space:normal!important}
+.whe .po>a>div:first-child>div:nth-child(3){grid-area:s;font-size:16px!important;line-height:22px!important;margin:4px 0 12px}
+.whe .po>a>div:last-child{grid-area:k;overflow:visible!important}
+.whe .po>a>div:last-child>div{font-size:var(--k)!important;line-height:1.2!important;padding:calc(var(--k)*.1) 0;white-space:normal!important;flex-wrap:wrap;gap:0 10px!important}
+.whe .po>a>div:last-child>div>span{font-size:var(--k)!important;line-height:1.2!important;overflow:visible!important}.whe .po>a>div:last-child>div>span+span{font-size:calc(var(--k)*.74)!important}
+/* upright iPad: the lettering at the left, the number at the right, both on the foot of the picture */
+.wM .whe{margin-top:-236px;min-height:236px;padding:0 var(--m) 0 var(--ml);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto;grid-template-areas:"lg po" "by po" "me po";gap:0 32px;align-items:end}
+.wM .whe .lg{grid-area:lg;margin:0 0 14px}.wM .whe .lg img{margin:0}.wM .whe .by{grid-area:by}.wM .whe .me{grid-area:me}.wM .whe .po{grid-area:po;align-self:end}
+.wM .whe .po>a{--n:190px;--k:20px;gap:0 20px!important;padding:0!important}.wM .whe .po>a>div:first-child>div:nth-child(3){font-size:15px!important;line-height:20px!important;margin:2px 0 6px}
+/* details */
+.sg a:focus-visible,.sg button:focus-visible{outline-offset:-7px!important;outline-width:2px!important}
+.wL .de,.wM .de{height:auto!important;width:100%;margin:0;transform:none!important;position:relative!important;top:0!important}
+.wL .de .car,.wM .de .car{background:none!important;width:100%}
+.wL .de .car>section,.wM .de .car>section{width:100%!important;background:none!important}
+#scr.wL .car .bd,#scr.wM .car .bd{padding:0 var(--m) 0 var(--ml)!important;display:grid;align-content:start}
+#scr .car .go{max-width:100%}
+/* story, ticket, trophies */
+#scr.wL #story .bd{padding-top:44px!important;grid-template-columns:minmax(0,1fr) var(--tk);grid-template-rows:auto 1fr auto;gap:0 40px;grid-template-areas:"ge tk" "st tk" "sh sh"}
+#scr.wM #story .bd{padding-top:36px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px;grid-template-areas:"ge ge" "st st" "tk sh"}
+.wL #story .ge,.wM #story .ge{grid-area:ge;justify-content:flex-start;font-size:22px;line-height:28px;height:auto;min-height:28px;align-items:flex-start;margin-bottom:12px}.wL #story .ge i:last-child,.wM #story .ge i:last-child{display:none}
+.wL #story .st,.wM #story .st{grid-area:st;text-align:left;font-size:clamp(22px,1.8vw,27px);line-height:1.3;margin:0;text-wrap:pretty;max-width:36ch}
+.wM #story .st{font-size:25px;line-height:33px;max-width:none;text-wrap:balance;margin-bottom:28px}
+.wL #story .big3,.wM #story .big3{grid-area:tk;align-self:start}
+.wL .shf,.wM .shf{grid-area:sh}
+.wL .shf{margin:40px calc(-1*var(--m)) 0 calc(-1*var(--ml));padding:0 calc(var(--m) - 12px) 0 calc(var(--ml) - 12px)}
+.wM .shf{margin:0 calc(-1*var(--m)) 0 -16px;padding:0 calc(var(--m) - 8px) 0 8px;align-self:end}
+.wL .shf .tr,.wM .shf .tr{height:calc(132px*var(--th))}.wL .shf:before,.wM .shf:before{top:calc(132px*var(--th))}
+.wL .shf .tr i,.wM .shf .tr i{--h:calc(104px*var(--th))}.wL .shf .t-os,.wM .shf .t-os{--h:calc(116px*var(--th))!important}.wL .shf .t-ba,.wM .shf .t-ba{--h:calc(96px*var(--th))!important}
+.wL .shf b{font-size:34px;line-height:36px;height:36px}.wL .shf b.dt{font-size:24px}.wL .shf .nm2{font-size:16px}
+/* one or two awards: the number as tall as the awards and the ticket beside it */
+#scr.wL.few .whe .po>a{--n:520px;--k:29px;grid-template-columns:minmax(0,1fr) var(--tk);gap:0 40px!important;min-height:0}
+#scr.wL.few .de,#scr.wL.few .de .car,#scr.wL.few #story{pointer-events:none}:where(#scr.wL.few .car>section:not(#story)){pointer-events:auto}#scr.wL.few #story .bd>*{pointer-events:auto}
+#scr.wL.few #story .bd{margin-top:calc(-1*var(--up3));padding-top:0!important;grid-template-rows:minmax(var(--up3),auto) auto auto auto;grid-template-areas:". tk" "ge ge" "st st" "sh sh"}
+#scr.wL.few #story .ge{margin-top:36px;margin-bottom:8px}#scr.wL.few #story .st{max-width:64ch;text-wrap:balance}#scr.wL.few .shf{margin-top:32px}
+/* my own page in the diary */
+#scr.wL #you .bd,#scr.wM #you .bd{padding-top:88px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+#scr.wM #you .bd{gap:28px 32px}
+.wL .dia{display:block}.wL .dpo{display:none}.wM .dia{grid-template-columns:128px 1fr}
+.wL .dia .vd{font-size:clamp(44px,4vw,60px);line-height:1;min-height:2em}
+.wL #you .dia .stars>span,#scr.wL #you .dia .stars>span{width:48px;height:52px}.wL .dia .stars svg{width:42px;height:42px;left:3px;top:5px}.wL .dia .stars button{width:24px;height:52px}.wL .dia .stars button:nth-of-type(2){left:24px!important}
+.wL .dia .l{font-size:16px}
+#scr #you .rv{margin-top:0;grid-column:2;grid-row:1;align-self:stretch}#scr #you .dac{margin-top:0;grid-column:1;grid-row:2}#scr #you .stb{margin-top:0;grid-column:2;grid-row:2;height:52px}
+#scr #you .rv textarea{min-height:168px;font-size:23px;line-height:31px}
+/* the statue, as tall as the window, its film strip from edge to edge; number and ticket at its side */
+#scr.wL #oscars,#scr.wM #oscars{--oh:min(calc(var(--rw)*.86),690px);--g:calc(var(--oh)/340);--ol:calc(var(--rw)*.085)}#scr.wL .de .car>#oscars,#scr.wM .de .car>#oscars{margin-top:32px!important}
+.wL #oscars .osc,.wM #oscars .osc{--h:var(--oh)!important;left:var(--ol)!important;top:calc(var(--rw)*1.03 - var(--oh))!important}
+.wL #oscars .pic.pic,.wM #oscars .pic.pic{height:calc(var(--rw)*1.16)!important;background-size:100% auto!important;background-position:0 0!important;-webkit-mask-image:linear-gradient(transparent,#000 120px,#000 70%,transparent)!important;mask-image:linear-gradient(transparent,#000 120px,#000 70%,transparent)!important}#scr.wL .de .car>#oscars,#scr.wM .de .car>#oscars{overflow:visible!important}
+#scr.wL #oscars .bd,#scr.wM #oscars .bd{padding-top:calc(var(--rw)*.3)!important;min-height:calc(var(--rw)*1.07)!important;justify-items:end}
+#scr #oscars .bd:before{width:100%;height:calc(var(--rw)*1.2);top:0;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent);background-size:calc(309*var(--g)) calc(540*var(--g)),var(--rw) auto;background-position:calc(var(--ol) - 100*var(--g)) calc(var(--rw)*1.03 - var(--oh) - 100*var(--g)),0 0}
+#scr #oscars .hd3{height:auto;padding:0 0 32px;width:auto}
+#scr #oscars .big{font-size:250px;line-height:190px;margin:0 2px 14px 0}#scr #oscars .hd3 h2.w{font-size:42px;line-height:42px}
+#scr #oscars .big3,#scr #oscars .sm{width:clamp(330px,calc(var(--rw)*.5),420px)}
+#scr #oscars .sg:first-child{padding-top:24px}
+#scr .car .sm{margin-top:20px;font-size:14px}
+/* cast, like the end of a movie */
+#scr.wL #cast .bd,#scr.wM #cast .bd{padding-top:88px!important}
+#scr #cast h2{font-size:52px;line-height:54px;margin-bottom:28px}
+.wL #cast .ca3,.wM #cast .ca3{margin:0;gap:12px 32px}
+.wL #cast .ca3 li,.wM #cast .ca3 li{grid-template-columns:1fr 1.1fr}
+.wL #cast .ca3 b.w,.wM #cast .ca3 b.w{font-size:23px;line-height:28px}.wL #cast .ca3 span,.wM #cast .ca3 span{font-size:16px}
+#scr #cast .ph{height:calc(var(--rw)*.84);margin:40px calc(-1*var(--m)) 0 calc(-1*var(--ml));padding:0 var(--m) 24px var(--ml);background-position:50% 40%!important}
+/* a long ticket: the cast begins beside it, under the statue */
+#scr.sde .de .car>#cast{margin-top:calc(-1*var(--ov))!important}#scr.sde #cast{pointer-events:none;z-index:2}#scr.sde #cast button{pointer-events:auto}#scr.sde #cast h2,#scr.sde #cast .ca3{width:var(--lf);max-width:none}#scr.sde #cast .ca3{display:block!important;columns:1!important}#scr.sde #cast .ca3 li{display:grid;padding:5px 0;gap:14px}#scr.sde #cast .bd{padding-top:0!important}#scr.sde #cast .ph{margin-top:var(--up2)!important}#scr.sde #cast h2{font-size:44px;line-height:46px;margin-bottom:20px}#scr.sde #cast .ca3 b.w{font-size:21px;line-height:26px}#scr.sde #cast .ca3 span{font-size:15px}
+#scr.sde.nar #cast .ca3 li{display:block;text-align:center;padding:5px 0 6px}#scr.sde.nar #cast .ca3 li>*{display:block;text-align:center;transform:none}#scr.sde.nar #cast .ca3 li{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:0!important;padding:6px 0 8px}#scr.sde.nar #cast .ca3 span{line-height:18px}
+#scr.nop #cast .ph{height:120px;background:none!important}#scr.nop #cast .ph:before{display:none}
+#scr.noc #cast .bd{padding-top:0!important}#scr.noc #cast .ph{margin-top:0}
+#scr #cast .go{display:flex;font-size:22px}
+/* an award's nominations: rises at the side of the words, the picture stays */
+.ov .xx,.phv .x{width:48px!important;height:48px!important;right:20px!important;top:20px!important}
+.ov:not(.phv) .sh3{max-height:calc(100% - 72px)}
+.ov .sr{padding:0 32px 48px}
+.ov .pp:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,50%,392px);gap:0 32px;align-items:start;padding-top:72px}
+.ov .ph3{margin:0!important;padding:0!important;height:auto!important;background:none!important;display:block!important}.ov .ph3 .tr{--h:auto;width:auto!important;justify-content:flex-start!important;margin:0 0 28px!important;height:auto!important;padding-left:24px}.ov .ph3 .tr i{--h:300px!important}.ov .ph3 .t-ba{--h:236px!important}
+.ov .n3{font-size:112px!important;line-height:88px!important}.ov .ph3 h2{font-size:38px;line-height:40px}.ov .ph3>div{padding:0}.ov .ph3 p{font-size:16px}
+.ov .pp .big3{margin-top:0}.ov .ph3 .cd3{white-space:nowrap}
+.ov:focus-visible,.ov .x:focus-visible,.ov .xx:focus-visible{outline-offset:-4px}
+/* the picture for a story: upright and large */
+.phv .x{background:none!important;color:var(--cr)!important}
+.phv .sh3{gap:24px;padding:32px!important}.phv .phw{height:min(1000px,calc(100vh - 190px))!important}.phv .phg{width:360px}
+/* sharp pictures, laid over the packed ones when they are ready */
+.hdp{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}#cast .ph{isolation:isolate}#cast .ph .hdp{z-index:-1;object-fit:cover;object-position:50% 40%}
+.hdo #scr #oscars .osc{background-image:url(hd/statue.webp)}
+.hdb #scr #oscars .bd:before{background-image:url(hd/glow.webp),url(hd/strip.webp)}.hdb #scr #oscars .pic.pic{background-image:url(hd/beams.webp)!important}
+.hds .shf .t-os{background-image:url(hd/d-os.webp)}.hdt .ph3 .t-os,.hdt .fly.t-os{background:url(hd/t-os.webp) center/contain no-repeat}.hds .shf .t-gg{background-image:url(hd/d-gg.webp)}.hdt .ph3 .t-gg,.hdt .fly.t-gg{background:url(hd/t-gg.webp) center/contain no-repeat}.hds .shf .t-cc{background-image:url(hd/d-cc.webp)}.hdt .ph3 .t-cc,.hdt .fly.t-cc{background:url(hd/t-cc.webp) center/contain no-repeat}.hds .shf .t-ba{background-image:url(hd/d-ba.webp)}.hdt .ph3 .t-ba,.hdt .fly.t-ba{background:url(hd/t-ba.webp) center/contain no-repeat}.hds .shf .t-ac{background-image:url(hd/d-ac.webp)}.hdt .ph3 .t-ac,.hdt .fly.t-ac{background:url(hd/t-ac.webp) center/contain no-repeat}
+}
+@media (min-width:1024px){
+.ov .sh3{left:var(--opw,45vw)!important}
+.ov .xx,.phv .x{right:36px!important}
+.ov .sr{padding:0 48px 48px 40px}
+.phv .sh3{display:grid!important;grid-template-columns:auto 220px;grid-template-rows:1fr auto auto 1fr;gap:16px 40px;justify-content:center;align-content:center;justify-items:stretch}
+.phv .phw{grid-column:1;grid-row:1/-1;height:min(1000px,calc(100vh - 96px))!important}.phv .phg{grid-column:2;grid-row:2;width:220px}.phv .phn{grid-column:2;grid-row:3;text-align:left;margin:0}
+}
+@media (min-width:1024px) and (max-width:1299px){.wL #story .ge{font-size:19px;line-height:26px;gap:8px}}
+@media (min-width:1300px){.wL #cast .ca3:not(.cc){display:block;columns:2;column-gap:32px}.wL #cast .ca3:not(.cc) li{break-inside:avoid;padding:6px 0}}
+@media (min-width:700px) and (hover:hover){
+.shf button:not(:disabled) .tr i{transition:transform .35s cubic-bezier(.22,1,.36,1)}.shf button:not(:disabled):hover .tr i{transform:translateY(-8px)}
+}

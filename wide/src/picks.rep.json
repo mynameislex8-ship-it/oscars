@@ -1,0 +1,34 @@
+[
+[
+"const hall=()=>{let k=0",
+"const hall=()=>{if(window.wideHall&&innerWidth>=700)return wideHall();let k=0"
+],
+[
+"pair(c,i,i<2||L.length%2&&!k)",
+"pair(c,i,window.wideWd?wideWd(i,L,k):i<2||L.length%2&&!k)"
+],
+[
+"card(c,i,i<2||L.length%2&&!k)",
+"card(c,i,window.wideWd?wideWd(i,L,k):i<2||L.length%2&&!k)"
+],
+[
+"if(y<90)sh.scrollTop-=Math.min(12,(90-y)/5)",
+"const wt=window.wideTop?wideTop():0;if(y<90+wt)sh.scrollTop-=Math.min(12,(90+wt-y)/5)"
+],
+[
+"y0:y,y,s0:sh.scrollTop,",
+"y0:y,y,s0:window.wideScr?wideScr():sh.scrollTop,"
+],
+[
+"dg.y-dg.y0+sh.scrollTop-dg.s0",
+"dg.y-dg.y0+(window.wideScr?wideScr():sh.scrollTop)-dg.s0"
+],
+[
+"sh.classList.toggle('ro',F);tray.classList",
+"window.wideEdit&&wideEdit(c);sh.classList.toggle('ro',F);tray.classList"
+],
+[
+"if(y<110)sh.scrollTop-=9;else if(y>tk.r.height-190&&y<tk.r.height-120)sh.scrollTop+=9",
+"if(window.wideTop&&wideTop()){const t=wideTop();if(y>t&&y<t+70)sh.scrollTop-=9;else if(y>tk.r.height-80&&y<tk.r.height)sh.scrollTop+=9}else if(y<110)sh.scrollTop-=9;else if(y>tk.r.height-190&&y<tk.r.height-120)sh.scrollTop+=9"
+]
+]

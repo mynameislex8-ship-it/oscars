@@ -1,0 +1,54 @@
+/* My ratings on iPad and PC: one long box under the whole window, above it front and back of the tape and the letter */
+@media (min-width:700px){
+.pg7 .ptn{-webkit-mask:linear-gradient(#000,#000 52%,transparent 74%);mask:linear-gradient(#000,#000 52%,transparent 74%)}
+.pg7 .t7{left:var(--nx,32px);top:36px;font-size:44px;line-height:48px}
+.pg7 .c7n{right:var(--cr,32px);top:44px;font-size:18px;line-height:36px;font-variant-numeric:tabular-nums}
+.pg7 .in7{background:url(img/r-inside.webp) 0 0/800px 100% repeat-x!important}
+.pg7 .rk{right:0;touch-action:pan-x}.pg7 .rk.fits{touch-action:none}
+.pg7 .rk button,.pg7 .rk button>img{height:var(--th)}.pg7 .rk button{transform-origin:0 54%;border-radius:3px 3px 0 0}
+.pg7 .rk button.fa7{border-radius:2px 5px 0 0;box-shadow:-4px 3px 12px rgba(0,0,0,.5)}.pg7 .rk button.fa7:after{display:none}.pg7 .rk button.fa7.ln{transform:none}
+.pg7 .gp7{top:30px;height:var(--th)}
+.pg7 .cd7{width:var(--tw);height:var(--th)}.pg7 .cd7 img{top:7px;width:var(--tw);height:var(--tw)}.pg7 .cd7 b{top:calc(7px + var(--tw)/2 - 16px);font-size:27px;line-height:32px}
+.ce7{position:absolute;top:24px;height:var(--th);background:url(img/r-index.webp) 0 0/420px auto;border-radius:0 7px 0 0;box-shadow:-2px 1px 5px rgba(0,0,0,.45),inset -1px 0 0 rgba(255,250,236,.5)}
+.ce7 img{position:absolute}
+/* the long front */
+.pg7 .fr7{width:auto;right:0;bottom:var(--nh);height:var(--fh);background:url(img/r-front.webp) 0 0/1200px 170px repeat-x!important}
+.pg7 .fr7:after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(rgba(181,127,67,0),#b57f43)}
+.pg7 .ink{left:var(--nx);top:calc(50% - 32px);font-size:50px;line-height:46px}.pg7 .ink small{font-size:19px;line-height:26px}
+.ho7,.tr7{position:absolute;display:block}.ho7{width:136px;height:52px;left:calc(50% - 68px);top:calc(50% - 22px);background:url(img/r-hole.webp) 0 0/100% 100%}
+.tr7{width:62px;height:94px;top:0;background:url(img/r-strip.webp) 0 0/100% 100%}.tr7.a{right:17%}.tr7.b{display:none}.tr7.c{display:none}
+/* room around the front, or the browser cuts the heart that sticks out at the top (the phone page has this fault too) */
+.pg7 .f7{--e:calc(var(--z)*18px);box-sizing:border-box;left:calc(var(--e)*-1);top:calc(var(--e)*-1);width:calc(100% + var(--e)*2);height:calc(100% + var(--e)*2);border:var(--e) solid rgba(0,0,0,.004)}
+/* the back of the box */
+.bk7{position:absolute;left:0;top:0;z-index:10;cursor:pointer;color:var(--bi);background:var(--bg);border-radius:5px 2px 2px 5px;overflow:hidden;box-shadow:0 22px 34px -12px rgba(10,3,6,.55),0 4px 10px rgba(10,3,6,.3);will-change:transform}
+.bk7:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 8px 0 7px -6px rgba(0,0,0,.45),inset -7px 0 7px -6px rgba(255,255,255,.3),inset 0 -5px 6px -5px rgba(0,0,0,.4);background:linear-gradient(248deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.10) 48%,rgba(255,255,255,.01) 56%,rgba(255,255,255,0) 64%)}
+.pt7{position:absolute;inset:0;opacity:.07}
+.st8{position:absolute;left:0;right:0;top:0;height:54%;background:0 50%/cover;background-position:50% 40%}
+.tx7{position:absolute;left:calc(var(--z)*9px);right:calc(var(--z)*9px);top:calc(54% + var(--z)*7px);bottom:calc(var(--z)*9px);display:flex;flex-direction:column;justify-content:space-between;gap:8px;overflow:hidden}
+.bk7.nos7 .st8{display:none}.bk7.nos7 .tx7{top:calc(var(--z)*13px)}
+.ds7{display:block;font-family:'Instrument Serif',serif;text-wrap:pretty}
+.mt7{display:flex;flex-wrap:wrap;gap:4px 18px;font:500 16px/22px Jost,sans-serif;opacity:.94}.mt7>span{display:flex;gap:8px;align-items:flex-start}.mt7 svg{width:20px;height:20px;margin-top:1px;flex:none;fill:none;stroke:currentColor;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}
+.bk7 .wr{position:absolute;inset:0;background-size:100% 100%;transform:scaleX(-1)}
+.pg7 .fc .po img{width:100%}
+/* the letter */
+.pg7 .nt7.wd{left:var(--nx);background:none;border-image:url(img/r-letter.webp) 36 44 96 30 fill/18px 22px 48px 15px/0 stretch;cursor:pointer;transform:rotate(-1.400deg)}
+.pg7 .nt7.wd:before{width:104px;height:30px;top:-12px;left:calc(50% - 60px)}
+.pg7 .nt7.wd b{line-height:1.0;letter-spacing:-.04em;overflow-wrap:normal}.pg7 .nt7.wd i{margin-top:0}
+.pg7 .no7{border-image:url(img/r-letter.webp) 36 44 96 30 fill/18px 22px 48px 15px/0 stretch;background:none!important}
+.pg7 a.tp7:focus-visible{outline:3px solid currentColor;outline-offset:10px;border-radius:6px}
+}
+@media (min-width:700px) and (max-width:1023.9px){
+.pg7 .nt7.wd{padding:22px 40px 34px 30px;display:flex;align-items:center;gap:36px;min-width:280px}.pg7 .nt7.wd b{flex:0 1 auto}.pg7 .nt7.rv7 b{max-width:44%}.pg7 .nt7.wd i{flex:1;min-width:0}
+.pg7 .no7{left:64px;right:64px;top:calc(var(--rt)*.5 - 220px);padding:60px 60px 84px}.pg7 .no7 h2{font-size:clamp(100px,16.4vw,150px);line-height:.88;margin-bottom:22px;letter-spacing:-.04em}.pg7 .no7 p{font-size:21px;line-height:31px;margin-bottom:26px}.pg7 .no7 a{font-size:20px}
+}
+@media (min-width:1024px){
+nav{background:none!important;color:var(--n7,#2b0a10)!important;border-right-color:transparent!important;box-shadow:none!important;transition:color .3s .3s;z-index:30!important}
+nav a.onb{color:#fff1d6!important}
+.pg7:before{content:"";position:absolute;left:101px;top:0;width:3px;height:calc(var(--rt) - 3px);background:currentColor;z-index:7}
+.pg7 .rk{left:104px}
+.pg7 .fr7{left:0;bottom:0}.pg7 .fr7:after{display:none}
+.tr7.b{display:block;right:3.500%;top:-2px;transform:scaleX(-1)}.tr7.c{display:block;left:36%}.tr7.a{right:24%}
+.pg7 .nt7.wd{max-width:none;padding:44px 40px 62px 38px}.pg7 .nt7.wd i{margin-top:18px}
+.pg7 .no7{left:max(352px,calc(104px + (100% - 104px)*.5 - 375px));right:auto;width:min(750px,calc(100% - 400px));top:calc(var(--rt)*.5 - 218px);padding:44px 64px 66px;transform:rotate(-1.200deg)}.pg7 .no7 h2{font-size:min(140px,calc(var(--rt)*.222),calc((100vw - 544px)*.2));line-height:.88;letter-spacing:-.05em;margin-bottom:24px}.pg7 .no7 p{font-size:22px;line-height:32px;max-width:600px;margin-bottom:20px}.pg7 .no7 a{font-size:20px}
+}
+@media (min-width:700px) and (hover:hover){.pg7 .rk button:hover{transform:translateY(-14px)}.pg7 .nt7.wd b,.bk7{transition:none}}

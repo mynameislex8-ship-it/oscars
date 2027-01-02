@@ -1,0 +1,94 @@
+/* Movies on iPad and PC. One coloured sheet is one window: the giant name, the cut-paper drawing at the right, the tapes across the whole width on the next sheet.
+   --sh: height of a sheet, --cw: its width, --th: height of its tapes, --u: one drawing unit. Each sheet says where its own drawing stands (--z size, --rx from the right, --ty from the top) */
+@media (min-width:700px){
+#app{--pm:32px;--cw:100vw;--sh:max(620px,calc(100vh - 100px));--u:min(calc(var(--cw)/820),calc(var(--sh)/1000));--l2:.41}
+.wall{overflow:hidden}
+.fdw{position:relative;z-index:4;padding:16px var(--pm) 0}
+.fd{height:56px}.fd input{font-size:20px}.fd svg{width:24px;height:24px}.fd button{width:48px;height:48px}
+.ai{height:var(--sh);padding:0;--th:clamp(calc(var(--sh)*var(--lo,.4)),calc((var(--cw) - var(--pm)*2 - var(--c)*1px)/var(--q)),calc(var(--sh)*.43))}
+#g>.ai:first-child{height:calc(var(--sh) - 72px);--up0:72px}
+.sg{position:absolute;z-index:1;left:0;top:32px;pointer-events:none}
+.sg h2{margin:0 var(--pm);font-size:var(--fs)!important;--fs:min(calc(var(--sh)*var(--fh,.24)),calc((var(--sh) - var(--up0,0px) - var(--th) - 98px)/.86/var(--ln,1)),calc(var(--cw)*var(--fw,.9)/var(--e,3)))}
+.sg span{left:calc(var(--pm) + 4px);top:calc(100% + 16px);font-size:18px;line-height:24px}
+.pz,.pz.no{position:absolute;inset:0;height:auto}
+.pz svg{left:auto;right:calc(var(--u)*var(--rx,0));top:calc(var(--u)*var(--ty,0));width:calc(var(--u)*390*var(--z,2.4));height:calc(var(--u)*330*var(--z,2.4))}
+.pz .wd{display:inline!important}.pz .ph{display:none}
+.un{position:absolute;left:0;right:0;bottom:0}
+.rw{height:calc(var(--th) + 32px);padding:32px var(--pm) 0;scroll-padding:0 var(--pm);touch-action:pan-x pan-y}
+.rw.dr1{cursor:grabbing;user-select:none;-webkit-user-select:none}.rw.dr1 .tp{pointer-events:none}
+.tp{width:calc(var(--th)*var(--w)/440)!important;height:var(--th)}.tp img{height:100%;-webkit-user-drag:none}
+.tp:focus-visible{outline-offset:0;border-radius:2px;transform:translateY(-12px)}
+/* the sheets */
+[data-t="Most expected"],[data-t="Thriller and horror"],[data-t="Sci-fi and epic"],.ai.non{--ln:2}
+[data-t="Most expected"],[data-t=Found]{--e:3.3;--fw:.6;--z:2.6;--rx:-120;--ty:150}
+[data-t=Found]{--e:2.5;--fw:.76;--z:3.6;--rx:-222}
+/* few tapes found: the one everybody looks for stands on the sheet beside them */
+[data-t=Found] .pz svg{top:auto;bottom:calc(var(--u)*-117*var(--z))}.ai.non{--e:4.7;--fw:.72}.sg span{white-space:nowrap}
+[data-t=Drama]{--e:2.5;--z:2.6;--rx:-10;--ty:300}
+[data-t=Comedy]{--e:3.1;--z:2.6;--rx:-40;--ty:270}
+[data-t="Thriller and horror"]{--e:3.9;--rx:0;--z:2.1}[data-t="Thriller and horror"] .pz svg{top:auto;bottom:calc(var(--u)*20*var(--z))}
+[data-t="Sci-fi and epic"]{--e:3.02;--fw:.66;--z:2.4;--rx:-142;--ty:338}[data-t="Sci-fi and epic"] .pz g>path:last-child{transform:translate(96px,-112px)}
+[data-t=Animated]{--e:3.56;--z:2.2;--rx:-16;--ty:270}
+[data-t=Documentary]{--e:5.05;--z:2.4;--rx:-10;--ty:210}
+[data-t=Shorts]{--e:2.66;--z:2.9;--rx:-20;--ty:250}
+.fl{padding:32px var(--pm) 120px;font:800 32px/36px Fr,serif;letter-spacing:-.02em}
+/* the tape in the hand */
+.pl .x{right:calc(var(--pm) - 15px);width:48px;height:48px;top:24px}.pl .x svg{width:28px;height:28px}
+.inf{left:var(--pm);right:var(--pm);bottom:calc(32px + 80px + 28px)}
+.inf h2{font-weight:800;letter-spacing:-.035em;line-height:.94}
+.inf .mt{margin-top:16px;gap:4px 24px;font-size:18px;line-height:26px}.ci{width:22px;height:22px;vertical-align:-5px;margin-right:8px}
+.inf .ds{margin-top:16px;font-size:19px;line-height:29px;max-width:62ch;display:block;overflow:visible}
+.tkt{left:var(--pm);right:var(--pm);bottom:32px;height:80px}.tkt a{height:80px;font-size:21px;line-height:80px}
+.dim{background:rgba(15,8,6,.955)}
+.gt{font-size:calc(var(--h)*.075)}
+/* only the box itself opens the movie, not the dark beside it */
+.sl.me .bx0{pointer-events:none}.sl.me .bx{pointer-events:auto}
+.pl.in,.pl .x{cursor:default}.sl.me .bx,.pl .x{cursor:pointer}.pl.mv,.pl.mv *{cursor:grabbing!important}
+.sheet{padding-left:var(--pm);padding-right:var(--pm)}
+}
+/* the big iPad upright: the rail is there, the sheet is built like on the smaller one */
+@media (min-width:1024px){
+#app{--pm:48px;--cw:calc(100vw - var(--rail));--sh:max(560px,calc(100vh - 44px))}
+.fl{padding:52px var(--pm) 40px}.sheet{left:var(--rail)}.sg{top:52px}
+}
+/* wider than high: everything beside each other */
+@media (min-width:700px) and (min-aspect-ratio:11/10){
+#app{--u:calc(var(--sh)/852);--l2:.5}
+.fdw{position:absolute;right:0;top:0;width:calc(400px + var(--pm));padding:16px var(--pm) 0 0;background:none}
+.ai,#g>.ai:first-child{height:var(--sh);--up0:0px;--th:clamp(calc(var(--sh)*var(--lo,.48)),calc((var(--cw) - var(--pm)*2 - var(--c)*1px)/var(--q)),calc(var(--sh)*.53))}
+.sg{top:50px}
+.sg h2{--fs:min(calc(var(--sh)*var(--fh,.3)),calc((var(--sh) - var(--th) - 98px)/.86/var(--ln,1)),calc(var(--cw)*var(--fw,.6)/var(--e,3)))}
+.sg span{top:calc(100% + 12px)}
+[data-t="Most expected"],[data-t=Found]{--fw:.53;--z:2.4;--rx:-10;--ty:62}
+[data-t=Found]{--fw:.45;--z:3.4;--rx:-20}[data-t=Found]:not(.non){--th:clamp(calc(var(--sh)*.5),calc((var(--cw) - var(--pm)*2 - var(--c)*1px)/var(--q)),calc(var(--sh)*.6))!important}.ai.non{--fw:.5}
+[data-t=Drama]{--fw:.4;--z:2.5;--rx:-50;--ty:70}
+[data-t=Comedy]{--z:3;--rx:-60;--ty:170}
+[data-t="Thriller and horror"]{--z:2.35}
+[data-t="Sci-fi and epic"]{--z:2.9;--rx:-120;--ty:205;--fw:.5;--ro:translate(34px,-40px)}[data-t="Sci-fi and epic"] .pz g>path:last-child{transform:var(--ro)}
+[data-t=Animated]{--fw:.5;--z:3;--rx:0;--ty:0}
+/* the three friends each find their own place: one looks over the tapes, one stands or looks, the ball lies on the next sheet */
+[data-t=Animated] .pz{--a:translate(0,8px);--b0:translate(56px,19px);--c0:translate(15px,114px) scale(.933)}
+[data-t=Documentary]{--fw:.68;--z:1.9;--rx:-16;--ty:120}
+[data-t=Shorts]{--fw:.52;--z:2.6;--rx:-20;--ty:88}
+[data-t=Animated] .pz g>g:nth-child(1),[data-t=Animated] .pz g>g:nth-child(5)>:nth-child(-n+2){transform:var(--a)}
+[data-t=Animated] .pz g>g:nth-child(2),[data-t=Animated] .pz g>g:nth-child(4)>:nth-child(-n+2),[data-t=Animated] .pz g>g:nth-child(5)>:nth-child(3),[data-t=Animated] .pz g>g:nth-child(5)>:nth-child(4){transform:var(--b0)}
+[data-t=Animated] .pz g>g:nth-child(3),[data-t=Animated] .pz g>g:nth-child(4)>:nth-child(n+3),[data-t=Animated] .pz g>g:nth-child(5)>:nth-child(n+5){transform:var(--c0);transform-origin:330px 104px}
+}
+@media (min-width:1024px) and (min-aspect-ratio:11/10){
+.pl .x{top:28px}
+.bx0{right:auto;width:calc(var(--cx)*2)}
+.inf{right:auto;bottom:auto;left:var(--dx);width:var(--dw);top:var(--dy)}
+.tkt{right:auto;bottom:auto;left:var(--dx);width:min(var(--dw),480px);top:var(--ky)}
+.inf .mt{margin-top:24px}.inf .ds{margin-top:20px}
+}
+/* wide windows: there is room beside the tapes */
+@media (min-width:700px) and (min-aspect-ratio:3/2){
+[data-t=Drama],[data-t=Shorts],[data-t=Animated],[data-t="Sci-fi and epic"]{--fw:.6}
+[data-t=Shorts]{--ty:50}[data-t="Sci-fi and epic"]{--z:3.4;--rx:-92;--ty:158;--ro:translate(8px,-34px)}
+[data-t=Animated] .pz{--a:translate(22px,13px);--b0:translate(75px,46px)}
+[data-t=Found]:not(.non){--fw:.6}
+[data-t=Documentary]{--fw:.71;--z:2.2;--rx:-26;--ty:4}
+}
+@media (min-width:700px) and (hover:hover){
+.tp:hover{transform:translateY(-12px)}.tp:active{transform:translateY(-6px)}
+}

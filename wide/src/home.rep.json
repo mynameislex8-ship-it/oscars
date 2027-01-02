@@ -1,0 +1,30 @@
+[
+ [
+  "document.fonts.ready.then(()=>go(0));",
+  "Promise.all([document.fonts.ready,innerWidth<700||new Promise(r=>addEventListener('DOMContentLoaded',r))]).then(()=>go(0));"
+ ],
+ [
+  "T=o.inf[1].offsetTop-24-o.inf[0].offsetHeight-24-G.top,c=",
+  "T=innerWidth>1023?innerHeight-2*G.top:o.inf[1].offsetTop-24-o.inf[0].offsetHeight-24-G.top,c="
+ ],
+ [
+  "h=Math.min(480,T/k)",
+  "h=Math.min(innerWidth<700?480:680,T/k)"
+ ],
+ [
+  "GAP=372;",
+  "GAP=innerWidth<700?372:Math.round(innerWidth*1.15);"
+ ],
+ [
+  "Math.abs(mv)>GAP*.28",
+  "Math.abs(mv)>Math.min(GAP*.28,120)"
+ ],
+ [
+  "function place5(){",
+  "function place5(){if(innerWidth>699&&window.place6)return place6();"
+ ],
+ [
+  "y=$('sn').offsetTop+262;",
+  "y=$('sn').offsetTop+(innerWidth<700?262:0);"
+ ]
+]
