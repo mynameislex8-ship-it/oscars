@@ -102,7 +102,7 @@ def sweep(c,back=3.2,rad=1.1):
 def area(loc,to,size,e,col=(1,1,1),sy=None):
     l=bpy.data.lights.new('a','AREA'); l.energy=e; l.size=size; l.color=col; l.shape='RECTANGLE'; l.size_y=sy or size; o=bpy.data.objects.new('a',l); C.objects.link(o); o.location=loc; o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
 def sun(d,e,ang=1.2,col=(1,.95,.86)):
-    l=bpy.data.lights.new('s','SUN'); l.energy=e; l.angle=math.radians(ang); l.color=col; o=bpy.data.objects.new('s',l); C.objects.link(o); o.rotation_euler=Vector(d).to_track_quat('-Z','Y').to_euler()
+    l=bpy.data.lights.new('s','SUN'); l.energy=e; l.angle=math.radians(ang); l.color=col; o=bpy.data.objects.new('s',l); C.objects.link(o); o.rotation_euler=Vector(d).to_track_quat('-Z','Y').to_euler(); return o
 def cam(loc,to,lens=70,fs=None,fo=None,roll=0):
     c=bpy.data.cameras.new('c'); c.lens=lens; c.sensor_fit='VERTICAL'; c.sensor_height=36; o=bpy.data.objects.new('c',c); C.objects.link(o); o.location=loc; o.rotation_euler=((Vector(to)-Vector(loc)).to_track_quat('-Z','Y')@__import__('mathutils').Quaternion((0,0,1),math.radians(roll))).to_euler(); S.camera=o
     if fs: c.dof.use_dof=True; c.dof.aperture_fstop=fs; c.dof.focus_distance=(Vector(fo or to)-Vector(loc)).length
@@ -153,7 +153,7 @@ def cassette(e,out):
             a=k*math.pi/3+.3; o=add(boxm(.024,.02,.036,.004,2),wht,(-.06+.072*math.sin(a),f-.012,z+.072*math.cos(a))); o.rotation_euler=(0,a,0)
     lb=printed('lab','s3/t/label.png','X',.60,.36,rough=.55,wear=0); o=add(boxm(.60,.004,.36,.006,2),lb,(-.06,f-.001,0))
     return g
-exec(open('tools/story3d_worlds.py').read()); exec(open('tools/story3d_any.py').read()); exec(open('tools/story3d_hard.py').read()); exec(open('tools/story3d_mesh.py').read()); exec(open('tools/story3d_more.py').read()); exec(open('tools/story3d_club.py').read())
-(globals()[N] if N[0] in 'ahkvmnopqtw' else globals()['s'+N])()
+exec(open('tools/story3d_worlds.py').read()); exec(open('tools/story3d_any.py').read()); exec(open('tools/story3d_hard.py').read()); exec(open('tools/story3d_mesh.py').read()); exec(open('tools/story3d_more.py').read()); exec(open('tools/story3d_club.py').read()); exec(open('tools/story3d_new.py').read())
+(globals()[N] if N[0] in 'ahkvmnopqtwe' else globals()['s'+N])()
 R=S.render; R.engine='CYCLES'; y=S.cycles; y.samples=SM; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.use_adaptive_sampling=True; y.adaptive_threshold=.015; y.max_bounces=7; y.caustics_reflective=False; y.sample_clamp_indirect=6
 S.view_settings.view_transform='Khronos PBR Neutral'; R.resolution_x=W; R.resolution_y=W*16//9; R.image_settings.file_format='PNG'; R.image_settings.color_mode='RGBA'; R.film_transparent=R.film_transparent or bool(__import__('os').environ.get('BOX') and 0); R.filepath=__import__('os').path.abspath(OUT); R.threads_mode='AUTO'; bpy.ops.render.render(write_still=True)

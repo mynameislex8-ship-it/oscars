@@ -8,7 +8,7 @@ L0=np.array([-.5,-.68,.54])
 def light(h,k): gy,gx=np.gradient(h); nx,ny,nz=-gx*k,-gy*k,1.; q=np.sqrt(nx*nx+ny*ny+1); nx,ny,nz=nx/q,ny/q,nz/q; d=nx*L0[0]+ny*L0[1]+nz*L0[2]; rz=2*d*nz-L0[2]; return d,np.clip(rz,0,1),nx,ny
 KIND={1:'paper',2:'fluo',3:'dymo',4:'tape',5:'foil',6:'holo',7:'vinyl',8:'puffy',9:'stamp',10:'scraps'}
 V2={'a-perfect':'gold','a-iconic':'holo','a-under':'fluo','a-weird':'gloss','a-stunning':'gloss'}
-VK=dict(chorei='label',destruiu='label',dormi='label',sempal='label',pulei='label',uau='label',rialto='label',duasvezes='scraps',supere='fluo',oscar='gold',obra='gold',nada='gloss')
+VK=dict(chorei='label',destruiu='label',dormi='label',sempal='label',pulei='label',uau='label',rialto='label',duasvezes='scraps',supere='fluo',oscar='gold',obra='gold',obra2='gold',nada='gloss')
 def make(f):
     nm=os.path.basename(f).split('.')[0]; kind='cut' if 'vrd' in f or nm[:2]=='b-' else V2.get(nm,'label') if nm[:2]=='a-' else VK[nm] if nm in VK else KIND[int(nm[:2])]; seed=sum(map(ord,f)); r=np.random.default_rng(seed); im=cv2.cvtColor(cv2.imread(f,-1),cv2.COLOR_BGRA2RGBA).astype(np.float32); n=im.shape[0]; yy,xx=np.mgrid[0:n,0:n].astype(np.float32); a=im[...,3]/255; col=im[...,:3]
     if kind=='cut': # scissors: the edge wanders, and the print sits a little beside the middle

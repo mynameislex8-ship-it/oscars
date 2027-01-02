@@ -25,6 +25,10 @@ def haze(x,y,z,loc,dens,col=(1,1,1),an=.35,noise=0): # air you can see
     bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=(x,y,z),verts=bm.verts); m=bpy.data.materials.new('hz'); m.use_nodes=True; t=m.node_tree; A=t.nodes.new; out=[n for n in t.nodes if n.type=='OUTPUT_MATERIAL'][0]; [t.nodes.remove(n) for n in list(t.nodes) if n.type=='BSDF_PRINCIPLED']; v=A('ShaderNodeVolumeScatter'); v.inputs['Color'].default_value=(*col,1); v.inputs['Density'].default_value=dens; v.inputs['Anisotropy'].default_value=an
     if noise: nz=A('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=noise; nz.inputs['Detail'].default_value=5; co=A('ShaderNodeTexCoord'); t.links.new(co.outputs['Object'],nz.inputs['Vector']); mr=A('ShaderNodeMapRange'); mr.inputs[1].default_value=.38; mr.inputs[2].default_value=.68; mr.inputs[3].default_value=dens*.15; mr.inputs[4].default_value=dens*2.2; t.links.new(nz.outputs[0],mr.inputs[0]); t.links.new(mr.outputs[0],v.inputs['Density'])
     t.links.new(v.outputs[0],out.inputs['Volume']); o=obj('haze',bm,[m],False); o.location=loc; S.cycles.volume_step_rate=2; S.cycles.volume_max_steps=128; S.cycles.volume_bounces=1; return o
+def notfor(l,e): # this lamp leaves the tape alone: what the flowers need would wash out the cover
+    c=bpy.data.collections.new('notfor'); [c.objects.link(o) for o in [e]+list(e.children_recursive)]
+    for o in c.collection_objects: o.light_linking.link_state='EXCLUDE'
+    l.light_linking.receiver_collection=c; return l
 def spot(a,b,e,col,ang=16,bl=.25,r=.05):
     l=bpy.data.lights.new('sp','SPOT'); l.energy=e; l.color=col if not isinstance(col,str) else hexc(col)[:3]; l.spot_size=math.radians(ang); l.spot_blend=bl; l.shadow_soft_size=r; o=bpy.data.objects.new('sp',l); C.objects.link(o); o.location=a; o.rotation_euler=(Vector(b)-Vector(a)).to_track_quat('-Z','Y').to_euler(); return o
 def g1(): # Club Kid: the floor at four in the morning; the light of the poster comes through the smoke behind the tape
@@ -136,8 +140,8 @@ def g2(): # Coward: the curtain opens in the middle of the battlefield, and the 
     for y_ in(3.4,6.4): 
         for x_ in(-1.75,-.1,1.55): o=box_(.07,.07,1.15,(x_,y_,.45),wd,.008); o.rotation_euler=(rn.gauss(0,.08),rn.gauss(0,.13),.3)
         for z_ in(.45,.72,.98): wire([(-2.4+4.8*k/300,y_-.05+.05*math.cos(k*.75),z_-.05*abs(math.sin(k/300*9.4))+.05*math.sin(k*.75)) for k in range(301)],.0055,st)
-    haze(18,13,9,(0,5.2,4.0),.036,(.93,1,.98),.35,.35)
-    spot((-1.1,.9,8.6),(0,.05,.75),9000,(1,.88,.68),17,.15,.05); put(tape('coward',3.5,.6),0,0,h/2-.14,rx=-4,ry=-4,rz=-18); spot((-2.2,-5.2,4.2),(0,-1.0,.35),5200,(1,.90,.74),44,1.0,.3); soft((2.8,-4.0,2.0),(0,0,.8),1.8,55,(.80,.92,1)); spot((-3.5,-1.0,6),(-1.7,1.9,1.9),2400,(1,.80,.62),46,.8,.2); spot((3.5,-1.0,6),(1.7,1.9,1.9),2400,(1,.80,.62),46,.8,.2); area((0,11,1.4),(0,0,1.2),6,420,(1,.76,.46),sy=1.3).visible_glossy=False; cam((.3,-6.2,1.25),(0,0,1.1),50,5.5,(0,-.4,1),2)
+    haze(18,12,9,(0,7.1,4.0),.040,(.93,1,.98),.35,.35)
+    spot((-1.1,.9,8.6),(0,.05,.75),6000,(1,.88,.68),17,.15,.05); e_=put(tape('coward',3.5,.6),0,0,h/2-.14,rx=-4,ry=-4,rz=-18); notfor(spot((-2.2,-5.2,4.2),(0,-1.0,.35),5200,(1,.90,.74),44,1.0,.3),e_); soft((-2.6,-4.2,2.6),(0,0,1.0),1.3,92,(1,.90,.76)); soft((2.8,-3.4,1.4),(0,0,.8),1.5,26,(1,.42,.34)); spot((2.9,1.2,2.2),(.4,0,1.1),70,(1,.42,.32),40,.8,.15); spot((-3.5,-1.0,6),(-1.7,1.9,1.9),2400,(1,.80,.62),46,.8,.2); spot((3.5,-1.0,6),(1.7,1.9,1.9),2400,(1,.80,.62),46,.8,.2); area((0,11,1.4),(0,0,1.2),6,420,(1,.76,.46),sy=1.3).visible_glossy=False; cam((.3,-6.2,1.25),(0,0,1.1),50,5.5,(0,-.4,1),2)
 def g3(): # La Bola Negra: the night on the river; gold rains into the water and the black ball drifts beside the tape
     skyb([(-.2,'#060504'),(0,'#2a2013'),(.08,'#1b1a13'),(.3,'#0e1110'),(1,'#050606')],.35); rn=random.Random(5)
     bpy.ops.mesh.primitive_plane_add(size=1); o=bpy.context.object; m=o.modifiers.new('o','OCEAN'); m.geometry_mode='GENERATE'; m.repeat_x=4; m.repeat_y=4; m.spatial_size=7; m.resolution=m.viewport_resolution=15; m.wave_scale=.10; m.wave_scale_min=.01; m.choppiness=1.0; m.wind_velocity=3.2; m.time=2; m.random_seed=3; m.use_normals=False; o.location=(-14,-8.2,0); w_=mat('wat',hexc('#0c0a07'),.035,IOR=1.33); o.data.materials.append(w_)

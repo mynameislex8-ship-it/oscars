@@ -8,6 +8,6 @@ python3 tools/order.py; python3 tools/news.py; python3 tools/moods.py; bash tool
 # nothing goes out before every check of every earlier mistake has passed on exactly this build
 bash tools/tests.sh
 bash "$H/tools/backup.sh"
-cd "$R"; git pull -q --rebase; rm -rf films screens; cp -r "$H/site/." .; git add -A; git diff --cached --quiet && echo "nothing new on the web address" || { git commit -qm "$M"; git push -q origin main; git log --oneline -1; }
+cd "$R"; git pull -q --rebase; rm -rf films screens stories; cp -r "$H/site/." .; git add -A; git diff --cached --quiet && echo "nothing new on the web address" || { git commit -qm "$M"; git push -q origin main; git log --oneline -1; }
 cd "$H"; if [ "$H" != "$W" ]; then git -C "$W" fetch -q origin source; git -C "$W" merge -q --ff-only origin/source; python3 tools/snapshot.py "$W"; fi
 cd "$W"; git add -A; git diff --cached --quiet && echo "workshop unchanged" || { git commit -qm "$M"; git push -q origin source; echo "workshop kept"; }
