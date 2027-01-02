@@ -5,6 +5,7 @@ from story_page import SP
 W,HH=354,150; ST={}; TAG=f'{ONE:g}' if ONE else ''
 pi=math.pi
 def num(v,x,y,s,c,ls='-.04em',fam="'Instrument Serif'",wt=400):
+    if v<1: return f'<text x="{x}" y="{y+s*.03:.1f}" text-anchor="middle" fill="{c}" style="font:{wt} {s*1.02:.0f}px {fam}">½</text>'
     n=str(int(v)) if v>=1 else ''; return f'<text x="{x}" y="{y}" text-anchor="middle" fill="{c}" style="font:{wt} {s}px {fam};letter-spacing:{ls}">{n}'+(f'<tspan style="font-size:{s*.5:.0f}px" dy="{-s*.28:.0f}">½</tspan>' if v%1 else '')+'</text>'
 def empt(v,P,c): return ''.join(f'<polygon points="{SP(x,y,r*.92)}" fill="none" stroke="{c}" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>' for i,(x,y,r) in enumerate(P) if i+1>v)
 T=lambda x,y,s,t,c,w=800,a='start',ls='-.045em': f'<text x="{x}" y="{y}" text-anchor="{a}" fill="{c}" style="font:{w} {s}px Fr,serif;letter-spacing:{ls}">{t}</text>'

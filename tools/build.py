@@ -207,7 +207,7 @@ o.r('body{margin:0;padding:48px;display:flex;flex-direction:column;align-items:f
 o.r('color:#6b6a68}','color:#5f5e5b}')
 # every other film: one real page beside this board, filled in with the film that was tapped
 FM=json.load(open('home/films-map.json'))
-import shutil; shutil.rmtree('out/board',ignore_errors=True); os.makedirs('out/board/films')
+import shutil; shutil.rmtree('out/board',ignore_errors=True); os.makedirs('out/board/films'); shutil.copytree('home/stories','out/board/stories')
 for i,(k,v) in enumerate(sorted(FM.items())): v.append(i%14)
 for i in range(14): open(f'out/board/films/pictures-{i}.json','w').write(json.dumps({v[0]:json.load(open(f'out/films/{v[0]}.json')) for v in FM.values() if v[5]==i},separators=(',',':')))
 for x in [f'words-{i}.json' for i in range(8)]+['film.html']: shutil.copy('out/films/'+x,'out/board/films/'+x)

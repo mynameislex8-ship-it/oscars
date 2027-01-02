@@ -27,6 +27,7 @@ def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=
     e=bpy.data.objects.new('te',None); C.objects.link(e); e.matrix_world=o.matrix_world@Matrix.Rotation(math.radians(-90),4,'X'); k_=W_/TW; g_=(242-38-29.6)/4; fm=one('foil',foil); q=fm.node_tree.nodes['Principled BSDF']; q.inputs['Emission Color'].default_value=hexc('#f2a71e'); q.inputs['Emission Strength'].default_value=.16
     if OS_.environ.get('BOX'):
         R_=S.render; R_.use_border=True; R_.use_crop_to_border=False; a_=frac*9/16*150/(354 if pic=='-own' else 316)/2+.055; R_.border_min_x,R_.border_max_x,R_.border_min_y,R_.border_max_y=0,1,max(0,1-sy-a_),1-sy+a_
+    globals()['TKT']=dict(o=o,im=im,e=e,k_=k_,TW=TW,sl=sl,curl=curl,W_=W_,v=v)
     if pic=='-own':
         for i,(x_,y_,r_) in enumerate(json.load(open('s3/t/stars.json'))[sl]):
             if i<v: X_,Y_=x_-TW/2,75-y_; star(e,X_*k_,Y_*k_,r_*1.10*k_,(-5,4,-3,6,-4)[i],i+1>v,i*7+2,curl*W_*(.5*math.cos(X_/TW*3.1+.5)+.25*math.sin((X_/TW+.5)*6.3)*(Y_/150))+.003)
