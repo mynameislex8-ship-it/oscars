@@ -167,13 +167,14 @@ def _p(f):
     return g
 p1,p2,p3=_p(p1),_p(p2),_p(p3)
 
+CHALK=''; CX=-.03
 RAYC=['#ffd21f','#ff8a2a','#ff4f4a','#ff3fa4','#b04bff','#4a5cff','#19c9a4','#ffd21f','#ff6a3d']
 def disco(loc,R_,top): # a real mirror ball: small straight mirrors, dark joints, a few of them blazing, on a chain
     facets(R_,86,43,mat('mir',(.97,.97,1,1),.018,1),loc,.0022); st=mat('ch',(.35,.35,.37,1),.25,1); x,y,z=loc
     lathe([(0,0),(.055,0),(.055,.05),(.02,.07),(0,.07)],st,(x,y,z+R_-.01),32)
     for k in range(int((top-z-R_)/.055)): bm=bmesh.new(); bmesh.ops.create_circle(bm,segments=14,radius=.022); P=[(x+(v.co.x*.7 if k%2 else 0),y+(0 if k%2 else v.co.x*.7),z+R_+.08+k*.055+v.co.y*1.45) for v in bm.verts]; bm.free(); wire(P+P[:1],.0055,st)
 def q1(): # the light, the smoke, the ball. Nothing else
-    world(.006,(.5,.4,.8)); rn=random.Random(6); fl=mat('fl',(.012,.010,.016,1),.22,Coat_Weight=.25,Coat_Roughness=.22); bump(fl,24,.0016,6); box_(30,30,.1,(0,6,-.05),fl,0); box_(30,.2,12,(0,12,5),mat('wl',(.02,.016,.026,1),.7),0)
+    world(.006,(.5,.4,.8)); rn=random.Random(6); fl=mat('fl',(.012,.010,.016,1),.34 if CHALK else .22,Coat_Weight=.25,Coat_Roughness=.22); bump(fl,24,.0016,6); box_(30,30,.1,(0,6,-.05),fl,0); box_(30,.2,12,(0,12,5),mat('wl',(.02,.016,.026,1),.7),0)
     haze(13,11,7.5,(0,6.15,3.7),.075,an=.45,noise=.8)
     for k,c in enumerate(RAYC): a=math.radians(-74+k*18.5); spot((.10+.32*math.sin(a),4.4,1.15+.25*math.cos(a)),(6.5*math.sin(a)*.72,-1.4,1.15+5.6*math.cos(a)),13000,c,17,.45,.03)
     bl=Vector((-.03,1.05,2.26)); disco(tuple(bl),.325,4.2)
@@ -185,6 +186,10 @@ def q1(): # the light, the smoke, the ball. Nothing else
         x,y=rn.uniform(-3.4,3.4),rn.uniform(-3.4,6)
         if abs(x)<1.0 and y<.6: continue
         bm=bmesh.new(); w_=rn.uniform(.018,.032); bmesh.ops.create_grid(bm,x_segments=1,y_segments=1,size=w_); bmesh.ops.scale(bm,vec=(1,rn.uniform(1.1,1.9),1),verts=bm.verts); o=obj('sk',bm,[one('spk%d'%(_%4),lambda: shine(hexc(('#fff1c9','#ffc6e4','#ffe08a','#cfd6ff')[_%4]),.9))]); o.location=(x,y,.004); o.rotation_euler=(0,0,math.atan2(y-.75,x))
+    if CHALK:
+        m=mat('chalk',rough=.97,Specular_IOR_Level=.05); t=m.node_tree; im=t.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(OS_.path.abspath(f's3/t/chalk-{CHALK}.png')); im.interpolation='Cubic'; co=t.nodes.new('ShaderNodeTexCoord'); se=t.nodes.new('ShaderNodeSeparateXYZ'); cb=t.nodes.new('ShaderNodeCombineXYZ'); t.links.new(co.outputs['Object'],se.inputs[0])
+        for o_,L_ in(('X',1.5),('Y',2.6)): u=t.nodes.new('ShaderNodeMath'); u.operation='MULTIPLY_ADD'; u.inputs[1].default_value=1/L_; u.inputs[2].default_value=.5; t.links.new(se.outputs[o_],u.inputs[0]); t.links.new(u.outputs[0],cb.inputs[o_])
+        t.links.new(cb.outputs[0],im.inputs[0]); p_=t.nodes['Principled BSDF']; t.links.new(im.outputs[0],p_.inputs['Base Color']); t.links.new(im.outputs[1],p_.inputs['Alpha']); t.links.new(im.outputs[0],p_.inputs['Emission Color']); p_.inputs['Emission Strength'].default_value=.0; bm=bmesh.new(); bmesh.ops.create_grid(bm,x_segments=1,y_segments=1,size=.5); bmesh.ops.scale(bm,vec=(1.5,2.6,1),verts=bm.verts); o=obj('chalk',bm,[m],False); o.location=(.20,-2.50,.004); o.rotation_euler=(0,0,math.radians(-2)); area((-.3,-4.6,2.4),(.15,-3.1,0),1.0,15,(1,.95,.90))
     put(tape('club-kid',4,.6),0,0,h/2,rz=-19)
     # the tape stands in this light, not in a white one
     spot((-2.6,1.5,2.5),(-.3,0,1.0),420,'#ffb01f',40,.8,.12); spot((2.6,1.4,2.3),(.5,0,1.0),900,'#ff3fa4',40,.8,.12); spot((.2,1.7,3.6),(0,0,1.7),420,'#b070ff',36,.8,.12)
@@ -228,4 +233,10 @@ def _q(fn,**k):
         global SIDE,STORY
         SIDE=-1; STORY=True; world_of(fn,45,0,lambda: ticket3d('club-kid',k.get('d',3),.5,.69,.86,4,k.get('lean',12),.03,-4,sink=None if 'd' in k else 0,glow=.07,v=4,pic='-own',key=k['key']))
     return g
+def _c(f,k):
+    def g():
+        global CHALK
+        CHALK=k; f()
+    return g
+q4,q5=_c(q1,'a'),_c(q1,'b'); q4,q5=_q(q4,key=(42,(1,.90,.84))),_q(q5,key=(42,(1,.90,.84)))
 q1,q2,q3=_q(q1,key=(42,(1,.90,.84))),_q(q2,key=(50,(1,.92,.84))),_q(q3,key=(3.2,(1,.96,.90)),lean=3,d=5.90)
