@@ -9,7 +9,7 @@ def light(h,k): gy,gx=np.gradient(h); nx,ny,nz=-gx*k,-gy*k,1.; q=np.sqrt(nx*nx+n
 KIND={1:'paper',2:'fluo',3:'dymo',4:'tape',5:'foil',6:'holo',7:'vinyl',8:'puffy',9:'stamp',10:'scraps'}
 VK=dict(chorei='label',destruiu='label',dormi='label',sempal='label',pulei='label',uau='label',rialto='label',duasvezes='scraps',supere='fluo',oscar='gold',obra='gold',nada='gloss')
 def make(f):
-    nm=os.path.basename(f).split('.')[0]; kind='cut' if 'vrd/' in f else VK[nm] if nm in VK else KIND[int(nm[:2])]; seed=sum(map(ord,f)); r=np.random.default_rng(seed); im=cv2.cvtColor(cv2.imread(f,-1),cv2.COLOR_BGRA2RGBA).astype(np.float32); n=im.shape[0]; yy,xx=np.mgrid[0:n,0:n].astype(np.float32); a=im[...,3]/255; col=im[...,:3]
+    nm=os.path.basename(f).split('.')[0]; kind='cut' if 'vrd' in f else VK[nm] if nm in VK else KIND[int(nm[:2])]; seed=sum(map(ord,f)); r=np.random.default_rng(seed); im=cv2.cvtColor(cv2.imread(f,-1),cv2.COLOR_BGRA2RGBA).astype(np.float32); n=im.shape[0]; yy,xx=np.mgrid[0:n,0:n].astype(np.float32); a=im[...,3]/255; col=im[...,:3]
     if kind=='cut': # scissors: the edge wanders, and the print sits a little beside the middle
         q=noise(r,88,n)*5.0+noise(r,26,n)*.9; al=cv2.remap(a,(xx+q).astype(np.float32),(yy+np.roll(q,90,0)).astype(np.float32),cv2.INTER_LINEAR); K=np.float32([[1,0,r.uniform(-5,5)],[0,1,r.uniform(-5,5)]]); col=cv2.warpAffine(col,K,(n,n)); pr=cv2.warpAffine(a,K,(n,n)); col=col*pr[...,None]+np.array([243,239,230])*(1-pr[...,None]); a=al
     if f.endswith('07-cry.art.png'): # the letters weep
