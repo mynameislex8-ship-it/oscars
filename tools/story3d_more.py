@@ -173,6 +173,14 @@ def disco(loc,R_,top): # a real mirror ball: small straight mirrors, dark joints
     facets(R_,86,43,mat('mir',(.97,.97,1,1),.018,1),loc,.0022); st=mat('ch',(.35,.35,.37,1),.25,1); x,y,z=loc
     lathe([(0,0),(.055,0),(.055,.05),(.02,.07),(0,.07)],st,(x,y,z+R_-.01),32)
     for k in range(int((top-z-R_)/.055)): bm=bmesh.new(); bmesh.ops.create_circle(bm,segments=14,radius=.022); P=[(x+(v.co.x*.7 if k%2 else 0),y+(0 if k%2 else v.co.x*.7),z+R_+.08+k*.055+v.co.y*1.45) for v in bm.verts]; bm.free(); wire(P+P[:1],.0055,st)
+def sheet_(pic,w,hh,loc):
+    bm=bmesh.new(); V=[bm.verts.new(v) for v in((-w/2,0,-hh/2),(w/2,0,-hh/2),(w/2,0,hh/2),(-w/2,0,hh/2))]; f=bm.faces.new(V); uv=bm.loops.layers.uv.new('u')
+    for l_,c_ in zip(f.loops,((0,0),(1,0),(1,1),(0,1))): l_[uv].uv=c_
+    m=bpy.data.materials.new(pic); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); A=t.nodes.new; im=A('ShaderNodeTexImage'); im.image=bpy.data.images.load(OS_.path.abspath(pic)); o=obj(pic,bm,[m],False); o.location=loc; o.visible_shadow=False; o.visible_diffuse=False; return t,A,im,A('ShaderNodeBsdfTransparent'),A('ShaderNodeOutputMaterial')
+def lightsheet(pic,w,hh,loc,e): # a picture that is only light: it adds itself to what is behind
+    t,A,im,tr,ou=sheet_(pic,w,hh,loc); em=A('ShaderNodeEmission'); em.inputs[1].default_value=e; ad=A('ShaderNodeAddShader'); t.links.new(im.outputs[0],em.inputs[0]); t.links.new(em.outputs[0],ad.inputs[0]); t.links.new(tr.outputs[0],ad.inputs[1]); t.links.new(ad.outputs[0],ou.inputs[0])
+def cutsheet(pic,w,hh,loc): # a silhouette
+    t,A,im,tr,ou=sheet_(pic,w,hh,loc); df=A('ShaderNodeBsdfDiffuse'); df.inputs[0].default_value=(.004,.003,.006,1); mx=A('ShaderNodeMixShader'); t.links.new(im.outputs[1],mx.inputs[0]); t.links.new(tr.outputs[0],mx.inputs[1]); t.links.new(df.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],ou.inputs[0])
 def q1(): # the light, the smoke, the ball. Nothing else
     world(.0015,(.5,.4,.8)); rn=random.Random(6); fl=mat('fl',(.012,.010,.016,1),.27 if CHALK else .22,Coat_Weight=.25,Coat_Roughness=.22); bump(fl,24,.0016,6); box_(30,30,.1,(0,6,-.05),fl,0); box_(30,.2,12,(0,12,5),mat('wl',(.02,.016,.026,1),.7),0)
     haze(13,11,7.5,(0,6.15,3.7),.075,an=.45,noise=.8)
@@ -180,8 +188,7 @@ def q1(): # the light, the smoke, the ball. Nothing else
     bl=Vector((-.03,1.05,2.26)); disco(tuple(bl),.325,4.2)
     for x_,c_,e_ in((-1.6,'#fff0cf',2600),(1.7,'#ffb3dc',2200)): spot((x_,-1.3,3.7),tuple(bl),e_*1.6,c_,12,.3,.012)
     for x_,y_,z_,c_ in((-1.1,-.7,3.0,'#ffffff'),(1.0,-.6,2.9,'#ffd6ee'),(-.9,-.5,1.9,'#ffd21f'),(1.2,-.2,2.0,'#8a6bff'),(0,-1.2,3.2,'#fff3d8')): o=area((x_,y_,z_),tuple(bl),.30,30,hexc(c_)[:3]); o.visible_glossy=True; o.visible_diffuse=False; o.visible_volume_scatter=False
-    for k in range(54): # one thin ray from every mirror that catches the light
-        a=k*2.39996; u=1-2*(k+.5)/54; w_=math.sqrt(1-u*u); d=Vector((w_*math.cos(a),w_*math.sin(a)*.55+.10,u)).normalized(); spot(tuple(bl+d*.36),tuple(bl+d*6),7000 if k%3 else 15000,('#fff2d6','#ffd9ef','#ffe49a','#e3dcff')[k%4],2.1 if k%4 else 3.0,.35,.004)
+    lightsheet('s3/t/ball.png',6,6,(bl.x,1.52,bl.z),1.7); lightsheet('s3/t/low.png',4.42*1.15,1.7,(.0,3.3,.87),1.8); cutsheet('s3/t/crowd.png',4.42,1.7,(0,3.0,.82)); lightsheet('s3/t/smoke.png',4.3,1.72,(0,1.75,.86),.34)
     for _ in range(150): # the specks it throws
         x,y=rn.uniform(-3.4,3.4),rn.uniform(-3.4,6)
         if abs(x)<1.0 and y<.6: continue
