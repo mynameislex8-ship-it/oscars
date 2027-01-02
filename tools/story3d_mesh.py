@@ -1,5 +1,5 @@
 """The tape in the world of its movie, and the ticket with the punched stars as a real thing in the same scene."""
-def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=.24,v=5,pic=''):
+def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=.24,v=5,pic='',key=None):
     V_=OS_.environ.get('V')
     if STORY: frac,sy=.86,.690
     if V_: v=float(V_); tag=f'{v:g}'
@@ -21,6 +21,8 @@ def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=
     o=obj('tkt',bm,[m]); s_=o.modifiers.new('s','SOLIDIFY'); s_.thickness=.006; s_.use_rim=False
     cx=(sx-.5)*2*hw+k.shift_x*2*hh; cy=(.5-sy)*2*hh+k.shift_y*2*hh
     o.matrix_world=c.matrix_world@Matrix.Translation((cx,cy,-depth))@Matrix.Rotation(math.radians(roll),4,'Z')@Matrix.Rotation(math.radians(-lean),4,'X')@Matrix.Rotation(math.radians(turn),4,'Y')
+    if key: # a lamp of its own, above the left shoulder of the camera, as strong as the distance asks
+        M3=c.matrix_world.to_3x3(); g_=o.matrix_world.translation; w0=g_+M3@Vector((-.55*depth,.95*depth,.95*depth)); spot(tuple(w0),tuple(g_),key[0]*depth*depth,key[1],58,.9,.12*depth)
     p.inputs['Emission Strength'].default_value=glow; t.links.new(im.outputs[0],p.inputs['Emission Color']); bump(m,70,.0016,6)
     e=bpy.data.objects.new('te',None); C.objects.link(e); e.matrix_world=o.matrix_world@Matrix.Rotation(math.radians(-90),4,'X'); k_=W_/TW; g_=(242-38-29.6)/4; fm=one('foil',foil); q=fm.node_tree.nodes['Principled BSDF']; q.inputs['Emission Color'].default_value=hexc('#f2a71e'); q.inputs['Emission Strength'].default_value=.16
     if OS_.environ.get('BOX'):
@@ -57,7 +59,7 @@ def frame_story(e,top=.150,bottom=.635,wide=.90):
     from bpy_extras.object_utils import world_to_camera_view as wv
     c=S.camera; k=c.data; R_=S.render; R_.resolution_x,R_.resolution_y=1080,1920; k.shift_x=k.shift_y=0
     def box():
-        bpy.context.view_layer.update(); P=[wv(S,c,o.matrix_world@Vector(q)) for o in e.children_recursive if o.type=='MESH' for q in o.bound_box]; return min(p.x for p in P),max(p.x for p in P),1-max(p.y for p in P),1-min(p.y for p in P)
+        bpy.context.view_layer.update(); P=[wv(S,c,o.matrix_world@Vector(q)) for o in e.children_recursive if o.type=='MESH' and not(o.parent and o.parent.name.startswith('crown')) for q in o.bound_box]; return min(p.x for p in P),max(p.x for p in P),1-max(p.y for p in P),1-min(p.y for p in P)
     a,b,t,u=box(); k.lens*=min((bottom-top)/(u-t),wide/(b-a)); a,b,t,u=box(); k.shift_x=((a+b)/2-.5)*9/16; k.shift_y=-((t+u)/2-(top+bottom)/2); print('tape',[round(x,3) for x in box()])
 def world_of(fn,lens,shift,after,turn_=1.55):
     global tape
