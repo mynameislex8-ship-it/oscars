@@ -174,12 +174,12 @@ def disco(loc,R_,top): # a real mirror ball: small straight mirrors, dark joints
     lathe([(0,0),(.055,0),(.055,.05),(.02,.07),(0,.07)],st,(x,y,z+R_-.01),32)
     for k in range(int((top-z-R_)/.055)): bm=bmesh.new(); bmesh.ops.create_circle(bm,segments=14,radius=.022); P=[(x+(v.co.x*.7 if k%2 else 0),y+(0 if k%2 else v.co.x*.7),z+R_+.08+k*.055+v.co.y*1.45) for v in bm.verts]; bm.free(); wire(P+P[:1],.0055,st)
 def q1(): # the light, the smoke, the ball. Nothing else
-    world(.006,(.5,.4,.8)); rn=random.Random(6); fl=mat('fl',(.012,.010,.016,1),.34 if CHALK else .22,Coat_Weight=.25,Coat_Roughness=.22); bump(fl,24,.0016,6); box_(30,30,.1,(0,6,-.05),fl,0); box_(30,.2,12,(0,12,5),mat('wl',(.02,.016,.026,1),.7),0)
+    world(.0015,(.5,.4,.8)); rn=random.Random(6); fl=mat('fl',(.012,.010,.016,1),.27 if CHALK else .22,Coat_Weight=.25,Coat_Roughness=.22); bump(fl,24,.0016,6); box_(30,30,.1,(0,6,-.05),fl,0); box_(30,.2,12,(0,12,5),mat('wl',(.02,.016,.026,1),.7),0)
     haze(13,11,7.5,(0,6.15,3.7),.075,an=.45,noise=.8)
-    for k,c in enumerate(RAYC): a=math.radians(-74+k*18.5); spot((.10+.32*math.sin(a),4.4,1.15+.25*math.cos(a)),(6.5*math.sin(a)*.72,-1.4,1.15+5.6*math.cos(a)),13000,c,17,.45,.03)
+    for k,c in enumerate(RAYC): a=math.radians(-74+k*18.5); spot((.10+.32*math.sin(a),4.4,1.15+.25*math.cos(a)),(6.5*math.sin(a)*.72,-1.4,1.15+5.6*math.cos(a)),15000,c,9.5,.55,.03)
     bl=Vector((-.03,1.05,2.26)); disco(tuple(bl),.325,4.2)
     for x_,c_,e_ in((-1.6,'#fff0cf',2600),(1.7,'#ffb3dc',2200)): spot((x_,-1.3,3.7),tuple(bl),e_*1.6,c_,12,.3,.012)
-    for x_,y_,z_,c_ in((-1.1,-.7,3.0,'#ffffff'),(1.0,-.6,2.9,'#ffd6ee'),(-.9,-.5,1.9,'#ffd21f'),(1.2,-.2,2.0,'#8a6bff'),(0,-1.2,3.2,'#fff3d8')): o=area((x_,y_,z_),tuple(bl),.30,30,hexc(c_)[:3]); o.visible_glossy=True
+    for x_,y_,z_,c_ in((-1.1,-.7,3.0,'#ffffff'),(1.0,-.6,2.9,'#ffd6ee'),(-.9,-.5,1.9,'#ffd21f'),(1.2,-.2,2.0,'#8a6bff'),(0,-1.2,3.2,'#fff3d8')): o=area((x_,y_,z_),tuple(bl),.30,30,hexc(c_)[:3]); o.visible_glossy=True; o.visible_diffuse=False; o.visible_volume_scatter=False
     for k in range(54): # one thin ray from every mirror that catches the light
         a=k*2.39996; u=1-2*(k+.5)/54; w_=math.sqrt(1-u*u); d=Vector((w_*math.cos(a),w_*math.sin(a)*.55+.10,u)).normalized(); spot(tuple(bl+d*.36),tuple(bl+d*6),7000 if k%3 else 15000,('#fff2d6','#ffd9ef','#ffe49a','#e3dcff')[k%4],2.1 if k%4 else 3.0,.35,.004)
     for _ in range(150): # the specks it throws
@@ -192,8 +192,8 @@ def q1(): # the light, the smoke, the ball. Nothing else
         t.links.new(cb.outputs[0],im.inputs[0]); p_=t.nodes['Principled BSDF']; t.links.new(im.outputs[0],p_.inputs['Base Color']); t.links.new(im.outputs[1],p_.inputs['Alpha']); t.links.new(im.outputs[0],p_.inputs['Emission Color']); p_.inputs['Emission Strength'].default_value=.0; bm=bmesh.new(); bmesh.ops.create_grid(bm,x_segments=1,y_segments=1,size=.5); bmesh.ops.scale(bm,vec=(1.5,2.6,1),verts=bm.verts); o=obj('chalk',bm,[m],False); o.location=(.20,-2.50,.004); o.rotation_euler=(0,0,math.radians(-2)); area((-.3,-4.6,2.4),(.15,-3.1,0),1.0,15,(1,.95,.90))
     put(tape('club-kid',4,.6),0,0,h/2,rz=-19)
     # the tape stands in this light, not in a white one
-    spot((-2.6,1.5,2.5),(-.3,0,1.0),420,'#ffb01f',40,.8,.12); spot((2.6,1.4,2.3),(.5,0,1.0),900,'#ff3fa4',40,.8,.12); spot((.2,1.7,3.6),(0,0,1.7),420,'#b070ff',36,.8,.12)
-    soft((-2.1,-4.2,2.9),(0,0,1.0),1.7,300,(1,.95,.91)); soft((2.6,-3.0,1.2),(.2,0,.9),1.3,52,hexc('#ff6fb8')[:3]); cam((.25,-6.2,.95),(0,0,1.0),50,16,(0,0,1),-3)
+    spot((-2.6,1.5,2.5),(-.3,0,1.0),620,'#ffb01f',40,.8,.12); spot((2.6,1.4,2.3),(.5,0,1.0),1000,'#ff3fa4',36,.8,.12); spot((.2,1.7,3.6),(0,0,1.7),420,'#9a5cff',30,.8,.12)
+    soft((-2.1,-4.2,2.9),(0,0,1.0),1.5,120,(1,.93,.90)); soft((2.6,-3.0,1.2),(.2,0,.9),1.3,52,hexc('#ff6fb8')[:3]); cam((.25,-6.2,.95),(0,0,1.0),50,16,(0,0,1),-3)
 def q2(): # a child's room at night; the party comes in through the door
     world(.018,(.45,.55,1)); rn=random.Random(3); wd=wood('#7a5536','#472d18',1.2,.38); bump(wd,50,.002,6)
     for i in range(-16,17): box_(.235,9,.05,(i*.24,-.6,-.026),wd,.004)
@@ -238,5 +238,5 @@ def _c(f,k):
         global CHALK
         CHALK=k; f()
     return g
-q4,q5=_c(q1,'a'),_c(q1,'b'); q4,q5=_q(q4,key=(42,(1,.90,.84))),_q(q5,key=(42,(1,.90,.84)))
+q4,q5=_c(q1,'a'),_c(q1,'b'); q4,q5=_q(q4,key=(32,(1,.90,.84))),_q(q5,key=(42,(1,.90,.84)))
 q1,q2,q3=_q(q1,key=(42,(1,.90,.84))),_q(q2,key=(50,(1,.92,.84))),_q(q3,key=(3.2,(1,.96,.90)),lean=3,d=5.90)
