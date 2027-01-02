@@ -48,6 +48,10 @@ def s4(): # The Invite: served at the table
     for j in range(n):
         for i in range(n): bm.faces.new((V[j][i],V[j][i+1],V[j+1][i+1],V[j+1][i]))
     obj('cloth',bm,[g]); wl=obj('wall',boxm(14,.1,8,0),[mat('wl',hexc('#163f4d'),.8)],False); wl.location=(0,4.4,2.5)
+    # a heavy curtain behind the table, with the light of a floor lamp on its folds
+    import numpy as np
+    x=np.linspace(-4.6,4.6,1500); z=np.linspace(-.6,6.2,70); X,Z_=np.meshgrid(x,z); wv=X+.035*np.sin(X*3.1)+.012*np.sin(Z_*1.3+X*5)*(1.2-Z_*.12); Y_=3.75+.150*np.sin(wv*8.2+.7*np.sin(X*1.7))+.045*np.sin(wv*19.5+1.1)+.018*np.sin(wv*41); cv=mat('cur4',hexc('#1c5763'),.86,Sheen_Weight=.9,Sheen_Roughness=.35,Sheen_Tint=hexc('#8fd0d0')); bump(cv,140,.002,4); CU4=field(X,Y_,Z_,cv)
+    for a_,b_,e_,c_,g_ in(((-3.4,1.6,4.6),(-1.1,3.8,2.6),520,(1,.74,.44),58),((3.2,1.2,3.6),(1.4,3.8,2.2),260,(1,.70,.42),54),((0,1.5,5.4),(.2,3.8,3.0),170,(.60,.92,1),60)): onlyfor(spot(a_,b_,e_,c_,g_,.95,.25),CU4)
     por=mat('por',(.86,.84,.79,1),.12,Coat_Weight=.6); gls=mat('gls',(1,1,1,1),.0,IOR=1.47,Transmission_Weight=1); wine=mat('wine',hexc('#5d0714'),.02,IOR=1.34,Transmission_Weight=.55); wax=mat('wax',(.9,.85,.72,1),.45,Subsurface_Weight=.4); gold=mat('gold',hexc('#d9a441'),.2,1)
     def plate(x,y,k=1): lathe([(0,.03),(.42*k,.03),(.50*k,.045),(.72*k,.095),(.735*k,.10),(.73*k,.088),(.50*k,.025),(.40*k,.0),(0,.0)],por,(x,y,.02)); lathe([(.700*k,.0925),(.722*k,.0985)],gold,(x,y,.023))
     def glass(x,y,fill=.5,k=1):

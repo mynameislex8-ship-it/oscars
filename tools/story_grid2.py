@@ -101,4 +101,7 @@ hat=f'<path d="M7 62Q20 74 62 73 104 72 114 58 104 50 90 50L88 24C80 12 42 12 34
 P=[(147+i*34,113,12.2) for i in range(5)]
 art=f'<rect width="354" height="150" fill="{PG}"/>{hsk}{med}{fen}{hat}<rect x="36" y="76" width="50" height="58" fill="{IK}" opacity="0"/><path d="{rough([(30,78),(92,75),(94,134),(29,137)],.9,3,6)}" fill="{PG}" stroke="{IK}" stroke-width="2.200"/><circle cx="61" cy="81.500" r="2.200" fill="{IK}"/>{num(v,61,127,50,IK)}<path d="{rough([(124,18),(306,15),(307,89),(125,90)],1.0,13,6)}" fill="{IK}"/>{T(133,76,70,"Rose",GO)}{tl(300,76,"1630",PG,"end",9)}<path d="{rough([(124,95),(307,94.500),(306,131),(125,132)],.9,17,6)}" fill="{IK}"/>{empt(v,P,GO)}<path d="M316 0H354V150H316Z" fill="{IK}"/><path d="M316 10V140" stroke="{PG}" stroke-width="2.100" stroke-dasharray=".1 5.200" stroke-linecap="round"/>{stub(GO,94,318,347,75,.96)}<path d="M276 24l-9-5M285 17l-1-9M293 27l10 3M281 33l-4 9M289 20l7-8" stroke="{PG}" stroke-width="1.300"/>'; build('rose',v,f'<path d="{edge}"/>',art,P,cut=f'<path d="M279 21l4-4 6 1 3 5-3 6-7 1-4-4Z"/>')
 #NEXT
-_s=json.load(open('s3/t/stars.json')); _s|=ST; json.dump(_s,open('s3/t/stars.json.tmp','w')); os.replace('s3/t/stars.json.tmp','s3/t/stars.json')
+exec(open('tools/story_grid_head.py').read().split('def write_stars')[0].split('\n')[0]) if 0 else None
+import fcntl
+with open('s3/t/stars.lock','w') as k_:
+    fcntl.flock(k_,fcntl.LOCK_EX); _s=json.load(open('s3/t/stars.json')); _s|=ST; json.dump(_s,open('s3/t/stars.json.tmp','w')); os.replace('s3/t/stars.json.tmp','s3/t/stars.json')

@@ -1,7 +1,7 @@
 """The tape in the world of its movie, and the ticket with the punched stars as a real thing in the same scene."""
 def ticket3d(sl,depth,sx,sy,frac,roll=-4,lean=14,curl=.05,turn=0,sink=None,glow=.24,v=5,pic='',key=None):
     V_=OS_.environ.get('V')
-    if STORY: frac,sy=.86,.690
+    if STORY: frac,sy=globals().get('TFRAC',.86),.690
     if V_: v=float(V_); tag=f'{v:g}'
     else: tag=''
     "stands where it is seen at (sx,sy) of the picture, as wide as frac of it"
@@ -55,16 +55,17 @@ def aside(e,out=.53):
         bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=32,radius1=.026,radius2=.022,depth=.008); bmesh.ops.rotate(bm,matrix=Matrix.Rotation(math.radians(90),3,'X'),verts=bm.verts); add(bm,grey,(x-d_*.09,f-.002,z))
     return e
 STORY=0
-def frame_story(e,top=.150,bottom=.635,wide=.90):
+FBOT=.635
+def frame_story(e,top=None,bottom=None,wide=.90):
     "Instagram covers the upper 14 and the lower 20 hundredths: the tape fills the free part, its middle on the middle of the picture"
     from bpy_extras.object_utils import world_to_camera_view as wv
-    c=S.camera; k=c.data; R_=S.render; R_.resolution_x,R_.resolution_y=1080,1920; k.shift_x=k.shift_y=0
+    top=top or globals().get('TOPS',{}).get(N,.150); bottom=bottom or FBOT; c=S.camera; k=c.data; R_=S.render; R_.resolution_x,R_.resolution_y=1080,1920; k.shift_x=k.shift_y=0
     def box():
         bpy.context.view_layer.update(); P=[wv(S,c,o.matrix_world@Vector(q)) for o in e.children_recursive if o.type=='MESH' and not(o.parent and o.parent.name.startswith(('crown','cam_','scr'))) for q in o.bound_box]; return min(p.x for p in P),max(p.x for p in P),1-max(p.y for p in P),1-min(p.y for p in P)
     a,b,t,u=box(); k.lens*=min((bottom-top)/(u-t),wide/(b-a)); a,b,t,u=box(); k.shift_x=((a+b)/2-.5)*9/16; k.shift_y=-((t+u)/2-(top+bottom)/2); print('tape',[round(x,3) for x in box()])
 def world_of(fn,lens,shift,after,turn_=1.55):
     global tape
-    _t=tape; tape=lambda sl,v=0,y=.6,k=.185,hollow=False: _E.append((aside if SIDE else peek)(_t(sl,0))) or _E[-1]; _E=[]; fn(); _E[0].rotation_euler.z*=turn_; _E[0].location.x-=SIDE*.27; tape=_t; k=S.camera.data; k.lens=lens*(.925 if SIDE else 1); k.shift_y=shift; k.dof.aperture_fstop=max(7,k.dof.aperture_fstop); frame_story(_E[0]) if STORY else None; after()
+    _t=tape; tape=lambda sl,v=0,y=.6,k=.185,hollow=False: _E.append((aside if SIDE else peek)(_t(sl,0))) or _E[-1]; _E=[]; fn(); _E[0].rotation_euler.z*=turn_; _E[0].location.x-=SIDE*.27; tape=_t; k=S.camera.data; k.lens=lens*(.925 if SIDE else 1); k.shift_y=shift; k.dof.aperture_fstop=max(7,k.dof.aperture_fstop); frame_story(_E[0]) if STORY else None; globals()['TAPE']=_E[0]; lift_() if 'lift_' in globals() else None; after()
 def m1(pic=''): world_of(s1,44,-.105,lambda: ticket3d('odyssey',3.95,.50,.775,.86,-5,12,.03,4,sink=.012,glow=.30,v=4,pic=pic))
 def m2(pic=''): world_of(s2,45,-.115,lambda: ticket3d('dune-part-three',3.95,.50,.775,.86,4,8,.03,-4,sink=.012,v=3,pic=pic))
 def m3(pic=''): world_of(s3,26,-.085,lambda: ticket3d('backrooms',2.45,.50,.800,.86,-5,16,.03,6,sink=.0,glow=.34,v=3.5,pic=pic))

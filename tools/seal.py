@@ -17,12 +17,16 @@ def word(t,z,c,font='s3/t/bold.ttf',sp=-.03):
     return i.crop(i.getchannel('A').getbbox()).resize((lambda b:(max(1,(b[2]-b[0])//4),max(1,(b[3]-b[1])//4)))(i.getchannel('A').getbbox()),Image.LANCZOS)
 
 # movie: wax colour, how the ticket is turned (degrees, right side up is +), how much light falls on it
-FILM={'dune-part-three':('#5b1a0a',4,1.0),'the-odyssey':('#b8381b',-5,.92),'backrooms':('#c9971c',-5,1.0),'the-invite':('#17495a',-4,.95),'you-can-see-everything':('#4aa3c4',5,.9),'club-kid':('#e0318a',4,.9),'coward':('#1f4d40',-4,1.0),'la-bola-negra':('#e98a86',4,.85)}
+FILM={'dune-part-three':('#5b1a0a',4,1.0),'the-odyssey':('#b8381b',-5,.92),'backrooms':('#c9971c',-5,1.0),'the-invite':('#17495a',-4,.95),'you-can-see-everything':('#4aa3c4',5,.9),'club-kid':('#e0318a',4,.9),'coward':('#1f4d40',-4,1.0),'la-bola-negra':('#e98a86',4,.85),
+ 'wild-horse-nine':('#4f631c',4,1.0),'project-hail-mary':('#c2271a',6,1.0),'the-debut':('#14565c',2,.95),'possible-love':('#1f5870',-6,.95),'i-play-rocky':('#8c141d',5,1.0),'elsinore':('#4a2f63',-4,.95),'obsession':('#a3141c',-5,.95),'rose':('#4a4845',-4,.95),
+ 'artificial':('#e07a3a',-4,1.0),'all-of-a-sudden':('#4a4fa0',4,.95),'tender-loving-care':('#d9605c',-4,1.0),'fjord':('#1f6f78',4,.95),'fatherland':('#3a3a3a',-3,.95),'wildwood':('#2f6a3c',5,.95),'coyote-vs-acme':('#d9772e',-4,1.0),'toy-story-5':('#c9342c',-4,1.0),'tangles':('#7a3fb0',4,.95),'iron-boy':('#1f6fb8',-3,1.0),'once-upon-a-time-in-harlem':('#b5502a',4,.95),'naza':('#3d4a5c',-3,.9),'american-doctor':('#1f7a70',4,.95),'musk':('#c9201c',-4,1.0)}
+AT={} # a ticket that does not lie at the usual place: slug:(x,y,width of the seal), filled from shr/*.json by tools/story_scores.py
 def ramp(c):
     c=np.array([int(c[i:i+2],16) for i in(1,3,5)],float); w=np.array([255,246,232.]); return [[0,*(c*.16)],[.3,*(c*.52)],[.56,*(c*.90)],[.76,*(c*.88+w*.14)],[1,*(c*.45+w*.55)]]
 def put(im,slug,w=138):
     if slug=='dune-part-three': w=128 # its stub is printed lower down
     c,roll,f=FILM[slug]; o=seal(ramp(c),.8,len(slug)); a=np.asarray(o,np.float32).copy(); a[...,:3]*=f; t=-math.radians(roll); k=-12 if slug=='dune-part-three' else 15; hx,hy=.43*1080-k,.43*1080*150/354-k; x=540+hx*math.cos(t)-hy*math.sin(t); y=.69*1920+hx*math.sin(t)+hy*math.cos(t)
+    if os.path.exists(f'shr/{slug}-seal.json'): x,y,w=json.load(open(f'shr/{slug}-seal.json'))
     if x>1080-w/2-16: x=1080-w/2-16; y+=10 # never cut by the edge of the picture
     drop(im,Image.fromarray(a.clip(0,255).astype(np.uint8),'RGBA'),(x,y),w,(roll*.5+7),.8); return x,y
 if __name__=='__main__':

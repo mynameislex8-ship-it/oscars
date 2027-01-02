@@ -2,18 +2,21 @@
 pack(): shr/*.png (the ten scores, tools/story_scores.py) + the finished scene -> home/stories/{slug}.jpg and {slug}-{score}.jpg
 CSS, JS, button(): used by tools/one.py and tools/films.py. Nothing is fetched before the stars are given and the button is in sight."""
 import os,json,glob,hashlib
-SCENE={'dune-part-three':'o2','the-odyssey':'o1','backrooms':'o3','the-invite':'o4','you-can-see-everything':'o5','club-kid':'w2','coward':'p2','la-bola-negra':'p3'}; O='home/stories'
+SCENE={'dune-part-three':'o2','the-odyssey':'o1','backrooms':'o3','the-invite':'o4','you-can-see-everything':'o5','club-kid':'w2','coward':'p2','la-bola-negra':'p3',
+ 'wild-horse-nine':'ob5','project-hail-mary':'e2','the-debut':'e3','possible-love':'e4','i-play-rocky':'e5','elsinore':'e6','obsession':'e9','rose':'e8','artificial':'f1','all-of-a-sudden':'f2','tender-loving-care':'f3','fjord':'f4','fatherland':'i1','wildwood':'i2','coyote-vs-acme':'i3','toy-story-5':'j1','tangles':'j2','iron-boy':'j3','once-upon-a-time-in-harlem':'r1','naza':'r2','american-doctor':'r3','musk':'r4'}
+POSTER={'the-odyssey':'odyssey','the-debut':'debut'} # where the cover has another short name; O='home/stories'
 def pack():
     from PIL import Image,ImageDraw,ImageFilter
+    import relight as R # the tape gets the light the real poster has
     import seal as SEAL # the app's wax seal, in a colour of the movie
     os.makedirs(O,exist_ok=True); m={}
     for s,n in SCENE.items():
         L=[f'shr/{s}-{k/2:g}.png' for k in range(1,11)]
         if os.environ.get('DRAFT') and os.path.exists(L[-1]): L=[x if os.path.exists(x) else L[-1] for x in L]
         if not all(os.path.exists(x) for x in L): print('not ready:',s); continue
-        b=Image.open(f's3/F-{n}.png').convert('RGB'); x,y,w,h=json.load(open(f'shr/{s}.json')); cut=b.crop((x,y,x+w,y+h)); k=Image.new('L',(w,h),0); ImageDraw.Draw(k).rectangle((14,14,w-15,h-15),fill=255); k=k.filter(ImageFilter.GaussianBlur(5)) # melts into the scene at its edge
+        F=f's3/F-{n}.png'; RL=os.path.exists(f's3/mask/{n}.png'); up=(lambda im,x0=0,y0=0: R.light(im,n,F,POSTER.get(s,s),x0,y0)) if RL else (lambda im,x0=0,y0=0: im); b=up(Image.open(F).convert('RGB')); x,y,w,h=json.load(open(f'shr/{s}.json')); cut=b.crop((x,y,x+w,y+h)); k=Image.new('L',(w,h),0); ImageDraw.Draw(k).rectangle((14,14,w-15,h-15),fill=255); k=k.filter(ImageFilter.GaussianBlur(5)) # melts into the scene at its edge
         bb=b.copy(); SEAL.put(bb,s); bb.save(f'{O}/{s}.jpg',quality=88,subsampling=0,optimize=True,progressive=True)
-        for v,f in zip((q/2 for q in range(1,11)),L): a=cut.copy(); a.paste(Image.open(f).convert('RGB').resize((w,h)),(0,0),k); z=b.copy(); z.paste(a,(x,y)); SEAL.put(z,s); a=z.crop((x,y,x+w,y+h)); a.save(f'{O}/{s}-{v:g}.jpg',quality=90,subsampling=0,optimize=True)
+        for v,f in zip((q/2 for q in range(1,11)),L): a=cut.copy(); a.paste(up(Image.open(f).convert('RGB').resize((w,h)),x,y),(0,0),k); z=b.copy(); z.paste(a,(x,y)); SEAL.put(z,s); a=z.crop((x,y,x+w,y+h)); a.save(f'{O}/{s}-{v:g}.jpg',quality=90,subsampling=0,optimize=True)
         m[s]=[x,y,hashlib.sha256(b''.join(open(z,'rb').read() for z in sorted(glob.glob(f'{O}/{s}.jpg')+glob.glob(f'{O}/{s}-*.jpg')))).hexdigest()[:8]]
     json.dump(m,open('home/stories.json','w'))
     if m: print(len(m),'movies',round(sum(os.path.getsize(f) for f in glob.glob(O+'/*.jpg'))/1e6,1),'MB, one share',max(os.path.getsize(f'{O}/{s}.jpg')+max(os.path.getsize(z) for z in glob.glob(f'{O}/{s}-*.jpg')) for s in m)//1000,'KB')
