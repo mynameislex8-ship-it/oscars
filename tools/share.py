@@ -14,7 +14,7 @@ def pack():
     for s,n in SCENE.items():
         L=[f'shr/{s}-{k/2:g}.png' for k in range(1,11)]
         if os.environ.get('DRAFT') and os.path.exists(L[-1]): L=[x if os.path.exists(x) else L[-1] for x in L]
-        if not all(os.path.exists(x) for x in L): print('not ready:',s); continue
+        if not all(os.path.exists(x) for x in L) or not os.path.exists(f's3/F-{n}.png') or not os.path.exists(f'shr/{s}.json'): print('not ready:',s); continue
         F=f's3/F-{n}.png'; RL=os.path.exists(f's3/mask/{n}.png'); up=(lambda im,x0=0,y0=0: R.light(im,n,F,POSTER.get(s,s),x0,y0)) if RL else (lambda im,x0=0,y0=0: im); b=up(Image.open(F).convert('RGB')); x,y,w,h=json.load(open(f'shr/{s}.json')); cut=b.crop((x,y,x+w,y+h)); k=Image.new('L',(w,h),0); ImageDraw.Draw(k).rectangle((14,14,w-15,h-15),fill=255); k=k.filter(ImageFilter.GaussianBlur(5)) # melts into the scene at its edge
         bb=b.copy(); SEAL.put(bb,s); bb.save(f'{O}/{s}.jpg',quality=88,subsampling=0,optimize=True,progressive=True)
         for v,f in zip((q/2 for q in range(1,11)),L): a=cut.copy(); a.paste(up(Image.open(f).convert('RGB').resize((w,h)),x,y),(0,0),k); z=b.copy(); z.paste(a,(x,y)); SEAL.put(z,s); a=z.crop((x,y,x+w,y+h)); a.save(f'{O}/{s}-{v:g}.jpg',quality=90,subsampling=0,optimize=True)
