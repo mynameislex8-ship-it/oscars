@@ -24,7 +24,7 @@ def printed(n,img,ax,sx,sz,x0=0,z0=0,rough=.34,wear=1):
     return bump(m,2.2,.006,2)
 def sleeve_front(sl,t):
     "the worn front: picture with the rubbed edges, and their height for the light"
-    import os; P_=f's3/t/{sl}-fw.png'
+    import os; P_=globals().get('COVER',{}).get(sl) or f's3/t/{sl}-fw.png'
     if not os.path.exists(P_): return printed(sl+'f',f's3/t/{sl}-f.png','X',w,h)
     m=printed(sl+'f',P_,'X',w,h,rough=.36); t_=m.node_tree; L=t_.links; A=t_.nodes.new; p=t_.nodes['Principled BSDF']; im=[n for n in t_.nodes if n.type=='TEX_IMAGE'][0]; src=im.inputs[0].links[0].from_socket; k=t.get('wr',0); N_=[]
     for q in('h','w'): i=A('ShaderNodeTexImage'); i.image=bpy.data.images.load(os.path.abspath(f's3/t/wear-{k}-{q}.png')); i.image.colorspace_settings.name='Non-Color'; i.interpolation='Cubic'; i.extension='EXTEND'; L.new(src,i.inputs[0]); N_.append(i)

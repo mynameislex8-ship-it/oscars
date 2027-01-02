@@ -42,8 +42,8 @@ def j1(): # Toy Story 5: the bedroom floor as a toy sees it, in the last light o
     g=bpy.data.objects.new('tab',None); C.objects.link(g); g.location=(-1.14,.04,.46); g.rotation_euler=(math.radians(-14),0,math.radians(38)); box_(1.02,.07,.76,(0,0,0),mat('rubb',hexc('#3fae5a'),.55,Subsurface_Weight=.1),.032,g,6); box_(.90,.01,.645,(0,-.036,0),mat('glsb',(.01,.01,.012,1),.08),.01,g); box_(.86,.004,.605,(0,-.0425,0),pic('s3/t/teamC-screen0.png',.86,.605,1.5),0,g)
     for x,y,a,c,t_ in((-.27,-3.66,1.22,'#d8382c',0),(.10,-3.50,1.85,'#2f74c8',0),(.36,-3.72,.62,'#f2b92a',0)): crayon(x,y,.0,a,c,.62)
     e_=put(tape('toy-story-5',4,.6),0,0,h/2+.026,rx=0,ry=0,rz=15) # it stands flat on the rug; the camera leans instead
-    spot((.6,6.2,4.6),(.0,-.4,.9),1500,(1,.62,.50),46,.8,.35); spot((2.6,3.6,3.4),(.4,0,1.2),520,(1,.66,.46),42,.8,.25); notfor(soft((-2.2,-.9,1.2),(.0,.2,1.0),.8,60,(.36,.80,1)),e_); soft((-2.5,-1.6,1.3),(-.2,0,1.0),.7,40,(.40,.82,1)); notfor(soft((.2,-4.6,3.4),(.1,-2.8,0),1.2,20,(1,.80,.72)),e_); notfor(soft((0,2.2,5.6),(0,6.4,3.0),2,90,(1,.66,.74)),e_)
-    notfor(sun((-.22,-.86,-.40),3.4,1.4,(1,.52,.30)),e_); soft((1.6,-4.7,2.7),(0,0,1.0),1.5,98,(1,.93,.88)); view(.62,1.0,11,-2)
+    onlyfor(spot((.6,6.2,4.6),(.0,-.4,.9),1500,(1,.62,.50),46,.8,.35),e_); onlyfor(spot((2.6,3.6,3.4),(.4,0,1.2),520,(1,.66,.46),42,.8,.25),e_); notfor(soft((.3,1.0,5.6),(0,-2.5,0),3.0,90,(.80,.70,1)),e_); notfor(soft((-2.2,-.9,1.2),(.0,.2,1.0),.8,60,(.36,.80,1)),e_); soft((-2.5,-1.6,1.3),(-.2,0,1.0),.7,40,(.40,.82,1)); notfor(soft((.2,-4.6,3.4),(.1,-2.8,0),1.2,20,(1,.80,.72)),e_); notfor(soft((0,2.2,5.6),(0,6.4,3.0),2,90,(1,.66,.74)),e_)
+    sun((float(OS_.environ.get('SX','-.16')),-.915,float(OS_.environ.get('SZ','-.37'))),6.5,.9,(1,.58,.34)); soft((1.6,-4.7,2.7),(0,0,1.0),1.5,98,(1,.93,.88)); view(.62,1.0,11,-2)
 def j2(): # Tangles: the house is dark, the door stands open, and the thread has run out of somebody's head all over the floor
     world(.006,(1,1,1)); rn=random.Random(3); wd=wood('#6c6b6d','#2f2e31',1.2,.30); bump(wd,42,.003,7)
     for i in range(-9,10): box_(.225,11,.05,(i*.23,.9,-.026+rn.uniform(-.002,.002)),wd,.005)
@@ -293,3 +293,200 @@ def j9(): # framed exactly as e9
     global SIDE,STORY,FBOT,N
     N='e9'
     SIDE=-1; STORY=True; FBOT=.637; globals().__setitem__('TFRAC',.60); world_of(e9x,45,0,lambda: (setattr(S.camera.data,'shift_x',S.camera.data.shift_x+.082),on_table('obsession',3.5,-5,.20)))
+
+# === All of a Sudden, option 3: j2a: sudden rain and a transparent umbrella. The place is a copy of f2 (team A)
+TC_SEEN=set()
+def tA_layer(n,c0,c1,c2,rough=(.28,.62),metal=.6,sc=1.0,edge='#c9bccf',kind=None,cell=(.014,.014),scr_=.30): # metal that has been used: stains, grain, scratches, dirt in the corners, bare edges
+    m=mat(n,hexc(c1),.4,metal,Specular_IOR_Level=.5); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(m); ge=A('ShaderNodeNewGeometry'); P=ge.outputs['Position']
+    big=noise(2.3*sc,7,.6,.4,P); fine=noise(38*sc,6,.6,0,P); col=ramp(big,(.32,hexc(c0)),(.50,hexc(c1)),(.70,hexc(c2))); col=mixc(ramp(fine,(.35,(.62,.62,.62,1)),(.65,(1.18,1.18,1.18,1))),(0,0,0,1),col) if 0 else mixc(.55,col,ramp(fine,(.35,(.45,.45,.45,1)),(.65,(1,1,1,1))),'MULTIPLY')
+    mp=A('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(3*sc,90*sc,60*sc); mp.inputs['Rotation'].default_value=(0,0,.5); L(P,mp.inputs[0]); sc_=noise(1.0,3,.5,.6,mp.outputs[0]); scr=ramp(sc_,(.66,(0,0,0,1)),(.72,(1,1,1,1))); col=mixc(math_('MULTIPLY',scr,scr_),col,hexc(edge))
+    bv=A('ShaderNodeBevel'); bv.samples=4; bv.inputs[0].default_value=.008; dt=A('ShaderNodeVectorMath'); dt.operation='DOT_PRODUCT'; L(bv.outputs[0],dt.inputs[0]); L(ge.outputs['True Normal'],dt.inputs[1]); wear=ramp(dt.outputs['Value'],(.90,(1,1,1,1)),(.985,(0,0,0,1))); col=mixc(math_('MULTIPLY',math_('MULTIPLY',wear,ramp(noise(21,5,.6,0,P),(.42,(0,0,0,1)),(.56,(1,1,1,1)))),.75),col,hexc(edge))
+    ao=A('ShaderNodeAmbientOcclusion'); ao.samples=4; ao.inputs['Distance'].default_value=.05; col=mixc(.8,col,ramp(ao.outputs['AO'],(.25,(.16,.14,.17,1)),(.85,(1,1,1,1))),'MULTIPLY'); h_=fine; nrm=bmp(fine,.0012); nrm=bmp(sc_,.0006,nrm)
+    if kind: # perforated sheet, or a row of drives
+        m2=A('ShaderNodeMapping'); m2.inputs['Scale'].default_value=(1/cell[0],0,1/cell[1]); L(co.outputs['Object'],m2.inputs[0]); vo=A('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=1; vo.inputs['Randomness'].default_value=0; vo.distance='EUCLIDEAN' if kind=='perf' else 'CHEBYCHEV'; L(m2.outputs[0],vo.inputs['Vector']); d=vo.outputs['Distance']; hole=ramp(d,(.30,(1,1,1,1)),(.36,(0,0,0,1))) if kind=='perf' else ramp(d,(.42,(0,0,0,1)),(.455,(1,1,1,1))); col=mixc(hole,col,(.004,.003,.006,1)); nrm=bmp(math_('SUBTRACT',1,hole),.004,nrm)
+    L(col,q.inputs['Base Color']); L(nrm,q.inputs['Normal']); mr=A('ShaderNodeMapRange'); mr.inputs[1].default_value=.35; mr.inputs[2].default_value=.65; mr.inputs[3].default_value=rough[0]; mr.inputs[4].default_value=rough[1]; L(noise(5*sc,7,.65,.8,P),mr.inputs[0]); L(mr.outputs[0],q.inputs['Roughness']); return m
+def tA_rubber(n,c): # a cable: dull skin, grey dust on top, small shine where hands have been
+    m=mat(n,hexc(c),.42); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(m); ge=A('ShaderNodeNewGeometry'); P=ge.outputs['Position']; a=hexc(c); col=ramp(noise(6,6,.6,0,P),(.34,tuple(v*.62 for v in a[:3])+(1,)),(.52,a),(.70,tuple(min(1,v*1.18+.012) for v in a[:3])+(1,))); sp=A('ShaderNodeSeparateXYZ'); L(ge.outputs['Normal'],sp.inputs[0]); du=math_('MULTIPLY',ramp(sp.outputs['Z'],(.45,(0,0,0,1)),(1,(1,1,1,1))),ramp(noise(26,8,.7,0,P),(.44,(0,0,0,1)),(.66,(1,1,1,1)))); col=mixc(math_('MULTIPLY',du,.38),col,hexc('#9a8f9c')); ao=A('ShaderNodeAmbientOcclusion'); ao.samples=4; ao.inputs['Distance'].default_value=.06; col=mixc(.7,col,ramp(ao.outputs['AO'],(.2,(.25,.22,.27,1)),(.8,(1,1,1,1))),'MULTIPLY'); L(col,q.inputs['Base Color']); mr=A('ShaderNodeMapRange'); mr.inputs[3].default_value=.24; mr.inputs[4].default_value=.62; L(noise(11,6,.6,0,P),mr.inputs[0]); L(mr.outputs[0],q.inputs['Roughness']); L(bmp(noise(120,3,.6,0,P),.0006),q.inputs['Normal']); return m
+TC_N=8; TC_R,TC_D,TC_L=2.20,.95,3.20; TC_F=(-.53,-2.05); TC_AZ=math.radians(97.5)
+def c_frame(): # an open umbrella lies on two of its tips and on its handle: that decides how it leans
+    re_=TC_R*math.cos(math.pi/TC_N); th=math.atan2(re_-.07,TC_L); d=(math.cos(TC_AZ),math.sin(TC_AZ)); ax=Vector((d[0]*math.cos(th),d[1]*math.cos(th),math.sin(th))); s_=Vector((d[1],-d[0],0)); u=s_.cross(ax); u=-u if u.z<0 else u
+    return Matrix(((s_.x,u.x,ax.x,TC_F[0]),(s_.y,u.y,ax.y,TC_F[1]),(s_.z,u.z,ax.z,.045),(0,0,0,1)))
+def c_prof(t): return TC_R*np.sin(t*1.25)/math.sin(1.25),TC_L+TC_D*(np.cos(t*1.25)-math.cos(1.25))/(1-math.cos(1.25))
+def c_skin(k,t,q): # a point of panel k: t from the middle to the rim, q from rib to rib; the film hangs a little between the ribs
+    a=(k+.5)*2*math.pi/TC_N-math.pi/2; b=a+2*math.pi/TC_N; t=t*(1-.20*q*(1-q)); r,z=c_prof(t); m=a+(b-a)*q; fx=np.cos(a)*(1-q)+np.cos(b)*q; fy=np.sin(a)*(1-q)+np.sin(b)*q; w_=.30
+    return np.stack([r*(fx*(1-w_)+np.cos(m)*w_),r*(fy*(1-w_)+np.sin(m)*w_),z-.010*4*q*(1-q)*t],-1)
+def c_film(): # clear vinyl: you see through it, its skin mirrors, it has a faint milk, and it lets the light pass
+    m=bpy.data.materials.new('c_film'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); A=t.nodes.new; L=t.links.new; tr=A('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(.955,.965,.985,1); gl=A('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=.07; co=A('ShaderNodeTexCoord'); nz=A('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=2.6; nz.inputs['Detail'].default_value=3; nz.inputs['Distortion'].default_value=.8; L(co.outputs['Object'],nz.inputs['Vector']); bp=A('ShaderNodeBump'); bp.inputs['Distance'].default_value=.007; L(nz.outputs[0],bp.inputs['Height']); L(bp.outputs[0],gl.inputs['Normal']); fr=A('ShaderNodeFresnel'); fr.inputs['IOR'].default_value=1.45; L(bp.outputs[0],fr.inputs['Normal']); mx=A('ShaderNodeMixShader'); mi=A('ShaderNodeMath'); mi.operation='MINIMUM'; mi.inputs[1].default_value=.26; L(fr.outputs[0],mi.inputs[0]); L(mi.outputs[0],mx.inputs[0]); L(tr.outputs[0],mx.inputs[1]); L(gl.outputs[0],mx.inputs[2]); tl=A('ShaderNodeBsdfTranslucent'); tl.inputs[0].default_value=(.90,.92,1,1); m2=A('ShaderNodeMixShader'); m2.inputs[0].default_value=.045; L(mx.outputs[0],m2.inputs[1]); L(tl.outputs[0],m2.inputs[2]); ou=A('ShaderNodeOutputMaterial'); L(m2.outputs[0],ou.inputs[0]); return m
+def c_water(): # drops: they bend the lights behind them
+    return one('c_water',lambda: mat('c_water',(1,1,1,1),.0,IOR=1.33,Transmission_Weight=1.0))
+def c_blobs(P,Nr,R_,m,flatk=.55,down=None,seg=(12,7)): # drops that sit on a skin: flat against it, longer where they run
+    P=np.asarray(P,float); Nr=np.asarray(Nr,float); Nr/=np.linalg.norm(Nr,axis=1)[:,None]; R_=np.asarray(R_,float); g=np.array([0,0,-1.]); D=g[None]-Nr*(Nr@g)[:,None]; l=np.linalg.norm(D,axis=1); D[l<.05]=np.cross(Nr[l<.05],[1,0,0]); D/=np.linalg.norm(D,axis=1)[:,None]; E=np.cross(Nr,D); down=np.ones(len(P)) if down is None else np.asarray(down,float)
+    na,nb=seg; a=np.linspace(0,2*np.pi,na,endpoint=False); b_=np.linspace(0,np.pi,nb); A_,B_=np.meshgrid(a,b_); u=(np.sin(B_)*np.cos(A_)).ravel(); v=(np.sin(B_)*np.sin(A_)).ravel(); w_=np.cos(B_).ravel(); tp=1-.35*np.clip(-v,0,1)
+    V=P[:,None]+R_[:,None,None]*(E[:,None]*(u*tp)[None,:,None]+D[:,None]*(v[None]*down[:,None])[...,None]+Nr[:,None]*(w_*flatk)[None,:,None]); F=[(j*na+i,(j+1)*na+i,(j+1)*na+(i+1)%na,j*na+(i+1)%na) for j in range(nb-1) for i in range(na)]; F=np.array(F)[:,::-1]
+    me=bpy.data.meshes.new('c_dr'); me.from_pydata(V.reshape(-1,3).tolist(),[],(F[None]+np.arange(len(P))[:,None,None]*na*nb).reshape(-1,4).tolist()); me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool)); o=bpy.data.objects.new('c_dr',me); C.objects.link(o); me.materials.append(m); o.visible_shadow=False; return o
+def c_umbrella():
+    rn=random.Random(12); M=c_frame(); Mn=np.array(M); W=lambda P: np.asarray(P)@Mn[:3,:3].T+Mn[:3,3]; film=c_film(); wh=mat('c_rib',hexc('#e9e7ee'),.32,.35,Coat_Weight=.4); st=mat('c_steel',hexc('#c9ccd6'),.22,1); pl=mat('c_white',hexc('#f1eef2'),.30,Coat_Weight=.5,Subsurface_Weight=.1); hem=mat('c_hem',hexc('#f3f0f8'),.35,Transmission_Weight=.35)
+    lst=lambda P: [tuple(p) for p in W(P)]
+    for k in range(TC_N):
+        Q,T_=np.meshgrid(np.linspace(0,1,26),np.linspace(.012,1,46)); G=W(c_skin(k,T_,Q)); field(G[...,0],G[...,1],G[...,2],film).name='c_film'
+        a=(k+.5)*2*math.pi/TC_N-math.pi/2; t=np.linspace(.012,1.0,24); r,z=c_prof(t); rib=np.stack([r*math.cos(a),r*math.sin(a),z-.016],-1); wire(lst(rib),.0105,wh); wire(lst(c_skin(k,np.full(24,1.0),np.linspace(0,1,24))),.0065,hem)
+        r2,z2=c_prof(np.array([.50])); j=(r2[0]*math.cos(a),r2[0]*math.sin(a),z2[0]-.03); c0=(.05*math.cos(a),.05*math.sin(a),TC_L+.10); dots([(*W([j])[0],.022)],wh,2); wire(lst([c0,[(c0[i]+j[i])/2 for i in range(3)],j]),.0085,st) # the stay from the slider to the rib
+        r3,z3=c_prof(np.array([1.0])); tip=np.array([r3[0]*math.cos(a),r3[0]*math.sin(a),z3[0]-.016]); q=(rib[-1]-rib[-2]); q=q/np.linalg.norm(q); wire(lst([tip-q*.04,tip+q*.01,tip+q*.05]),.017,pl); dots([(*W([tip+q*.055])[0],.019)],pl,2)
+    top=TC_L+TC_D
+    bpy.context.view_layer.update(); print('TIPS z',[[round(float(v),2) for v in W([c_skin(k,np.array([1.0]),np.array([0.0]))[0]])[0]] for k in(0,TC_N-1)])
+    def rod(pts,m): o=lathe(pts,m,(0,0,0),40); o.matrix_world=M; return o
+    rod([(0,.30),(.026,.30),(.026,top+.02),(0,top+.02)],st); rod([(0,top-.05),(.050,top-.05),(.055,top-.02),(.055,top+.005),(.075,top+.010),(.075,top+.022),(.030,top+.035),(.026,top+.24),(.018,top+.265),(0,top+.27)],pl); rod([(.027,TC_L-.10),(.045,TC_L-.10),(.045,TC_L+.06),(.062,TC_L+.07),(.062,TC_L+.12),(.045,TC_L+.13),(.027,TC_L+.13)],pl); rod([(.027,.30),(.046,.31),(.048,.62),(.040,.66),(.027,.67)],pl)
+    hk=.17; a=np.linspace(0,math.pi*1.05,20); wire(lst(np.stack([hk-hk*np.cos(a),0*a,.32-hk*np.sin(a)*1.35],-1)),.045,pl); print('CROOK low',min(float(p[2]) for p in W(np.stack([hk-hk*np.cos(a),0*a,.32-hk*np.sin(a)*1.35],-1)))-.045) # the crook lies on the board
+    P,Nr,R_,D=[],[],[],[]
+    for _ in range(2500):
+        k=rn.randrange(TC_N); t=math.sqrt(rn.uniform(.004,.98)); q=rn.uniform(.01,.99); e=.004; c=c_skin(k,np.array([t,t+e,t]),np.array([q,q,q+e if q<.98 else q-e])); n=np.cross(c[1]-c[0],c[2]-c[0]); n=n if n@np.array([c[0][0],c[0][1],1.2])>0 else -n; n=Mn[:3,:3]@(n/np.linalg.norm(n)); p=W([c[0]])[0]
+        vw=Vector((.25,-6.2,1.36))-Vector(p); fa=abs(Vector(n).dot(vw.normalized()))
+        if rn.random()>min(1,max(0,(fa-.22)/.40)): continue
+        s_=.006+.006*rn.random()+.020*rn.random()**5; P.append(p+n*s_*.18); Nr.append(n); R_.append(s_); D.append(1+(rn.random()<.25)*rn.uniform(.2,1.2))
+    c_blobs(P,Nr,R_,c_water(),.55,D)
+    for k in range(TC_N): # what runs down gathers at the tips and lets go
+        tip=W([c_skin(k,np.array([1.0]),np.array([0.0]))[0]])[0]
+        if tip[2]>.35: dots([(tip[0]+.0,tip[1],tip[2]-.055,.021)],c_water(),3)
+def c_beads(e_): # the first drops have hit the box before the umbrella stood there
+    rn=random.Random(31); dg=bpy.context.evaluated_depsgraph_get(); Mw=e_.matrix_world; R3=Mw.to_3x3(); mine={o.name for o in e_.children_recursive}; P,Nr,R_,D=[],[],[],[]; TR=[]
+    def cast(o,d):
+        ok,loc,nr,i,ob,_m=S.ray_cast(dg,Mw@Vector(o),(R3@Vector(d)).normalized()); return (loc,nr) if ok and ob.name in mine else None
+    def put_(o,d,s_,lg=1):
+        h_=cast(o,d)
+        if h_: P.append(tuple(h_[0]+h_[1]*s_*.12)); Nr.append(tuple(h_[1])); R_.append(s_); D.append(lg)
+        return h_
+    for _ in range(340): # front: never on the title or the two of them
+        x=rn.uniform(-1.06,.575); z=.915-1.80*rn.random()**1.25
+        if x>-.56 and(-.02<z<.70 and -.48<x<.50): continue
+        if x>-.56 and(-.86<z<=-.02 and -.50<x<.46): continue
+        put_((x,-1.5,z),(0,1,0),.0045+.005*rn.random()+.011*rn.random()**4,1+.5*rn.random())
+    for _ in range(80): put_((1.8,rn.uniform(-.125,.125),rn.uniform(-.85,.915)),(-1,0,0),.0045+.005*rn.random()+.010*rn.random()**4,1+.5*rn.random())
+    for _ in range(110): put_((rn.uniform(-1.05,.57),rn.uniform(-.125,.125),2.0),(0,0,-1),.006+.007*rn.random()+.016*rn.random()**4)
+    for x,z,ln in((-.53,.80,.55),(.535,.86,.60),(-.985,.66,.80),(-.80,.86,.34),(.545,-.10,.42)): # some of them run, and leave a thin wet path
+        q=[]; xx=x
+        for i in range(12):
+            xx+=rn.gauss(0,.0035); h_=cast((xx,-1.5,z-ln*i/11),(0,1,0))
+            if h_: q.append(tuple(h_[0]+h_[1]*.0005))
+        if len(q)>5: o=wire(q,.0030,c_water()); o.visible_shadow=False; o.parent=e_; o.matrix_parent_inverse=Mw.inverted(); put_((xx,-1.5,z-ln),(0,1,0),.0135,1.8)
+    o=c_blobs(P,Nr,R_,c_water(),.50,D); o.parent=e_; o.matrix_parent_inverse=Mw.inverted()
+def c_shelter(x,y,z=0): # is there film above this place?
+    M=c_frame(); v=M.to_3x3().inverted()@(Vector((x,y,z))-M.translation); u=M.to_3x3().inverted()@Vector((.07,.0,1)); 
+    for i in range(1,90):
+        p=v+u*(i*.055); r=math.hypot(p.x,p.y)
+        if r<TC_R*.96 and p.z>=TC_L:
+            t=math.asin(min(1,r/TC_R*math.sin(1.25)))/1.25; zf=TC_L+TC_D*(math.cos(t*1.25)-math.cos(1.25))/(1-math.cos(1.25)); v2=v+u*((i-1)*.055)
+            if p.z>=zf: return True
+    return False
+def c_hits(): # where drops land on the boards
+    rn=random.Random(77); H=[]
+    while len(H)<150:
+        x,y=rn.uniform(-2.2,2.2),-4.1+5.5*rn.random()**1.3
+        if not c_shelter(x,y): H.append((x,y,rn.uniform(.012,.15)))
+    return H
+def c_rings(): # the height of the rings in the puddles, as a picture
+    n=2400; Z=np.zeros((n,n),np.float32); xs=(np.arange(n)+.5)/n*4.8-2.4; ys=(np.arange(n)+.5)/n*5.8-4.2
+    for x,y,R0 in c_hits():
+        i0,i1=np.searchsorted(xs,(x-.24,x+.24)); j0,j1=np.searchsorted(ys,(y-.24,y+.24)); X,Y=np.meshgrid(xs[i0:i1],ys[j0:j1]); r=np.hypot(X-x,Y-y); Z[j0:j1,i0:i1]+=.0024*(1-R0*4)*np.cos((r-R0)*2*np.pi/.036)*np.exp(-((r-R0)/(.016+R0*.20))**2)
+    im=bpy.data.images.new('c_ring',n,n,alpha=False,float_buffer=True,is_data=True); px=np.ones((n,n,4),np.float32); px[...,0]=px[...,1]=px[...,2]=Z; im.pixels.foreach_set(px.ravel()); im.update(); im.pack(); return im
+def c_rain():
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    S.render.resolution_x,S.render.resolution_y=1080,1920; cm=S.camera; rn=random.Random(3); wt_=one('c_spl',lambda: mat('c_spl',(.93,.95,1,1),.08,IOR=1.33,Transmission_Weight=.62,Emission_Color=(.86,.84,1,1),Emission_Strength=.10))
+    def onprint(x,y,z): v=wv(S,cm,Vector((x,y,z))); vx=(v.x-.5)*1.0256+.5-.0468; vy=.5-((v.y-.5)*1.0256+.1023); return (.05<vx<.97 and .17<vy<.83) and y<.9 # as the story is framed afterwards
+    from shapely.geometry import MultiPoint,LineString as LS_
+    def im_(p): v=wv(S,cm,Vector(p)); return (v.x*9,v.y*16)
+    Mn=np.array(c_frame()); U=[c_skin(k,np.linspace(.02,1,9),np.full(9,q)) for k in range(TC_N) for q in(0,.5)]; U=np.concatenate(U)@Mn[:3,:3].T+Mn[:3,3]; RF=MultiPoint([im_(p) for p in U]).convex_hull.buffer(.03)
+    Q={0:[],1:[],2:[]}
+    for _ in range(6500): # fine threads, lit from behind; none of them falls under the umbrella, none in front of print
+        y=rn.uniform(-3.6,10); k=(y+6.2)/6.2; x=.25+rn.uniform(-1.45,1.45)*k; z=rn.uniform(-.3,2.4*k+.8); ln=rn.uniform(.16,.42)*(.75+.25*k); wd=rn.uniform(.0009,.0020)*(.7+.3*k)
+        if y<1.7 and z<.05 or y<-1.0 and rn.random()<.55: continue
+        if onprint(x,y,z) or onprint(x,y,z+ln) or c_shelter(x,y,z): continue
+        if RF.intersects(LS_([im_((x,y,z)),im_((x+.07*ln,y,z+ln))])): continue
+        sl=.07*ln; Q[rn.choices((0,1,2),(5,3,2))[0]].append([(x-wd,y,z),(x+wd,y,z),(x+sl+wd*.4,y,z+ln),(x+sl-wd*.4,y,z+ln)])
+    for i,(c,e,al) in enumerate((('#dfe4ff',1.15,.34),('#ffc6dd',1.15,.34),('#ffffff',1.6,.46))):
+        m=bpy.data.materials.new('c_rain%d'%i); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); A=t.nodes.new; em=A('ShaderNodeEmission'); em.inputs[0].default_value=hexc(c); em.inputs[1].default_value=e; tr=A('ShaderNodeBsdfTransparent'); mx=A('ShaderNodeMixShader'); mx.inputs[0].default_value=al; ou=A('ShaderNodeOutputMaterial'); t.links.new(tr.outputs[0],mx.inputs[1]); t.links.new(em.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],ou.inputs[0]); o=quads(np.array(Q[i]),m); o.visible_shadow=False; o.visible_diffuse=False
+    print('RAIN',[len(q) for q in Q.values()])
+    def splash(x,y,z0,k): # a little crown that flies apart
+        n=rn.randint(7,11); a0=rn.uniform(0,6); r0=.022*k; B=[]
+        o=lathe([(r0*.92,0),(r0*1.05,.010*k),(r0*1.35,.022*k),(r0*1.42,.021*k),(r0*1.12,.009*k),(r0*1.02,0)],wt_,(x,y,z0),28); o.visible_shadow=False
+        for i in range(n):
+            a=a0+i*2*math.pi/n+rn.gauss(0,.12); h_=k*rn.uniform(.030,.085); rr=r0*1.35+k*rn.uniform(.015,.060); q=[(x+math.cos(a)*(r0*1.35+(rr-r0*1.35)*u),y+math.sin(a)*(r0*1.35+(rr-r0*1.35)*u),z0+.020*k+h_*(1-(1-u)**2)) for u in(0,.3,.55)]
+            if rn.random()<.7: wire(q,.0022*k,wt_).visible_shadow=False
+            B.append((x+math.cos(a)*rr,y+math.sin(a)*rr,z0+.020*k+h_,k*rn.uniform(.0035,.0075)))
+        B.append((x,y,z0+k*rn.uniform(.07,.13),.008*k)); dots(B,wt_,2).visible_shadow=False
+    V=0
+    for x,y,R0 in sorted(c_hits(),key=lambda q:q[2])[:95]: splash(x,y,.002,rn.uniform(1.2,2.3)); V+=1
+    for _ in range(26):
+        x=rn.uniform(-2,2.4)
+        if not c_shelter(x,1.66): splash(x,1.63,.132,rn.uniform(1.0,1.7))
+def j2a(): # All of a Sudden: the same quay, and it starts to rain all at once; somebody has put an open umbrella over the tape
+    S.cycles.transparent_max_bounces=40; ring=c_rings()
+    world(.010,(.6,.7,1)); rn=random.Random(8); nr=np.random.default_rng(2)
+    r2=random.Random(41); lightsheet('s3/t/teamA-city2-base.png',22,11,(-1.0,24,4.95),1.0); lightsheet('s3/t/teamA-night.png',26,11,(-.5,25,6.6),.85); cloudsheet('s3/t/teamA-mist.png',26,2.6,(0,20,.55)); bpy.data.objects['s3/t/teamA-mist.png'].visible_glossy=False
+    lightsheet('s3/t/teamA-city2-base.png',7.5,3.9,(.1,1.92,2.55),1.15); q=[o for o in bpy.data.objects if o.name.startswith('s3/t/teamA-city2-base')][-1]; q.visible_camera=False # what the puddles on the deck see
+    wa=mat('tA_sein',hexc('#05070f'),.05,IOR=1.33); bump(wa,4,.0045,3); rw=random.Random(4); HIT=[(rw.uniform(-2.6,2.6),1.9+4.6*rw.random()**1.5,rw.uniform(.03,.22)) for _ in range(80)]
+    def wz(X,Y,ringed=False):
+        Z=-.42+.0042*np.sin(Y*5+1.4*np.sin(X*1.1)+.5*np.sin(X*3.1))+.0026*np.sin(Y*11+2*np.sin(X*.7+Y*.3))+.0016*np.sin(X*5+Y*3)
+        if ringed:
+            for a_,b_,R0 in HIT:
+                m_=(np.abs(X-a_)<.42)&(np.abs(Y-b_)<.42); r_=np.hypot(X[m_]-a_,Y[m_]-b_); Z[m_]+=(.0105*(1-R0*2.6)*np.cos((r_-R0)*2*np.pi/.085)*np.exp(-((r_-R0)/(.030+R0*.16))**2)+.010*np.exp(-(r_/.016)**2)*(R0<.08))*np.clip((6.9-b_)/2,0,1)
+        return Z
+    X,Y=np.meshgrid(np.linspace(-2.9,2.9,1000),np.linspace(1.75,7.0,900)); field(X,Y,wz(X,Y,True),wa); nx,ny=300,520
+    for xa,xb,ya,yb,e9 in((-9,9,7.0,23.85,1.5),(-9,-2.9,1.75,7.0,1),(2.9,9,1.75,7.0,1)): X,Y=np.meshgrid(np.linspace(xa,xb,nx),ya+(yb-ya)*np.linspace(0,1,ny)**e9); field(X,Y,wz(X,Y),wa)
+    def deck(n,c0,c1,c2,wet=1,rust=True): # old boards outdoors: grey and brown, grain that runs round the knots, cracks, dirt in the joints, water that stays
+        m=mat(n,hexc(c1),.6,Specular_IOR_Level=.5); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(m); oi=A('ShaderNodeObjectInfo'); ge=A('ShaderNodeNewGeometry'); P=ge.outputs['Position']; off=A('ShaderNodeVectorMath'); off.operation='MULTIPLY_ADD'; cb=A('ShaderNodeCombineXYZ'); [L(oi.outputs['Random'],cb.inputs[q_]) for q_ in(0,1)]; off.inputs[0].default_value=(1,1,1); ad=A('ShaderNodeVectorMath'); ad.operation='SCALE'; L(cb.outputs[0],ad.inputs[0]); ad.inputs['Scale'].default_value=37.0; av=A('ShaderNodeVectorMath'); av.operation='ADD'; L(co.outputs['Object'],av.inputs[0]); L(ad.outputs[0],av.inputs[1]); V=av.outputs[0]
+        mk=A('ShaderNodeMapping'); mk.inputs['Scale'].default_value=(1.1,4.2,1); L(V,mk.inputs[0]); kn=A('ShaderNodeTexVoronoi'); kn.inputs['Scale'].default_value=1; L(mk.outputs[0],kn.inputs['Vector']); kd=kn.outputs['Distance']; near=ramp(kd,(.0,(1,1,1,1)),(.26,(0,0,0,1)))
+        sp=A('ShaderNodeSeparateXYZ'); L(V,sp.inputs[0]); cy=math_('ADD',math_('MULTIPLY',sp.outputs['Y'],46),math_('MULTIPLY',near,5.5)); cg=A('ShaderNodeCombineXYZ'); L(math_('MULTIPLY',sp.outputs['X'],1.7),cg.inputs[0]); L(cy,cg.inputs[1]); gr=noise(1.0,7,.62,.5,cg.outputs[0]); cg2=A('ShaderNodeCombineXYZ'); L(math_('MULTIPLY',sp.outputs['X'],6),cg2.inputs[0]); L(math_('MULTIPLY',cy,3.4),cg2.inputs[1]); g2=noise(1.0,5,.6,.2,cg2.outputs[0])
+        col=ramp(gr,(.30,hexc(c0)),(.50,hexc(c1)),(.72,hexc(c2))); col=mixc(.45,col,ramp(g2,(.34,(.38,.38,.40,1)),(.62,(1,1,1,1))),'MULTIPLY'); col=mixc(math_('MULTIPLY',ramp(kd,(.0,(1,1,1,1)),(.10,(0,0,0,1))),.85),col,hexc('#1c1216'))
+        bd=ramp(oi.outputs['Random'],(0,(.58,.56,.62,1)),(.5,(.88,.86,.90,1)),(1,(1.0,1.0,1.0,1))); col=mixc(1,col,bd,'MULTIPLY'); grey=ramp(noise(1.1,7,.6,.5,P),(.42,(0,0,0,1)),(.62,(1,1,1,1))); col=mixc(math_('MULTIPLY',grey,.55),col,hexc('#7b7785'))
+        cr=ramp(gr,(.255,(1,1,1,1)),(.285,(0,0,0,1))); col=mixc(math_('MULTIPLY',cr,.9),col,(.006,.004,.006,1)); so=A('ShaderNodeSeparateXYZ'); L(co.outputs['Object'],so.inputs[0]); ay=math_('ABSOLUTE',so.outputs['Y'],0); ej=math_('ADD',ay,math_('MULTIPLY',g2,.016)); col=mixc(.92,col,ramp(ej,(.086,(1,1,1,1)),(.108,(.12,.09,.11,1))),'MULTIPLY') # dirt along the joints
+        if rust: # brown water has run from every nail
+            pw=A('ShaderNodeSeparateXYZ'); L(P,pw.inputs[0]); lat=math_('ABSOLUTE',math_('SUBTRACT',ay,.060),0)
+            for yn in(-3.2,-1.6): lo=math_('SUBTRACT',yn,pw.outputs['Y']); dn=math_('ADD',math_('ADD',math_('MULTIPLY',lat,1.0),math_('MULTIPLY',math_('MAXIMUM',lo,0),.085)),math_('MULTIPLY',math_('MAXIMUM',math_('SUBTRACT',-.010,lo),0),9)); dn=math_('ADD',dn,math_('MULTIPLY',g2,.008)); col=mixc(math_('MULTIPLY',ramp(dn,(.004,(1,1,1,1)),(.021,(0,0,0,1))),.80),col,hexc('#2a1512'))
+        bv=A('ShaderNodeBevel'); bv.samples=4; bv.inputs[0].default_value=.010; dt=A('ShaderNodeVectorMath'); dt.operation='DOT_PRODUCT'; L(bv.outputs[0],dt.inputs[0]); L(ge.outputs['True Normal'],dt.inputs[1]); ed=ramp(dt.outputs['Value'],(.92,(1,1,1,1)),(.99,(0,0,0,1))); col=mixc(math_('MULTIPLY',math_('MULTIPLY',ed,ramp(noise(13,5,.6,0,P),(.45,(0,0,0,1)),(.60,(1,1,1,1)))),.55),col,hexc('#b3a8ad'))
+        pu=noise(1.25,5,.52,.6,P); wt=ramp(pu,(.36,(0,0,0,1)),(.50,(1,1,1,1))) ; po=ramp(pu,(.500,(0,0,0,1)),(.522,(1,1,1,1))) ; col=mixc(math_('MULTIPLY',wt,.52*wet),col,(.05,.04,.055,1),'MIX') if 0 else mixc(math_('MULTIPLY',wt,.75*wet),col,(.34,.32,.37,1),'MULTIPLY'); L(col,q.inputs['Base Color'])
+        ro=math_('ADD',math_('MULTIPLY',gr,.35),.42); ro=math_('SUBTRACT',ro,math_('MULTIPLY',wt,.34*wet)); ro=math_('MAXIMUM',math_('SUBTRACT',ro,math_('MULTIPLY',po,.6*wet)),.025); L(ro,q.inputs['Roughness']); n=bmp(gr,.010); n=bmp(g2,.0032,n); n=bmp(math_('SUBTRACT',1,cr),.009,n); mn=A('ShaderNodeMix'); mn.data_type='VECTOR'; L(math_('MULTIPLY',po,.97*wet),mn.inputs[0]); L(n,mn.inputs[4]); ri=A('ShaderNodeTexImage'); ri.image=ring; ri.interpolation='Cubic'; ri.extension='CLIP'; mr_=A('ShaderNodeMapping'); mr_.inputs['Location'].default_value=(.5,4.2/5.8,0); mr_.inputs['Scale'].default_value=(1/4.8,1/5.8,1); L(P,mr_.inputs[0]); L(mr_.outputs[0],ri.inputs[0]); rb=A('ShaderNodeBump'); rb.inputs['Distance'].default_value=1.0; L(ri.outputs[0],rb.inputs['Height']); L(rb.outputs[0],mn.inputs[5]); L(mn.outputs[1],q.inputs['Normal']); return m # still water lies level
+    wd=deck('tA_deck','#272129','#4b434c','#736a74')
+    for i in range(-22,23): # old boards that run to the water, none quite like the next
+        y_=rn.uniform(-.2,.2)
+        for k_ in(-3.9,.02): o=box_(3.9,.196,.06,(i*.209+.02,k_+(y_ if k_<0 else 0)+(-.25 if k_>0 else 0),-.03+rn.uniform(-.005,.005)),wd,.008); o.rotation_euler=(rn.uniform(-.010,.010),0,math.radians(90)+rn.uniform(-.004,.004))
+    be=deck('tA_beam','#211a20','#453a42','#6d6068',.5,False) # the rim of the quay: three old beams, a mooring ring, and a rope made fast to it
+    for x_,L9 in((-4.35,3.9),(-.05,4.6),(4.45,4.3)): o=box_(L9,.215,.17,(x_,1.66,.045+r2.uniform(-.006,.006)),be,.026,None,4); o.rotation_euler=(r2.uniform(-.02,.02),r2.uniform(-.004,.004),r2.uniform(-.008,.008))
+    ir=tA_layer('tA_iron','#241a1c','#3d2c2a','#5d4138',(.45,.75),.5,2.0,'#8d6a58')
+    nl=tA_layer('tA_nail','#2b1d1b','#4a302a','#6d4638',(.4,.7),.5,3.0,'#a88a78'); dots([(i*.209+.02+dx+r2.uniform(-.008,.008),y_+r2.uniform(-.018,.018),.0025,.0092) for i in range(-22,23) for y_ in(-3.2,-1.6,.1,1.45) for dx in(-.06,.06)],nl,2)
+    for xr in(-1.72,1.62): # iron ring in its eye
+        box_(.13,.13,.014,(xr,1.64,.137),ir,.004); wire([(xr+.05*math.cos(a),1.64,.15+.05*math.sin(a)) for a in [k_*math.pi/8 for k_ in range(9)]],.012,ir); q=wire([(xr+.085*math.cos(a),1.60+.030*math.sin(a),.155+.072*math.sin(a)-.055) for a in [k_*2*math.pi/20 for k_ in range(20)]],.0125,ir,True)
+    rp=tA_rubber('tA_rope','#8a7a72'); bump(rp,70,.004,4) if 0 else None
+    def rope(P,R): # three strands laid round each other
+        P=np.array(P,float); u=np.linspace(0,1,len(P)); n_=420; U=np.linspace(0,1,n_); Q=np.stack([np.interp(U,u,P[:,k_]) for k_ in range(3)],1)
+        for _ in range(40): Q[1:-1]=(Q[:-2]+2*Q[1:-1]+Q[2:])/4
+        T_=np.gradient(Q,axis=0); ln=np.linalg.norm(T_,axis=1); T_/=ln[:,None]; s_l=np.cumsum(ln); a1=np.cross(T_,[0,0,1.]); a1/=np.linalg.norm(a1,axis=1)[:,None]+1e-9; a2=np.cross(a1,T_)
+        for k_ in range(3): ph=s_l/(R*4.6)*math.pi*.9+k_*2*math.pi/3; W_=Q+R*.52*(np.cos(ph)[:,None]*a1+np.sin(ph)[:,None]*a2); wire([tuple(w_) for w_ in W_],R*.56,rp)
+    rope([(1.60,1.56,.11),(1.56,1.40,.05),(1.44,1.28,.030),(1.24,1.24,.028),(1.14,1.10,.028),(1.26,.96,.028),(1.46,.98,.028),(1.58,1.12,.030),(1.52,1.26,.058),(1.34,1.30,.060),(1.20,1.16,.058),(1.30,1.02,.056),(1.50,1.04,.056),(1.70,.90,.030),(1.95,.84,.028),(2.3,.9,.028)],.026)
+    nd=mat('tA_ndl',hexc('#4b3430'),.8) # needles and crumbs in the joints
+    Q=[]
+    for _ in range(420): i=r2.randint(-9,8); x=i*.209+.02+.1045+r2.gauss(0,.010); y=r2.uniform(-4.0,1.4); a=math.pi/2+r2.gauss(0,.30) if r2.random()<.8 else r2.uniform(0,3.1); L9=r2.uniform(.02,.062); c_,n_=math.cos(a),math.sin(a); z_=r2.uniform(.001,.007); Q.append([(x-c_*L9,y-n_*L9,z_),(x-n_*.0013,y+c_*.0013,z_+.002),(x+c_*L9,y+n_*L9,z_+r2.uniform(0,.006)),(x+n_*.0013,y-c_*.0013,z_+.002)])
+    quads(np.array(Q),nd); dots([(r2.randint(-9,8)*.209+.1245+r2.gauss(0,.016),r2.uniform(-4,1.4),.002,r2.uniform(.0012,.0046)) for _ in range(900)],nd,1)
+    LM={}
+    def lmat(c,wet_): # veins and blade from the picture, light shines through, wet ones shine
+        if (c,wet_) in LM: return LM[c,wet_]
+        m=bpy.data.materials.new('tA_lf%d%d'%(c,wet_)); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); A=t.nodes.new; L=t.links.new; im=A('ShaderNodeTexImage'); im.image=bpy.data.images.load(OS_.path.abspath(f's3/t/teamA-leaf{c}.png')); d1=A('ShaderNodeBsdfPrincipled'); d1.inputs['Roughness'].default_value=.16 if wet_ else .52; tl=A('ShaderNodeBsdfTranslucent'); mx=A('ShaderNodeMixShader'); mx.inputs[0].default_value=.12 if wet_ else .36; tr=A('ShaderNodeBsdfTransparent'); m2=A('ShaderNodeMixShader'); ou=A('ShaderNodeOutputMaterial'); bw=A('ShaderNodeRGBToBW'); L(im.outputs[0],bw.inputs[0]); bp=A('ShaderNodeBump'); bp.inputs['Distance'].default_value=.006; L(bw.outputs[0],bp.inputs['Height']); L(bp.outputs[0],d1.inputs['Normal']); L(im.outputs[0],d1.inputs['Base Color']); L(im.outputs[0],tl.inputs['Color']); L(d1.outputs[0],mx.inputs[1]); L(tl.outputs[0],mx.inputs[2]); L(im.outputs[1],m2.inputs[0]); L(tr.outputs[0],m2.inputs[1]); L(mx.outputs[0],m2.inputs[2]); L(m2.outputs[0],ou.inputs[0]); LM[c,wet_]=m; return m
+    def leaf(x,y,k,a,c,wet_=0,tx=0,ty=0,cu=1.0): # dry ones curl up at their points, wet ones lie down
+        n=34; u=np.linspace(0,1,n); U,V_=np.meshgrid(u,u); rx_,ry_=U-.5,V_-.37; rr_=np.hypot(rx_,ry_); an=np.arctan2(ry_,rx_); sd=r2.uniform(0,9); cu_=.07 if wet_ else cu; D=cu_*(.95*rr_**2.1*(1+.55*np.sin(an*3+sd)+.35*np.sin(an*5+sd*2))+.035*np.sin(U*13+sd)*rr_+.02*np.sin(V_*17+sd)*rr_); o=field((U-.5)*k,(V_-.5)*k,np.maximum(D,0)*k,lmat(c,wet_)); lay=o.data.uv_layers.new(name='u'); L_=np.zeros(len(o.data.loops),int); o.data.loops.foreach_get('vertex_index',L_); lay.data.foreach_set('uv',np.stack([U.ravel()[L_],V_.ravel()[L_]],1).ravel()); o.rotation_euler=(tx,ty,a); o.location=(x,y,.0055+k*.33*(abs(math.sin(tx))+abs(math.sin(ty)))); return o
+    for x_,y_,k,a,c,w_,tx,ty,cu in( # where the wind has put them: a small drift in front on the left, some in the joints and at the foot of the tape
+        (-.50,-3.06,.235,.5,0,0,.10,-.06,1.0),(-.34,-3.22,.20,2.3,1,0,-.06,.16,.9),(-.57,-3.30,.17,4.0,3,0,.05,.10,1.2),(-.22,-3.00,.15,5.2,2,0,.28,.0,1.1),(-.40,-2.88,.16,1.2,4,0,.0,-.22,1.3),(-.12,-3.44,.19,3.3,0,1,0,0,1),
+        (.30,-3.16,.215,.9,1,1,0,0,1),(.47,-2.90,.17,2.9,3,0,.12,.14,1.1),(.62,-3.34,.15,5.6,2,0,-.2,.05,1.2),(.16,-2.78,.13,1.9,4,0,.1,.3,1.3),
+        (-.96,-.34,.20,.7,0,0,.35,.1,1.0),(-.78,-.48,.17,2.6,1,0,.1,-.2,1.1),(-1.12,-.62,.18,4.4,3,0,.05,.1,1),(-1.02,.30,.16,1.5,2,0,.2,0,1),(-1.25,.9,.17,3.0,0,0,.1,.1,1),(-1.06,-1.5,.19,5.4,1,0,0,.12,1),
+        (1.02,-.30,.18,2.2,1,0,.3,-.1,1),(1.14,-1.05,.19,.4,0,0,.08,.1,1),(1.00,.45,.15,3.9,3,0,.1,.2,1.1),(1.22,.2,.14,1.1,2,0,.0,.1,1)): leaf(x_,y_,k,a,c,w_,tx,ty,cu)
+    e_=put(tape('all-of-a-sudden',4,.6),0,0,h/2+.006,rx=0,ry=0,rz=-19)
+    spot((-2.7,2.3,2.6),(-.2,0,1.1),760,'#ff86c0',50,.9,.22); spot((2.7,2.2,2.8),(.3,0,1.1),640,'#8fb2ff',50,.9,.22) # the city on both sides: rose, and cool blue
+    notfor(spot((1.9,5.6,3.3),(-.25,-1.6,0),1150,(1,.72,.80),38,.8,.05),e_) # from behind: the tape throws its shadow over the wet boards
+    notfor(spot((-1.1,-3.9,4.6),(.05,-2.2,0),300,(1,.78,.56),46,.9,.16),e_); notfor(soft((1.8,-2.6,2.6),(0,-3.0,0),1.6,20,(1,.78,.70)),e_); notfor(soft((-2.2,-2.2,2.6),(0,-2.6,0),1.6,26,(.60,.66,1)),e_); soft((-1.7,-4.9,2.9),(0,0,1.0),2.2,172,(1,.96,.94)); soft((2.9,-3.0,1.7),(.2,0,1),1.5,34,(1,.80,.66)); view(1.36,.94,11,1.2)
+    bpy.context.view_layer.update(); c_beads(e_); c_umbrella(); c_rain(); TC_SEEN.update(o.name for o in bpy.data.objects)
+LIFT.update(j2a=82); TOPS.update(j2a=.20)
+def c_wrap(f): # nothing mirrors the ticket: its score changes, the picture under it does not
+    def g():
+        f()
+        for o in bpy.data.objects:
+            if o.name not in TC_SEEN and o.type!='LIGHT': o.visible_glossy=False
+    return g
+j2a=c_wrap(_e(j2a,'all-of-a-sudden',4,5,(46,(1,.95,.90)),sink=0,side=-1))

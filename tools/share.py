@@ -3,7 +3,7 @@ pack(): shr/*.png (the ten scores, tools/story_scores.py) + the finished scene -
 CSS, JS, button(): used by tools/one.py and tools/films.py. Nothing is fetched before the stars are given and the button is in sight."""
 import os,json,glob,hashlib
 SCENE={'dune-part-three':'o2','the-odyssey':'o1','backrooms':'o3','the-invite':'o4','you-can-see-everything':'o5','club-kid':'w2','coward':'p2','la-bola-negra':'p3',
- 'wild-horse-nine':'ob5','project-hail-mary':'e2','the-debut':'e3','possible-love':'e4','i-play-rocky':'e5','elsinore':'e6','obsession':'f9','rose':'e8','artificial':'f1','all-of-a-sudden':'f2','tender-loving-care':'f3','fjord':'f4','fatherland':'i1','wildwood':'i2','coyote-vs-acme':'i3','toy-story-5':'j1','tangles':'j2','iron-boy':'j3','once-upon-a-time-in-harlem':'r1','naza':'r2','american-doctor':'r3','musk':'r4'}
+ 'wild-horse-nine':'ob5','project-hail-mary':'e2','the-debut':'e3','possible-love':'e4','i-play-rocky':'e5','elsinore':'e6','obsession':'f9','rose':'e8','artificial':'f1','all-of-a-sudden':'f2a','tender-loving-care':'f3','fjord':'f4','fatherland':'i1','wildwood':'i2','coyote-vs-acme':'i3','toy-story-5':'j1','tangles':'j2','iron-boy':'j3','once-upon-a-time-in-harlem':'r1','naza':'r2','american-doctor':'r3','musk':'r4'}
 O='home/stories'
 POSTER={'the-odyssey':'odyssey','the-debut':'debut'} # where the cover has another short name
 def pack():
