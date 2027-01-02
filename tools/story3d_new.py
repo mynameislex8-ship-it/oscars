@@ -1,8 +1,9 @@
 # the movies after the first eight (e..). One sentence each; read STORY-PICTURE-MANUAL.md first
 # more light for the tape alone, in watts, by scene: the cover may not be darker than the real poster (tools/cover_light.py)
-LIFT=dict(e1=150,ob5=150,e2=50,ob4=56,e3=30,e4=115,e6=82,e8=56,e5=16,e9=230)
+LIFT=dict(e1=150,ob5=150,e2=110,ob4=56,e3=30,e4=115,e6=82,e8=56,e5=16,e9=230)
 # upper edge of the tape, as part of the height: Instagram covers the first .14, so what stands above the tape needs room below that line
-TOPS=dict(e1=.245,ob5=.245,e2=.255,ob4=.255,e3=.20,e4=.165,e5=.235,e6=.225,e8=.25,e9=.262)
+ROOM=('e2','ob5','e4','e5','e8','f3','f4','i1','i2','i3','j2','j3','r1','r3','r4')
+TOPS=dict(e1=.245,ob5=.245,e2=.255,ob4=.255,e4=.165,e5=.235,e8=.25,e9=.262)
 def lift_():
     w_=LIFT.get(N)
     if w_: l=area((-1.9,-4.9,2.5),(0,0,1.0),1.5,w_,(1,.96,.92)); l.visible_glossy=False; l.visible_camera=False; onlyfor(l,TAPE)
@@ -65,7 +66,8 @@ def rockstone(): # golden brown stone in layers: cracks, pores, worn edges, dust
     wv=A('ShaderNodeTexWave'); wv.bands_direction='Z'; wv.inputs['Scale'].default_value=2.1; wv.inputs['Distortion'].default_value=7; wv.inputs['Detail'].default_value=6; wv.inputs['Detail Scale'].default_value=1.6; L(co.outputs['Object'],wv.inputs['Vector']); strata=ramp(wv.outputs[1],(.15,g_(.35)),(.55,g_(1)),(.90,g_(.62)))
     col=ramp(noise(3.4,11,.62,.6),(.24,hexc('#38200f')),(.42,hexc('#7a4c20')),(.56,hexc('#b07a3a')),(.70,hexc('#d6a862')),(.86,hexc('#efd6a0'))); col=mixc(.40,col,strata,'MULTIPLY'); col=mixc(.30,col,ramp(noise(46,4),(.35,g_(.45)),(.65,g_(1.0))),'MULTIPLY'); col=mixc(.88,col,cr,'MULTIPLY'); col=mixc(.75,col,pores,'MULTIPLY')
     ge=A('ShaderNodeNewGeometry'); edge=ramp(ge.outputs['Pointiness'],(.49,g_(0)),(.545,g_(1))); hol=ramp(ge.outputs['Pointiness'],(.43,g_(.25)),(.495,g_(1))); col=mixc(1,col,hol,'MULTIPLY'); e2=math_('MULTIPLY',edge,math_('MULTIPLY',noise(18,6),.95)); col=mixc(e2,col,hexc('#f3dcae'))
-    ly=noise(5.5,5); lich=ramp(ly,(.66,g_(0)),(.70,g_(1))); col=mixc(math_('MULTIPLY',lich,.75),col,hexc('#3fae9d')); L(col,q.inputs['Base Color'])
+    ao=A('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.16; ao.samples=8; col=mixc(1,col,ramp(ao.outputs['AO'],(.25,g_(.05)),(.62,g_(.42)),(.97,g_(1))),'MULTIPLY')
+    ly=noise(5.5,5); lich=ramp(ly,(.70,g_(0)),(.74,g_(1))); col=mixc(math_('MULTIPLY',lich,.75),col,hexc('#3fae9d')); L(col,q.inputs['Base Color'])
     gl=A('ShaderNodeTexVoronoi'); gl.inputs['Scale'].default_value=150; L(co.outputs['Object'],gl.inputs['Vector']); se=A('ShaderNodeSeparateColor'); L(gl.outputs['Color'],se.inputs[0]); mica=ramp(se.outputs[0],(.93,g_(0)),(.95,g_(1))); L(ramp(mica,(0,g_(.88)),(1,g_(.16))),q.inputs['Roughness']); L(math_('MULTIPLY',mica,.7),q.inputs['Metallic'])
     n=bmp(big,.060); n=bmp(mid,.022,n); n=bmp(pores,.030,n); n=bmp(strata,.014,n); n=bmp(noise(9,12,.62),.034,n); n=bmp(noise(70,6),.005,n); L(n,q.inputs['Normal']); return m
 def crystal2(): # the turquoise that grows in the joints
@@ -73,22 +75,27 @@ def crystal2(): # the turquoise that grows in the joints
 def hullmetal(name,c,rough,metal,wear): # plates that flew for years: scratches, dirt in the joints, bare edges, heat marks
     m=mat(name,hexc(c),rough,metal); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(m); oi=A('ShaderNodeObjectInfo'); base=mixc(.35,hexc(c),ramp(oi.outputs['Random'],(0,g_(.50)),(1,g_(1.0))),'MULTIPLY')
     mp=A('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(90,3,90); mp.inputs['Rotation'].default_value=(0,0,.35); L(co.outputs['Object'],mp.inputs[0]); s1=ramp(noise(1,3,.5,0,mp.outputs[0]),(.62,g_(0)),(.68,g_(1))); mp2=A('ShaderNodeMapping'); mp2.inputs['Scale'].default_value=(4,110,110); mp2.inputs['Rotation'].default_value=(0,0,-.5); L(co.outputs['Object'],mp2.inputs[0]); s2=ramp(noise(1,3,.5,0,mp2.outputs[0]),(.66,g_(0)),(.70,g_(1)))
-    dirt=ramp(noise(4.5,10,.66,.8),(.34,g_(.30)),(.62,g_(1))); ao=A('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.10; ao.samples=6; aod=ramp(ao.outputs['AO'],(.35,g_(.18)),(.95,g_(1))); col=mixc(.80,base,dirt,'MULTIPLY'); col=mixc(1,col,aod,'MULTIPLY')
+    dirt=ramp(noise(4.5,10,.66,.8),(.34,g_(.30)),(.62,g_(1))); ao=A('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.10; ao.samples=6; aod=ramp(ao.outputs['AO'],(.35,g_(.05)),(.70,g_(.45)),(.97,g_(1))); col=mixc(.80,base,dirt,'MULTIPLY'); col=mixc(1,col,aod,'MULTIPLY')
     bv=A('ShaderNodeBevel'); bv.samples=5; bv.inputs[0].default_value=.014; ge=A('ShaderNodeNewGeometry'); dp=A('ShaderNodeVectorMath'); dp.operation='DOT_PRODUCT'; L(bv.outputs[0],dp.inputs[0]); L(ge.outputs['Normal'],dp.inputs[1]); ed=ramp(dp.outputs['Value'],(.90,g_(1)),(.985,g_(0))); w_=math_('MULTIPLY',ed,ramp(noise(24,6),(.42,g_(0)),(.56,g_(1)))); col=mixc(math_('MULTIPLY',w_,wear),col,hexc('#d8d2c8')); col=mixc(math_('MULTIPLY',math_('MAXIMUM',s1,s2),.35),col,hexc('#efe8dc')); L(col,q.inputs['Base Color'])
     L(ramp(math_('ADD',math_('MULTIPLY',dirt,-.35),math_('ADD',math_('MULTIPLY',noise(11,7),.5),rough+.12)),(.0,g_(.10)),(1,g_(.85))),q.inputs['Roughness']); n=bmp(noise(3.2,4),.010,bv.outputs[0]); n=bmp(s1,-.0022,n); n=bmp(s2,-.0022,n); L(bmp(noise(120,3),.0009,n),q.inputs['Normal']); return m
 def foil2(name): # gold blanket, crumpled
     m=mat(name,hexc('#d39a35'),.16,1); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(m); wp=noise(3,4); v=A('ShaderNodeTexVoronoi'); v.feature='SMOOTH_F1'; v.inputs['Scale'].default_value=11; v.inputs['Smoothness'].default_value=.12; L(co.outputs['Object'],v.inputs['Vector']); v2=A('ShaderNodeTexVoronoi'); v2.inputs['Scale'].default_value=27; L(co.outputs['Object'],v2.inputs['Vector']); n=bmp(v.outputs[0],.075); n=bmp(v2.outputs[0],.020,n); L(bmp(wp,.03,n),q.inputs['Normal']); L(ramp(noise(7,6),(.35,hexc('#8f5a14')),(.65,hexc('#f0bd55'))),q.inputs['Base Color']); return m
+def chisel(bm,k,f,sd,amp=1): # plates of stone: every cell stands at its own height, with a real crack round it
+    bm.normal_update(); S_=Vector((sd*3.1,sd*1.7,sd*.9)); N_=[v.normal.copy() for v in bm.verts]
+    for v,n in zip(bm.verts,N_):
+        p=v.co/k; w_=Vector((NO.noise(p*3+S_),NO.noise(p*3+S_*2),NO.noise(p*3+S_*3)))*.10; D,P=NO.voronoi((p+w_)*f+S_); h_=NO.noise(P[0]*3.7+S_); gap=D[1]-D[0]; t_=min(1,gap/.09); t_=t_*t_*(3-2*t_)
+        v.co+=n*k*amp*((-.034+.034*t_)+.075*h_+.010*NO.noise(p*17+S_)+.006*NO.noise(p*41+S_))
 def rocky2(c,k,legs,seed=3): # c: middle of the body; legs: hip, knee, hand in the world
     st=one('rks2',rockstone); tq=one('tq2',crystal2); G=[]
     bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=6,radius=1)
     for v in bm.verts:
         q=v.co.copy(); sg=lambda a,n: math.copysign(abs(a)**n,a); x,y,z=sg(q.x,.72),sg(q.y,.80),sg(q.z,.72); t_=(z+1)/2; w_=.44+.56*t_**.8; n_=1+.10*NO.noise(Vector((x*1.6+seed,y*1.6,z*1.6)))+.035*NO.noise(Vector((x*5,y*5+seed,z*5))); pl=Vector((x*w_*.60*n_,y*(.55+.35*t_)*.46*n_,(z*.52+.06*math.cos(x*2.2))*n_)); v.co=pl*k
-    o=obj('bd2',bm,[st]); o.location=c; G.append(o)
+    chisel(bm,k,2.3,seed,1.35); o=obj('bd2',bm,[st]); o.location=c; G.append(o)
     def slab(a,b,w0,w1,sd): # a long block of stone, edges knocked off
-        a,b=Vector(a),Vector(b); d=b-a; L=d.length; bm=bmesh.new(); bmesh.ops.create_cube(bm,size=2); bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=15,use_grid_fill=True)
+        a,b=Vector(a),Vector(b); d=b-a; L=d.length; bm=bmesh.new(); bmesh.ops.create_cube(bm,size=2); bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=34 if w0>.05*k else 9,use_grid_fill=True)
         for v in bm.verts:
-            q=v.co; u=(q.z+1)/2; w_=(w0+(w1-w0)*u)*(1-.30*max(0,abs(q.z)-.62)/.38)*(1+.16*math.sin(u*math.pi)); rr=math.hypot(q.x,q.y)+1e-6; m_=max(abs(q.x),abs(q.y)); f=(m_/rr)**.55; n_=1+.17*NO.noise(Vector((q.x*1.3+sd,q.y*1.3,q.z*1.7)))+.05*NO.noise(Vector((q.x*4+sd,q.y*4,q.z*5))); v.co=Vector((q.x*f*w_*n_,q.y*f*w_*.80*n_,(u-.5)*L*1.10))
-        o=obj('sl2',bm,[st]); o.location=(a+b)/2; o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); G.append(o); return o
+            q=v.co; u=(q.z+1)/2; w_=(w0+(w1-w0)*u)*(1-.30*max(0,abs(q.z)-.62)/.38)*(1+.16*math.sin(u*math.pi)); rr=math.hypot(q.x,q.y)+1e-6; m_=max(abs(q.x),abs(q.y)); f=(m_/rr)**.28; n_=1+.17*NO.noise(Vector((q.x*1.3+sd,q.y*1.3,q.z*1.7)))+.05*NO.noise(Vector((q.x*4+sd,q.y*4,q.z*5))); v.co=Vector((q.x*f*w_*n_,q.y*f*w_*.80*n_,(u-.5)*L*1.10))
+        chisel(bm,k,2.7 if w0>.05*k else 6,sd,.70 if w0>.05*k else .18); o=obj('sl2',bm,[st]); o.location=(a+b)/2; o.rotation_euler=d.to_track_quat('Z','Y').to_euler(); G.append(o); return o
     def ball(p,r_,m,sq=(1,1,1)):
         bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1)
         for v in bm.verts: v.co=Vector((v.co.x*sq[0],v.co.y*sq[1],v.co.z*sq[2]))*r_*(1+.16*NO.noise(v.co*1.8+Vector((p[0]*9,p[1]*7,p[2]*5))))
@@ -98,7 +105,7 @@ def rocky2(c,k,legs,seed=3): # c: middle of the body; legs: hip, knee, hand in t
         for t in(-.9,.0,.9): e=wr+(u*math.sin(t)+w_*.25*math.cos(t))*.07*k; slab(wr+d*.0,e+d*.10*k+u*math.sin(t)*.05*k,.046*k,.040*k,n+t); slab(e+d*.09*k+u*math.sin(t)*.05*k,e+d*.20*k+u*math.sin(t)*.01*k-w_*.03*k,.038*k,.020*k,n+t+3)
     return G
 def e2(): # Project Hail Mary: inside the line everything is red; the friend holds on to the tape
-    world(.006,(1,.035,.02)); rn=random.Random(4); lightsheet('s3/t/redline2.png',17,30.2,(-.1,17,2.6),.15); lightsheet('s3/t/tear2.png',13.5,24,(-.6,15,2.9),1.7)
+    world(.006,(1,.035,.02)); rn=random.Random(4); lightsheet('s3/t/reddust.png',17,30.2,(-.1,17,2.6),2.1)
     A_,B_,C_=[],[],[]
     for _ in range(5200): # the living dust streams past, from far away to behind the camera
         y=-4.6+18*rn.random()**1.25; q=rn.uniform(.75,1.0)*(1.15+.30*max(0,y))*(1+rn.random()**2*.9); a=rn.uniform(0,6.283); x=q*math.cos(a)*.92; z=1.0+q*math.sin(a)*1.35
@@ -109,24 +116,35 @@ def e2(): # Project Hail Mary: inside the line everything is red; the friend hol
     dots(A_,shine(hexc('#ff2a10'),2.2),0); dots(B_,shine(hexc('#ff6a2a'),2.4),0); dots(C_,shine(hexc('#ffb38a'),2.2),0)
     e_=put(tape('project-hail-mary',4.5,.6),0,0,h/2+.02,rx=-4,ry=7,rz=-16)
     hw=hullmetal('hul1','#a8a29a',.42,.35,.8); hg=hullmetal('hul2','#3c3e44',.38,.8,.9); hgf=foil2('hul3'); rq=random.Random(21)
+    for m_ in(hw,hg,hgf): # the near part of the hull sinks into the dark: it is large, but it is not the subject
+        t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(m_); ge=A('ShaderNodeNewGeometry'); se=A('ShaderNodeSeparateXYZ'); L(ge.outputs['Position'],se.inputs[0]); mr=A('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; L(se.outputs[1],mr.inputs[0]); [setattr(mr.inputs[k_],'default_value',v_) for k_,v_ in((1,-4.0),(2,-1.9),(3,.07),(4,1))]; f=q.inputs['Base Color'].links[0].from_socket; L(mixc(1,f,mr.outputs[0],'MULTIPLY'),q.inputs['Base Color']); L(math_('MULTIPLY',mr.outputs[0],.5),q.inputs['Specular IOR Level'])
     HU=bpy.data.objects.new('hull_',None); C.objects.link(HU); Rr=5.2
     for a in range(-9,10):
         for k in range(-7,9):
+            if k==-6 and abs(a)<2: # one wide hatch under the ticket: room for the words of the one who shares it
+                if a==0:
+                    o=box_(1.80,.60,.05,(0,k*.64+.25,-.045),hw,.012,HU)
+                    for x_ in np.linspace(-.84,.84,9):
+                        for y_ in(-.265,.265): q=lathe([(0,0),(.016,0),(.016,.010),(0,.012)],hg,(x_,k*.64+.25+y_,-.021),10); q.parent=HU
+                [rq.random() for _ in range(3)]; continue
             an=a*.115+rq.uniform(-.002,.002); w_,l_=.56,.60; m_=rq.choice((hw,hw,hw,hw,hw,hgf,hg)); o=box_(w_,l_,.05+rq.choice((0,0,.02,.04)),(Rr*math.sin(an),k*.64+.25,Rr*math.cos(an)-Rr-.03),m_,.010,HU); o.rotation_euler=(0,an,0)
             if rq.random()<.30: q=box_(rq.uniform(.05,.16),rq.uniform(.08,.26),rq.uniform(.02,.05),((Rr+.05)*math.sin(an+rq.uniform(-.03,.03)),k*.64+.25+rq.uniform(-.15,.15),(Rr+.05)*math.cos(an)-Rr),rq.choice((hw,hg,hgf)),.008,HU); q.rotation_euler=(0,an,0)
             for c_ in((-.25,-.27),(.25,-.27),(-.25,.27),(.25,.27)):
                 if k<0: q=lathe([(0,0),(.016,0),(.016,.010),(0,.012)],hg,((Rr)*math.sin(an)+c_[0]*math.cos(an),k*.64+.25+c_[1],Rr*math.cos(an)-Rr-c_[0]*math.sin(an)+.02),10); q.parent=HU
+    from mathutils import Euler
+    HU.matrix_world=Matrix.Translation((0,0,h/2+.02))@Euler((math.radians(-4),math.radians(7),math.radians(-16))).to_matrix().to_4x4()@Matrix.Translation((0,0,-h/2+.030))@Matrix.Rotation(math.radians(16),4,'Z') # the hull lies exactly under the lower edge of the tape
     for x in(-.66,.72): # hand rails of the astronaut
         wire([(x,-3.9,.02),(x,-3.8,.13),(x,-2.9,.14),(x,-2.8,.02)],.016,hgf).parent=HU; wire([(x+.1,-1.9,.0),(x+.1,-1.8,.12),(x+.1,-.9,.12),(x+.1,-.8,.0)],.016,hgf).parent=HU
     haze(9,12,7,(0,4.6,2.6),.0075,(1,.40,.30),.55,.8) # the dust has depth and the light cuts through it
     st_=[] # dust drawn out by speed, towards the vanishing point of the line
     for _ in range(420): y=rq.uniform(.6,11); x,z=rq.uniform(-.24,.24)*(y+6.2),.95+rq.uniform(-.10,.36)*(y+6.2); d=Vector((x+.7,y-15,z-3.4)).normalized()*rq.uniform(.05,.34); w_=rq.uniform(.0015,.0055); st_.append([(x-w_,y,z),(x+w_,y,z),(x+w_*.2-d.x,y-d.y,z-d.z),(x-w_*.2-d.x,y-d.y,z-d.z)])
     quads(np.array(st_),shine(hexc('#ff7a44'),3.4)); pass
-    notfor(spot((-3.6,-3.6,2.6),(.1,-2.6,0),170,(1,.80,.66),60,.8,.15),e_); notfor(spot((3.4,-1.0,1.6),(0,-2.4,0),620,'#ff3016',60,.8,.15),e_)
-    rocky2((.08,1.35,2.52),.70,[((.00,1.02,2.42),(-.06,.20,2.62),(-.04,-.36,1.72)),((-.34,1.20,2.62),(-.80,.85,2.70),(-.80,.10,1.90)),((.46,1.25,2.66),(.92,1.05,2.52),(.98,.90,3.10)),((.40,1.6,2.35),(.98,1.7,2.30),(1.12,1.1,1.45)),((-.24,1.7,2.5),(-.95,2.1,3.0),(-1.35,1.8,2.2))])
-    for a,c,e,w_ in(((-2.6,3.4,3.9),'#ff2208',2600,60),((2.9,3.2,3.6),'#ff3a10',3000,60),((.3,3.6,4.6),'#ff7a30',1500,50)): notfor(spot(a,(.1,.8,2.1),e,c,w_,.8,.25),e_)
-    notfor(soft((-1.9,-2.4,3.9),(.1,1.1,2.6),.7,330,(1,.93,.84)),e_); notfor(soft((2.4,-2.6,1.2),(.8,-1,1.2),.7,16,(1,.12,.06)),e_); spot((-1.5,2.4,2.7),(-.2,0,1.2),420,'#ff2a14',46,.8,.2); spot((1.7,2.2,2.4),(.4,0,1.2),520,'#ff3a18',46,.8,.2)
-    soft((-2.1,-4.5,2.6),(0,0,1.15),1.2,118,(1,.90,.84)); soft((2.6,-3.4,.9),(.2,0,.9),1.2,40,(1,.14,.08)); view(.92,1.0,9,-3)
+    notfor(spot((-3.9,-1.2,1.15),(.2,-2.6,0),2900,(1,.84,.68),62,.5,.03),e_); notfor(spot((3.6,-.6,1.0),(0,-2.4,0),300,'#ff2a12',60,.6,.05),e_) # the sun of that place stands low on the left: every plate, rivet and rail throws a long hard shadow
+    rocky2((0.056,0.837,2.280),.49,[((0.000,0.606,2.210),(-0.042,0.032,2.350),(-0.028,-0.360,1.720)),((-0.238,0.732,2.350),(-.420,.30,2.36),(-.300,-.06,1.80)),((0.322,0.767,2.378),(0.644,0.627,2.280),(0.686,0.522,2.686)),((0.280,1.012,2.161),(0.686,1.082,2.126),(0.784,0.662,1.531)),((-0.168,1.082,2.266),(-.52,1.05,2.52),(-.50,.62,1.72))])
+    notfor(spot((-3.3,-1.7,4.5),(.05,.8,2.2),2500,(1,.88,.72),40,.4,.03),e_) # the same sun on the friend: one hard side, one deep side
+    notfor(spot((2.5,2.9,3.1),(.1,.8,2.2),620,'#ff2c10',50,.6,.08),e_); notfor(spot((-1.9,3.3,1.9),(.1,.8,2.2),300,'#ff3a18',50,.6,.08),e_)
+    spot((-1.5,2.4,2.7),(-.2,0,1.2),300,'#ff2a14',46,.8,.2); spot((1.7,2.2,2.4),(.4,0,1.2),380,'#ff3a18',46,.8,.2)
+    onlyfor(soft((-2.1,-4.3,3.2),(0,0,1.15),.45,500,(1,.90,.84)),e_); onlyfor(soft((2.6,-3.4,.9),(.2,0,.9),1.2,95,(1,.30,.20)),e_); notfor(soft((-.6,-5.6,3.6),(0,-2.2,0),1.6,330,(1,.80,.68)),e_); view(1.05,1.0,9,-3); S.view_settings.exposure=S.view_settings.exposure+.42
 def ships(): # Project Hail Mary: two ships, one of steel and one of stone rods, and between them the tunnel
     world(.006,(1,.035,.02)); rn=random.Random(4); nr=np.random.default_rng(3); lightsheet('s3/t/redline2.png',17,30.2,(-.1,17,2.6),.16); lightsheet('s3/t/tear.png',13.5,24,(-.6,15,2.9),1.35)
     dots([(rn.uniform(-3.4,3.4)*(1+y*.15),y,1+rn.uniform(-2.6,2.9)*(1+y*.12),(.0035+.009*rn.random()**4)) for y in [rn.uniform(-4.4,13) for _ in range(2200)] ],shine(hexc('#ff5a30'),2.2),0)
@@ -177,6 +195,13 @@ ob4=ships
 def many(o,P): # the same thing many times: (x,y,z,turn,size)
     for x,y,z,a,k in P: q=o.copy(); C.objects.link(q); q.location=(x,y,z); q.rotation_euler=(o.rotation_euler.x,o.rotation_euler.y,a); q.scale=(k,k,k)
     o.hide_render=True
+def lantern(x,y,z,aim): # a theatre lantern: barrel, yoke, clamp, four flaps, and the light is the lens
+    bk=one('ltn',lambda: mat('ltn',(.035,.033,.032,1),.42,.6)); d=(Vector(aim)-Vector((x,y,z))).normalized(); M=Matrix.Translation((x,y,z))@d.to_track_quat('-Y','Z').to_matrix().to_4x4(); G=bpy.data.objects.new('ltn',None); C.objects.link(G); G.matrix_world=M
+    q=lathe([(0,-.20),(.07,-.20),(.095,-.16),(.10,0),(.125,.02),(.13,.20),(.118,.20),(.115,.06),(0,.06)],bk,(0,0,0),40); q.parent=G; q.rotation_euler=(math.radians(90),0,0)
+    q=lathe([(0,.0),(.108,.0),(.108,.012),(0,.030)],shine((1,.9,.70,1),11),(0,-.15,0),40); q.parent=G; q.rotation_euler=(math.radians(90),0,0)
+    for a in range(4): o=box_(.20,.13,.006,(0,0,0),bk,0,G); o.matrix_local=Matrix.Rotation(a*math.pi/2,4,'Y')@Matrix.Translation((0,-.245,.150))@Matrix.Rotation(math.radians(-24),4,'X')
+    for s_ in(-1,1): wire([(x+s_*.145,y,z),(x+s_*.145,y+.02,z+.26),(x,y+.05,z+.30)],.011,bk)
+    wire([(x,y+.05,z+.30),(x,y+.10,z+.42)],.022,bk)
 def e3(): # The Debut: first night, seen from the stage: the light in your eyes and every seat still empty
     world(.002,(.9,.7,.6)); rn=random.Random(3); wd=wood('#8a6244','#4f3221',1.1,.30); bump(wd,46,.002,6)
     for i in range(-18,19): box_(.245,7.4,.05,(i*.25,-1.9,-.026),wd,.004)
@@ -197,7 +222,11 @@ def e3(): # The Debut: first night, seen from the stage: the light in your eyes 
             q=lathe([(0,0),(.17,0),(.20,.03),(.13,.05),(0,.06)],gold,(x_,y_-.09,z),24); q.rotation_euler=(math.radians(90),0,-a)
     box_(40,.2,20,(0,16.5,6),mat('bw',hexc('#2b0d10'),.95),0)
     haze(8,14,8,(0,6.6,3.6),.042,(1,.90,.78),.72,0)
-    for x,z,e,c in((-1.55,4.50,15000,(1,.84,.60)),(1.35,4.50,13000,(1,.86,.64)),(.05,6.35,9000,(1,.80,.56))): spot((x,13.0,z),(.16*x,0,1.0),e*.25,c,7.5,.30,.05); dots([(x,12.96,z,.05)],shine((1,.9,.70,1),9),3)
+    for x,z,e,c in((-1.55,4.50,15000,(1,.84,.60)),(1.35,4.50,13000,(1,.86,.64)),(.05,6.35,9000,(1,.80,.56))): spot((x,13.0,z),(.16*x,0,1.0),e*.25,c,7.5,.30,.05); lantern(x,13.0,z,(.16*x,0,1.0))
+    bar=mat('bar3',(.03,.028,.027,1),.45,.7) # the pipes the lanterns hang from, held by the balcony above
+    for z_,w_ in((4.90,2.5),(6.78,1.2)):
+        wire([(-w_,13.12,z_),(w_,13.12,z_)],.030,bar)
+        for x_ in(-w_*.82,w_*.82): wire([(x_,13.12,z_),(x_,13.5,z_+.36)],.018,bar)
     hs=soft((0,4.5,7.5),(0,10,1.6),3,300,(1,.55,.40)); notfor(soft((-4.5,7,2.6),(0,10,1.2),1.5,160,(.25,.75,.80)),e_) if 0 else None
     for x,z,a,k,w_,e,y in((-.95,3.55,-15,3.9,1.9,1.15,.9),(1.05,3.55,16,3.9,1.9,1.0,1.0),(.05,3.65,0,3.9,2.1,.75,1.15),(-.95,3.55,-15,3.9,1.6,.16,-.75),(1.05,3.55,16,3.9,1.6,.14,-.72)):
         lightsheet('s3/t/beam.png',w_,k,(0,0,0),e); o=[q for q in bpy.data.objects if q.name.startswith('s3/t/beam')][-1]; A_=math.radians(a); o.rotation_euler=(0,A_,0); o.location=(x-k/2*math.sin(A_),y,z-k/2*math.cos(A_)); o.visible_glossy=False
@@ -212,7 +241,7 @@ def smooth_noise(nx,ny,f,seed):
     g=np.random.default_rng(seed).random((f+3,f+3)); yi,xi=np.linspace(0,f,ny),np.linspace(0,f,nx); y0,x0=yi.astype(int),xi.astype(int); fy,fx=(yi-y0)[:,None],(xi-x0)[None]; fy,fx=fy*fy*(3-2*fy),fx*fx*(3-2*fx); a=g[y0][:,x0]; b=g[y0][:,x0+1]; c=g[y0+1][:,x0]; d=g[y0+1][:,x0+1]; return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy-.5
 def e4(): # Possible Love: the full moon over the sea, and the camera that films it
     skyb([(-.3,'#03090c'),(0,'#3d6f80'),(.05,'#28566c'),(.20,'#123649'),(1,'#061823')],.50,1.0); rn=random.Random(5)
-    nx,ny=640,1150; x=np.linspace(-2.8,2.8,nx); y=np.linspace(-5.7,2.6,ny); X,Y=np.meshgrid(x,y); N=lambda f,s_: smooth_noise(nx,ny,f,s_); Z=(.085*N(5,1)+.045*N(13,2))*np.clip(1-(Y+.1)/1.0,.12,1)+.020*N(34,3)+.010*N(80,4)+.006*N(170,5)+.008*np.sin(Y*34+5*N(7,6)+X*3)*np.clip(N(6,7)+.35,0,1)-.075*np.clip((Y-.10)/1.3,0,1)**1.2-.03+.07*np.exp(-((X+.05)/.85)**4-((Y+.30)/.24)**2)+.06*np.exp(-((X-.75)/.30)**2-((Y-.05)/.35)**2)
+    nx,ny=640,1150; x=np.linspace(-2.8,2.8,nx); y=np.linspace(-5.7,2.6,ny); X,Y=np.meshgrid(x,y); N=lambda f,s_: smooth_noise(nx,ny,f,s_); Z=(.085*N(5,1)+.045*N(13,2))*np.clip(1-(Y+.1)/1.0,.12,1)+.020*N(34,3)+.010*N(80,4)+.006*N(170,5)+.008*np.sin(Y*34+5*N(7,6)+X*3)*np.clip(N(6,7)+.35,0,1)-.120*np.clip((Y-.10)/1.3,0,1)**1.2+.025+.060*np.exp(-np.abs(np.hypot(np.maximum(0,np.abs(X*.997+Y*.08)-.84),np.maximum(0,np.abs(-X*.08+Y*.997)-.13))-.03)/.075)*(1+.5*N(40,21))
     for fx,fy,a,s_ in((-.34,-3.18,.10,1),(-.17,-2.84,.16,-1),(.24,-3.30,-.12,1),(.44,-2.98,-.06,-1),(-.72,-.75,.1,1),(-.90,-1.35,.1,-1),(.92,-.6,-.1,1)): # people have walked here
         c_,n_=math.cos(a),math.sin(a); u=(X-fx)*c_+(Y-fy)*n_; v=-(X-fx)*n_+(Y-fy)*c_; d=np.minimum(np.hypot(u/.050,(v+.075)/.055),np.minimum(np.hypot((u-.006*s_)/.060,(v-.045)/.075),np.hypot((u-.012*s_)/.040,v/.09))); Z+=-.034*np.clip(1.15-d,0,1)**.6+.011*np.exp(-((d-1.25)/.22)**2)
         for k in range(5): d=np.hypot(u-(.050-.024*k)*s_,(v-.145+.008*k*k*.7))/(.017-.0014*k); Z-=.022*np.clip(1.2-d,0,1)
@@ -229,10 +258,10 @@ def e4(): # Possible Love: the full moon over the sea, and the camera that films
             if hasattr(v,'is_output'): L(v,n_.inputs[k])
             else: n_.inputs[k].default_value=v
         return n_
-    inc=V2('SCALE',ge.outputs['Incoming']); inc.inputs['Scale'].default_value=-1; rf=V2('REFLECT',inc.outputs[0],nr); md=V2('NORMALIZE',V2('SUBTRACT',(-2.45,26,6.55),ge.outputs['Position']).outputs[0]); dt=V2('DOT_PRODUCT',rf.outputs[0],md.outputs[0]).outputs['Value']; gltr=math_('POWER',math_('MAXIMUM',dt,0.),260.); wide=math_('POWER',math_('MAXIMUM',dt,0.),22.)
+    inc=V2('SCALE',ge.outputs['Incoming']); inc.inputs['Scale'].default_value=-1; rf=V2('REFLECT',inc.outputs[0],nr); md=V2('NORMALIZE',V2('SUBTRACT',(-2.25,26,5.35),ge.outputs['Position']).outputs[0]); dt=V2('DOT_PRODUCT',rf.outputs[0],md.outputs[0]).outputs['Value']; gltr=math_('POWER',math_('MAXIMUM',dt,0.),260.); wide=math_('POWER',math_('MAXIMUM',dt,0.),22.)
     lw=A('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.30; L(nr,lw.inputs['Normal']); sky_=mixc(lw.outputs['Facing'],hexc('#0a2f40'),hexc('#3a7c90')); em1=A('ShaderNodeEmission'); L(sky_,em1.inputs[0]); em1.inputs[1].default_value=.42; em2=A('ShaderNodeEmission'); em2.inputs[0].default_value=(1,.93,.76,1); L(math_('ADD',math_('MULTIPLY',gltr,5.5),math_('MULTIPLY',wide,.16)),em2.inputs[1]); a1=A('ShaderNodeAddShader'); L(em1.outputs[0],a1.inputs[0]); L(em2.outputs[0],a1.inputs[1]); a2=A('ShaderNodeAddShader'); L(a1.outputs[0],a2.inputs[0]); L(q.outputs[0],a2.inputs[1]); L(a2.outputs[0],[n_ for n_ in t.nodes if n_.type=='OUTPUT_MATERIAL'][0].inputs[0]); SEA.data.materials.append(wa)
     ground('s3/t/foam.png',5.2,1.75,(.1,1.62,-.045),math.pi); ground('s3/t/foam.png',7.5,1.3,(-.9,2.75,.01),math.pi+.02)
-    lightsheet('s3/t/moonreal.png',3.9,3.9,(-2.45,26,6.55),1.55); lightsheet('s3/t/glowm.png',12,12,(-2.45,26.2,6.55),.40); cloudsheet('s3/t/nightclouds.png',30,11,(-1,25,3.4))
+    lightsheet('s3/t/moonreal.png',3.9,3.9,(-2.25,26,5.35),1.55); lightsheet('s3/t/glowm.png',12,12,(-2.25,26.2,5.35),.40); cloudsheet('s3/t/nightclouds.png',30,11,(-1,25,3.4))
     for n_ in('s3/t/glowm.png','s3/t/moonreal.png','s3/t/nightclouds.png'): bpy.data.objects[n_].visible_glossy=False
     gl=area((-2.9,24,5.2),(.2,2,-.1),1.5,300,(1,.94,.78)); gl.visible_glossy=False
     def handycam(x,y,z,k,rz): # a camera from a family's cupboard
@@ -247,8 +276,11 @@ def e4(): # Possible Love: the full moon over the sea, and the camera that films
         q=lathe([(0,0),(.016,0),(.018,.004),(.018,.012),(0,.014)],mat('red_',hexc('#b3161a'),.35),(.030,-.184,zt+.150),24); q.parent=g; q.rotation_euler=(math.radians(90),0,0)
         sc=bpy.data.objects.new('scr',None); C.objects.link(sc); sc.parent=g; sc.location=(-.084,-.12,zt+.115); sc.rotation_euler=(0,0,math.radians(-rz*.7)); box_(.030,.030,.12,(0,.012,0),gry,.008,sc); box_(.305,.020,.185,(-.170,0,0),blk,.014,sc,5); box_(.276,.006,.156,(-.172,-.009,0),rub,.004,sc); box_(.262,.003,.146,(-.172,-.0125,0),pic('s3/t/camscreen.png',.262,.146,1.15),0,sc)
         d=dots([(.052,.155,zt+.214,.006)],shine((1,.05,.03,1),14),2); d.parent=g; return g
-    e_=put(tape('possible-love',4,.6),0,0,h/2-.10,rx=-9,ry=-14,rz=17)
-    hc=handycam(.10,.0,h/2-.018,.92,-30); hc.parent=e_; notfor(gl,e_); notfor(spot((-2.8,4.4,4.6),(0,0,1.3),760,(.82,.92,1),36,.8,.2),SEA); notfor(spot((-3.2,7.5,5.2),(.1,-2.6,0),2600,(.74,.87,1),40,.9,.35),SEA); soft((-2.3,-4.5,2.7),(0,0,1.0),1.5,98,(.93,.97,1)); soft((2.6,-3.4,1.6),(.6,0,.9),1.6,34,(1,.80,.62)); view(1.22,.93,12,-4)
+    e_=put(tape('possible-love',4,.6),0,0,h/2-.20,rx=-5,ry=-6,rz=3)
+    hc=handycam(0,0,0,.86,0); bpy.context.view_layer.update(); tp=e_.matrix_world@Vector((-.02,0,h/2)); up_=(e_.matrix_world.to_3x3()@Vector((0,0,1))).normalized(); hd_=tp+Vector((0,0,.125)); mo_=Vector((-2.25,26,5.35)); hc.matrix_world=Matrix.Translation(hd_)@(mo_-hd_).to_track_quat('Y','Z').to_matrix().to_4x4()@Matrix.Scale(.86,4) # the lens looks exactly at the moon, and the little screen shows it
+    tr_=mat('trp',(.03,.03,.032,1),.35,.6); wire([hd_+Vector((0,0,.02)),hd_-Vector((0,0,.035))],.016,tr_); dots([(hd_.x,hd_.y,hd_.z-.03,.022)],tr_,2) # on a small table tripod, three feet on the edge of the box
+    for an_,rx_,ry_ in((200,.13,.085),(340,.13,.085),(90,.0,.095)): ft=e_.matrix_world@Vector((-.02+rx_*math.cos(math.radians(an_)),ry_*math.sin(math.radians(an_)),h/2+.004)); wire([hd_-Vector((0,0,.03)),ft],.0075,tr_); dots([(*ft,.011)],tr_,2)
+    notfor(gl,e_); notfor(spot((-2.8,4.4,4.6),(0,0,1.3),760,(.82,.92,1),36,.8,.2),SEA); notfor(spot((-3.2,7.5,5.2),(.1,-2.6,0),2600,(.74,.87,1),40,.9,.35),SEA); soft((-2.3,-4.5,2.7),(0,0,1.0),1.5,98,(.93,.97,1)); soft((2.6,-3.4,1.6),(.6,0,.9),1.6,34,(1,.80,.62)); view(1.22,.93,12,-4)
 def cutc(pic,w,hh,loc,c):
     t,A,im,tr,ou=sheet_(pic,w,hh,loc); df=A('ShaderNodeEmission'); df.inputs[0].default_value=hexc(c); df.inputs[1].default_value=.55; mx=A('ShaderNodeMixShader'); t.links.new(im.outputs[1],mx.inputs[0]); t.links.new(tr.outputs[0],mx.inputs[1]); t.links.new(df.outputs[0],mx.inputs[2]); t.links.new(mx.outputs[0],ou.inputs[0])
 def sdfmesh(name,f,m,lo,hi,n=120): # a body from a formula, kept on disk
@@ -259,11 +291,23 @@ def sdfmesh(name,f,m,lo,hi,n=120): # a body from a formula, kept on disk
     q=np.load(P); me=bpy.data.meshes.new(name); me.from_pydata(q['V'].tolist(),[],q['F'].tolist()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.materials.append(m); o=bpy.data.objects.new(name,me); C.objects.link(o); return o
 def flat(c,e=1): # a far thing in the mist: only its colour
     m=mat('flat'+c,(0,0,0,1),1,Specular_IOR_Level=0); p=m.node_tree.nodes['Principled BSDF']; p.inputs['Emission Color'].default_value=hexc(c); p.inputs['Emission Strength'].default_value=e; return m
+def slabstone(name): # old granite: grains, stains, dirt in the joints, bright worn edges, wet patches that mirror
+    m=mat(name,hexc('#8d8c88'),.5,Specular_IOR_Level=.6); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(m); oi=A('ShaderNodeObjectInfo'); ge=A('ShaderNodeNewGeometry'); P_=ge.outputs['Position']
+    col=ramp(noise(1.1,9,.62,.5,P_),(.26,hexc('#5d5b57')),(.46,hexc('#85837d')),(.62,hexc('#a29e95')),(.80,hexc('#bdb6a8'))); col=mixc(.55,col,ramp(oi.outputs['Random'],(0,g_(.58)),(1,g_(1.0))),'MULTIPLY'); col=mixc(.55,col,ramp(noise(95,3,.6,0,P_),(.34,g_(.35)),(.50,g_(.95)),(.68,g_(1.0))),'MULTIPLY'); col=mixc(.60,col,ramp(noise(3.3,11,.70,1.4,P_),(.36,g_(.34)),(.56,g_(1))),'MULTIPLY')
+    ao=A('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.11; ao.samples=6; col=mixc(1,col,ramp(ao.outputs['AO'],(.30,g_(.16)),(.80,g_(.72)),(.98,g_(1))),'MULTIPLY')
+    bv=A('ShaderNodeBevel'); bv.samples=5; bv.inputs[0].default_value=.013; dp=A('ShaderNodeVectorMath'); dp.operation='DOT_PRODUCT'; L(bv.outputs[0],dp.inputs[0]); L(ge.outputs['Normal'],dp.inputs[1]); ed=math_('MULTIPLY',ramp(dp.outputs['Value'],(.90,g_(1)),(.985,g_(0))),ramp(noise(21,7,.6,0,P_),(.44,g_(0)),(.58,g_(1)))); col=mixc(math_('MULTIPLY',ed,.55),col,hexc('#d4cdbf'))
+    wet=ramp(noise(.85,6,.6,.7,P_),(.53,g_(0)),(.60,g_(1))); col=mixc(math_('MULTIPLY',wet,.50),col,mixc(1,col,(.40,.42,.46,1),'MULTIPLY')); L(col,q.inputs['Base Color']); L(ramp(wet,(0,g_(.66)),(1,g_(.045))),q.inputs['Roughness'])
+    dry=math_('SUBTRACT',1,wet); n=bmp(math_('MULTIPLY',noise(95,4,.6,0,P_),dry),.0022,bv.outputs[0]); n=bmp(math_('MULTIPLY',noise(14,9,.65,0,P_),dry),.008,n); L(n,q.inputs['Normal']); return m
+def facade(c,c2,k): # a far house: rows of windows, hardly lighter or darker than the wall, more mist towards the ground
+    def mk():
+        m=bpy.data.materials.new('fac'+c+c2); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); A=t.nodes.new; L=t.links.new; ge=A('ShaderNodeNewGeometry'); se=A('ShaderNodeSeparateXYZ'); L(ge.outputs['Position'],se.inputs[0]); cb=A('ShaderNodeCombineXYZ'); L(se.outputs[0],cb.inputs[0]); L(se.outputs[2],cb.inputs[1]); br=A('ShaderNodeTexBrick'); br.offset=0; br.inputs['Scale'].default_value=1; br.inputs['Brick Width'].default_value=.30; br.inputs['Row Height'].default_value=.36; br.inputs['Mortar Size'].default_value=.085; br.inputs['Mortar Smooth'].default_value=.05; h_=hexc(c); br.inputs['Color1'].default_value=tuple(v*.80 for v in h_[:3])+(1,); br.inputs['Color2'].default_value=tuple(v*.92 for v in h_[:3])+(1,); br.inputs['Mortar'].default_value=h_; L(cb.outputs[0],br.inputs['Vector'])
+        mr=A('ShaderNodeMapRange'); L(se.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=-2; mr.inputs[2].default_value=6; mr.inputs[3].default_value=.42; mr.inputs[4].default_value=.0; mx=A('ShaderNodeMix'); mx.data_type='RGBA'; L(mr.outputs[0],mx.inputs[0]); L(br.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=hexc('#d9cdc2'); em=A('ShaderNodeEmission'); em.inputs[1].default_value=.95; L(mx.outputs[2],em.inputs[0]); ou=A('ShaderNodeOutputMaterial'); L(em.outputs[0],ou.inputs[0]); return m
+    return one('fac'+c+c2,mk)
 def e5(): # I Play Rocky: a grey morning at the top of the steps, the city below, and the pigeons fly up
     skyb([(-.3,'#5c6670'),(-.01,'#e9d3bd'),(.05,'#d3ccc6'),(.16,'#a9b6c3'),(.45,'#7f92a6'),(1,'#5f748b')],1.0,1.0); rn=random.Random(7)
-    st=mat('slab',hexc('#8d8c88'),.42,Specular_IOR_Level=.6); bump(st,22,.004,9); t=st.node_tree; nz=t.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=1.3; nz.inputs['Detail'].default_value=6; mr=t.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value=.42; mr.inputs[2].default_value=.60; mr.inputs[3].default_value=.06; mr.inputs[4].default_value=.62; co=t.nodes.new('ShaderNodeTexCoord'); t.links.new(co.outputs['Object'],nz.inputs['Vector']); t.links.new(nz.outputs[0],mr.inputs[0]); t.links.new(mr.outputs[0],t.nodes['Principled BSDF'].inputs['Roughness'])
+    st=slabstone('slab')
     for j in range(7):
-        for i in range(-5,6): box_(.985,.985,.12,(i+.5*(j%2),-4.4+j,-.06+rn.uniform(-.002,.002)),st,.008)
+        for i in range(-5,6): box_(.988,.988,.12,(i+.5*(j%2),-4.4+j,-.06+rn.uniform(-.004,.004)),st,.010).rotation_euler=(rn.uniform(-.003,.003),rn.uniform(-.004,.004),0)
     for k in range(5): box_(12,.42,.14,(0,2.7+k*.42,-.19-.14*k),st,.008)
     _b=set(bpy.data.objects)
     for k,(y,c,c2) in enumerate(((62,'#a3b1be','#b4bfca'),(50,'#8799aa','#9aaab8'),(39,'#6b7f92','#8394a4'))):
@@ -271,7 +315,7 @@ def e5(): # I Play Rocky: a grey morning at the top of the steps, the city below
         while x<15:
             w_=rn.uniform(1.2,2.8); hh=rn.uniform(3.4,8.2)*(y/50) if k<2 else rn.uniform(2.2,5.4)
             if k==2 and -5.8<x+w_/2<-2.3: x+=w_; continue
-            box_(w_,1,hh+5,(x+w_/2,y,(hh-5)/2),flat(c,.92),0)
+            box_(w_,1,hh+5,(x+w_/2,y,(hh-5)/2),facade(c,c2,k),0)
             if rn.random()<.3: box_(.07,.07,rn.uniform(.8,1.9),(x+w_/2,y,hh+.5),flat(c,.92),0)
             for _ in range(int(w_*hh*.55)): box_(.10,.04,.16,(x+rn.uniform(.15,w_-.15),y-.52,rn.uniform(.5,hh-.3)),flat(rn.choice((c2,c2,c2,'#ffd9a0')),1.0),0)
             x+=w_+rn.uniform(0,.5)
@@ -281,7 +325,12 @@ def e5(): # I Play Rocky: a grey morning at the top of the steps, the city below
     o=lathe([(0,0),(.46,0),(.46,.05),(0,.05)],flat('#ffe9bd',1.05),(tx,ty-1.06,6.45),40); o.rotation_euler=(math.radians(90),0,0); lathe([(.80,0),(.74,.42),(.52,.84),(.26,1.08),(.24,1.42),(.10,1.5),(.07,1.95),(0,2.0)],T_,(tx,ty,8.65),32); cty=bpy.data.objects.new('cty',None); C.objects.link(cty)
     for o in set(bpy.data.objects)-_b-{cty}: o.parent=cty
     cty.scale=(1,1,1)
-    for _ in range(150): lathe([(0,-.5),(.5,-.3),(.62,0),(.42,.36),(0,.5)],one('bush%d'%rn.randrange(3),lambda: mat('bu%d'%rn.randrange(99),hexc(rn.choice(('#5b4a3c','#6d5a44','#4c4a44'))),.95)),(rn.uniform(-9,9),rn.uniform(13,24),rn.uniform(-2.7,-1.5)),8).scale=(1.2,1,1.1)
+    for _ in range(150): one('bush%d'%rn.randrange(3),lambda: mat('bu%d'%rn.randrange(99),hexc(rn.choice(('#5b4a3c','#6d5a44','#4c4a44'))),.95)); rn.uniform(-9,9),rn.uniform(13,24),rn.uniform(-2.7,-1.5)
+    nb=np.random.default_rng(5); LF=[mat('lvs%d'%k,hexc(c),.9) for k,c in enumerate(('#6b5238','#8a6a42','#4a3d30'))]; tw=mat('twg',hexc('#3a3029'),.95) # bare autumn bushes: twigs and thousands of small leaves, no balls
+    for b in range(34):
+        x0,y0,z0=-9+18*(b+nb.random())/34,nb.uniform(13,20),nb.uniform(-2.5,-1.9); R_=nb.uniform(.75,1.15); n=1100; d=nb.normal(size=(n,3)); d/=np.linalg.norm(d,axis=1)[:,None]; lump=1+.30*np.sin(d[:,0]*5+b)*np.cos(d[:,2]*4+b*2); P=np.array([x0,y0,z0])+d*(R_*lump*nb.random(n)**.28)[:,None]*np.array([1.25,1,1.0]); u=nb.normal(size=(n,3)); u/=np.linalg.norm(u,axis=1)[:,None]; v=np.cross(u,nb.normal(size=(n,3))); v/=np.linalg.norm(v,axis=1)[:,None]; r_=nb.uniform(.035,.075,n)[:,None]; Q=np.stack([P-u*r_,P+v*r_*.55,P+u*r_,P-v*r_*.55],1)
+        for k in range(3): quads(Q[k::3],LF[k])
+        for _ in range(16): a=nb.uniform(0,6.28); e=nb.uniform(.5,1.15)*R_; wire([(x0+.1*math.cos(a),y0+.1*math.sin(a),z0-.9),(x0+.45*e*math.cos(a),y0+.45*e*math.sin(a),z0),(x0+e*math.cos(a),y0+e*math.sin(a),z0+nb.uniform(.4,1.15)*R_)],.012,tw)
     pg=[mat('pg%d'%k,hexc(c),.7) for k,c in enumerate(('#8d959e','#e4e6e8','#565e67'))]
     def bird(x,y,z,k,a,f,m):
         g=bpy.data.objects.new('bird',None); C.objects.link(g); g.location=(x,y,z); g.scale=(k,k,k); g.rotation_euler=(rn.uniform(-.3,.3),rn.uniform(-.5,.5),a)
@@ -293,9 +342,12 @@ def e5(): # I Play Rocky: a grey morning at the top of the steps, the city below
             bm=bmesh.new(); A_=[(0,.28),(.34,.40),(.72,.30),(1.20,-.10)]; B_=[(0,-.26),(.34,-.32),(.70,-.34),(1.20,-.14)]; up=lambda u: f*u*(1-.25*u); L1=[bm.verts.new((s_*a,b,up(a))) for a,b in A_]; L2=[bm.verts.new((s_*a,b,up(a)-.03)) for a,b in B_]
             for i in range(3): bm.faces.new((L1[i],L1[i+1],L2[i+1],L2[i]))
             o=obj('bw',bm,[m],True); o.parent=g; q=o.modifiers.new('s','SOLIDIFY'); q.thickness=.02
-    for x,y,z,k,a,f in((.02,2.6,2.50,.24,.5,.9),(.34,1.6,2.20,.20,-.7,1.0),(.62,2.2,2.42,.22,-.5,-.35),(.95,3.2,2.62,.24,-.9,.8),(.86,1.5,1.66,.19,-1.0,.5),(-.80,1.2,1.42,.17,1.2,1.0),(1.35,5.6,3.05,.24,-.3,.3),(.45,6.0,3.20,.24,.4,-.3),(1.02,1.7,1.12,.18,-.8,-.3)): bird(x,y,z,k,a,f,rn.choice(pg))
+    for x,y,z,k,a,f in((.02,2.6,2.50,.24,.5,.9),(.34,1.6,2.20,.20,-.7,1.0),(.62,2.2,2.42,.22,-.5,-.35),(.95,3.2,2.62,.24,-.9,.8),(.86,1.5,1.66,.19,-1.0,.5),(-1.42,2.2,1.72,.19,1.2,1.0),(1.35,5.6,3.05,.24,-.3,.3),(.45,6.0,3.20,.24,.4,-.3),(1.62,2.4,1.66,.19,-.8,-.3)): bird(x,y,z,k,a,f,rn.choice(pg))
+    jt=mat('jnt',hexc('#1d1c1b'),.95); box_(13,8.4,.05,(0,-1.0,-.055),jt,0); nb=np.random.default_rng(9); gr=mat('grt',hexc('#6e6a62'),.95) # dark joints with sand in them, grit swept together
+    dots([(nb.uniform(-2.6,2.6),y_,.004,nb.uniform(.0025,.0075)) for y_ in nb.uniform(-4.9,1.8,700)]+[((round((x_-.5*(j_%2)))+.5*(j_%2)+.5)+nb.normal(0,.012),-4.4+j_+nb.uniform(-.5,.5),.002,nb.uniform(.003,.008)) for j_ in range(6) for x_ in nb.uniform(-2.6,2.6,90)],gr,1)
+    haze(60,20,7,(0,30,1.0),.0032,(.93,.88,.82),.2,.15); haze(40,9,3.2,(0,16,-.4),.007,(.95,.90,.84),.2,.2)
     e_=put(tape('i-play-rocky',3.5,.6),0,0,h/2,rz=-18)
-    notfor(sun((-.62,-.30,-.35),2.2,2.5,(1,.78,.56)),e_); spot((3.0,2.2,2.2),(.2,0,1.1),240,(1,.74,.50),44,.8,.3); soft((-2.3,-4.5,2.9),(0,0,1.0),2.0,105,(.92,.96,1)); view(.95,1.0,14)
+    notfor(sun((-.62,-.30,-.35),3.6,1.1,(1,.74,.50)),e_); spot((3.0,2.2,2.2),(.2,0,1.1),420,(1,.70,.44),44,.8,.15); spot((-2.8,2.4,2.4),(-.2,0,1.2),260,(.66,.80,1),44,.8,.2); soft((-2.3,-4.5,2.9),(0,0,1.0),2.0,105,(.92,.96,1)); view(.95,1.0,14)
 def leaf_(pic_,w_,hh,curl,seed): # a sheet of paper in the wind
     u=np.linspace(0,1,24); v=np.linspace(0,1,32); U,V_=np.meshgrid(u,v); D=curl*(.16*np.sin(U*3.0+seed)+.10*np.sin(V_*3.6+seed*2)+.06*np.sin(U*5+V_*4+seed))*hh; o=field((U-.5)*w_,D,(.5-V_)*hh,one('m'+pic_,lambda: bpy.data.materials.new(pic_))); m=o.data.materials[0]; lay=o.data.uv_layers.new(name='u'); L_=np.zeros(len(o.data.loops),int); o.data.loops.foreach_get('vertex_index',L_); lay.data.foreach_set('uv',np.stack([U.ravel()[L_],1-V_.ravel()[L_]],1).ravel())
     if not m.get('ok'):
@@ -310,7 +362,7 @@ def e6(): # Elsinore: the theatre of raw concrete is the castle; the pages of Ha
         nz=A('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=1.3; nz.inputs['Detail'].default_value=8; rp=A('ShaderNodeValToRGB'); rp.color_ramp.elements[0].position=.34; rp.color_ramp.elements[0].color=tuple(v*.42 for v in hexc(c)[:3])+(1,); rp.color_ramp.elements[1].position=.62; rp.color_ramp.elements[1].color=hexc(c); t.links.new(co.outputs['Object'],nz.inputs['Vector']); t.links.new(nz.outputs[0],rp.inputs[0]); t.links.new(rp.outputs[0],p_.inputs['Base Color']); return m
     cc=conc('conc','#a79c90',.85); gl_=shine(hexc('#ffb04a'),3.2); wet=conc('wet','#6f6862',.20)
     for i in range(-6,7):
-        for j in range(8): box_(1.18,1.18,.2,(i*1.2,-4.2+j*1.2,-.1+rn.uniform(-.003,.003)),wet,.008)
+        for j in range(8): box_(1.193,1.193,.2,(i*1.2,-4.2+j*1.2,-.1+rn.uniform(-.003,.003)),wet,.004)
     def merlons(x,y,w_,d,z,k): # the battlements
         n=max(3,int(w_/(k*1.75))); st=w_/n
         for i in range(n): box_(st*.56,d,k*1.15,(x-w_/2+st*(i+.5),y-.02,z+k*.55),cc,.015)
@@ -360,26 +412,78 @@ def e7(): # Obsession: she has taped the front door shut from the inside
     for x,z in((-1.02,1.6),(.98,1.6)): l_=area((x,1.44,z),(x*.4,-2.2,z*.7),.05,26,(1,.12,.06),2.6); l_.visible_camera=False
     l_=area((-.02,1.46,.02),(0,-2.5,.05),1.9,30,(1,.12,.06),.05); l_.visible_camera=False; l_=area((-.02,1.40,2.3),(0,-2,.8),1.3,90,(1,.14,.07),.5); l_.visible_camera=False
     notfor(soft((-2.6,-2.6,3.6),(0,1.4,1.9),.5,330,(.84,.92,1)),e_); soft((-2.1,-4.5,2.7),(0,0,1.0),1.3,92,(1,.90,.84)); soft((2.7,-3.0,1.5),(.2,0,1),1.3,36,(1,.20,.14)); spot((.9,-4.4,3.0),(.05,-3.0,0),40,(1,.7,.6),30,.8,.1); view(.95,1.0,14)
-def e8(): # Rose: the war is over and the muskets stand together; on one of them hangs the cap of the woman the soldier was
-    skyb([(-.3,'#3a3a3a'),(-.01,'#b9b9b7'),(.08,'#a5a5a3'),(.28,'#6d6d6c'),(1,'#3a3a3a')],.46,1.0); rn=random.Random(8); nr=np.random.default_rng(3)
-    x=np.linspace(-14,14,300); y=np.linspace(-5,26,340); X,Y=np.meshgrid(x,y); gzf=lambda X,Y: .06*np.sin(X*.9+.4)+.05*np.sin(Y*.7+X*.4)+.02*np.sin(X*3.1-Y*2.3)-.07; field(X,Y,gzf(X,Y),bump(mat('so8',hexc('#3b3b3a'),.95),18,.035,9))
+def e8(): # Rose: a line between the spruces after the war; on it the dress of the woman and the coat of the soldier she was
+    skyb([(-.3,'#3a3a3a'),(-.01,'#b9b9b7'),(.08,'#a5a5a3'),(.28,'#6d6d6c'),(1,'#3a3a3a')],.40,1.0); rn=random.Random(8); nr=np.random.default_rng(3); r8=random.Random(88); n8=np.random.default_rng(88); G8=lambda v: (v,v,v,1)
+    x=np.linspace(-14,14,420); y=np.linspace(-5.4,26,620); X,Y=np.meshgrid(x,y); gzf=lambda X,Y: .06*np.sin(X*.9+.4)+.05*np.sin(Y*.7+X*.4)+.02*np.sin(X*3.1-Y*2.3)-.07+.22*np.exp(-((X-.20)/1.15)**4-((Y-.16)/.52)**2)+.15*np.exp(-((X+.38)/.40)**2-((Y+.02)/.42)**2)
+    # earth: crumbs, damp hollows, needles that fell for years
+    so=mat('so8',G8(.05),.95,Specular_IOR_Level=.25); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(so); a1=noise(7,11,.66,.5); a2=noise(46,7,.62); k=A('ShaderNodeTexVoronoi'); k.inputs['Scale'].default_value=30; L(co.outputs['Object'],k.inputs['Vector']); cl=ramp(k.outputs[0],(.08,G8(1)),(.50,G8(.18))); c8=mixc(.8,ramp(a1,(.30,G8(.010)),(.46,G8(.028)),(.60,G8(.060)),(.78,G8(.125))),ramp(a2,(.34,G8(.30)),(.64,G8(1))),'MULTIPLY'); L(mixc(.6,c8,cl,'MULTIPLY'),q.inputs['Base Color']); L(ramp(a1,(.34,G8(.55)),(.56,G8(.96))),q.inputs['Roughness']); n=bmp(a1,.060); n=bmp(cl,.022,n); L(bmp(a2,.014,n),q.inputs['Normal']); field(X,Y,gzf(X,Y),so)
+    def blades(P,c_,nm,r0=.16): # dark at the root, its own tone for every stalk
+        o=quads(P,mat(nm,hexc(c_),.85)); N_=len(P); me=o.data; h_=me.attributes.new('h8','FLOAT','POINT'); h_.data.foreach_set('value',np.tile(np.array((0,0,1,1),np.float32),N_)); v_=me.attributes.new('v8','FLOAT','POINT'); v_.data.foreach_set('value',np.repeat(n8.random(N_).astype(np.float32),4)); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(me.materials[0]); at=A('ShaderNodeAttribute'); at.attribute_name='h8'; av=A('ShaderNodeAttribute'); av.attribute_name='v8'; col=mixc(1,hexc(c_),ramp(av.outputs['Fac'],(0,G8(.42)),(.55,G8(.85)),(1,G8(1.25))),'MULTIPLY'); col=mixc(1,col,ramp(at.outputs['Fac'],(0,G8(r0*.35)),(.30,G8(r0*1.9)),(.72,G8(1))),'MULTIPLY'); L(col,q.inputs['Base Color']); q.inputs['Roughness'].default_value=.62; q.inputs['Subsurface Weight'].default_value=.0; return o
+    def bare(a,b): return (np.sin(a*2.3+1.1)*np.sin(b*2.9+a*.7)+.55*np.sin(a*5.1-b*3.7)+.30*np.sin(a*11+b*9))>.78 # where the earth shows
     for m_,c_,N,h0,h1 in(('g1_','#8f8f8c',26000,.05,.20),('g2_','#5c5c5a',20000,.05,.16),('g3_','#c6c6c2',7000,.10,.30)):
-        gx=nr.uniform(-4.2,4.2,N)*(1+nr.random(N)*.9); gy=-4.4+14*nr.random(N)**1.2; hh=nr.uniform(h0,h1,N); g0=gzf(gx,gy)-.01; lx,ly=nr.normal(.05,.07,N),nr.normal(0,.05,N); w_=.0045; quads(np.stack([np.stack([gx-w_,gy,g0],1),np.stack([gx+w_,gy,g0],1),np.stack([gx+lx+.001,gy+ly,g0+hh],1),np.stack([gx+lx-.001,gy+ly,g0+hh],1)],1),mat(m_,hexc(c_),.85))
-    bk=mat('brk8',hexc('#4a4a49'),.95); bump(bk,9,.05,9)
-    for _ in range(46):
-        y=rn.uniform(4.6,19); x=rn.uniform(-.22,.22)*(y+6.2)+.2; y+=3.4*(abs(x)<2.0 and y<8); r_=rn.uniform(.07,.19); o=lathe([(r_*1.5,-.3),(r_*1.05,.35),(r_,2),(r_*.8,7)],bk,(x,y,0),18); o.rotation_euler=(rn.uniform(-.03,.03),rn.uniform(-.06,.06),0)
-        for _ in range(3): z=rn.uniform(1.6,5); s_=rn.choice((-1,1)); l_=rn.uniform(.5,1.4); wire([(x,y,z),(x+s_*l_*.5,y,z+l_*.35),(x+s_*l_,y-.1,z+l_*.5)],.022,bk)
+        gx=nr.uniform(-4.2,4.2,N)*(1+nr.random(N)*.9); gy=-4.4+14*nr.random(N)**1.2; hh=nr.uniform(h0,h1,N); g0=gzf(gx,gy)-.01; lx,ly=nr.normal(.05,.07,N),nr.normal(0,.05,N); w_=.0045; kp=~(bare(gx,gy)&(gy<3)); gx,gy,hh,g0,lx,ly=[v[kp] for v in(gx,gy,hh,g0,lx,ly)]
+        blades(np.stack([np.stack([gx-w_,gy,g0],1),np.stack([gx+w_,gy,g0],1),np.stack([gx+lx+.001,gy+ly,g0+hh],1),np.stack([gx+lx-.001,gy+ly,g0+hh],1)],1),c_,m_)
+    N=2300; gx,gy=n8.uniform(-3.4,3.4,N),-4.9+9*n8.random(N)**1.1; g0=gzf(gx,gy)-.01; h1_=n8.uniform(.06,.17,N); a=n8.uniform(0,6.28,N); ex,ey=gx+.05*np.cos(a),gy+.05*np.sin(a); a2_=a+n8.normal(0,.9,N); L2=n8.uniform(.06,.17,N); fx,fy=ex+L2*np.cos(a2_),ey+L2*np.sin(a2_); fz=g0+h1_-L2*n8.uniform(.1,.75,N); w_=.0044 # snapped: up, a kink, and down again
+    for c_,sl in(('#a3a39f',slice(0,1300)),('#d2d2cc',slice(1300,None))):
+        P1=np.stack([np.stack([gx-w_,gy,g0],1),np.stack([gx+w_,gy,g0],1),np.stack([ex+w_*.8,ey,g0+h1_],1),np.stack([ex-w_*.8,ey,g0+h1_],1)],1)[sl]; blades(P1,c_,'g4_'); P2=np.stack([np.stack([ex-w_*.8,ey,g0+h1_],1),np.stack([ex+w_*.8,ey,g0+h1_],1),np.stack([fx+.0012,fy,fz],1),np.stack([fx-.0012,fy,fz],1)],1)[sl]; quads(P2,mat('g5_',hexc(c_),.7))
+    for c_,N in(('#8a8a86',9000),('#4c4c49',9000)): # needles on the ground
+        gx,gy=n8.uniform(-3.0,3.0,N),-5.1+8*n8.random(N); a=n8.uniform(0,3.14,N); L_=n8.uniform(.012,.030,N); cx_,sy_=np.cos(a)*L_,np.sin(a)*L_; nx_,ny_=-np.sin(a)*.0017,np.cos(a)*.0017; z1,z2=gzf(gx-cx_,gy-sy_)+n8.uniform(.002,.012,N),gzf(gx+cx_,gy+sy_)+n8.uniform(.002,.012,N); quads(np.stack([np.stack([gx-cx_-nx_,gy-sy_-ny_,z1],1),np.stack([gx-cx_+nx_,gy-sy_+ny_,z1],1),np.stack([gx+cx_+nx_*.4,gy+sy_+ny_*.4,z2],1),np.stack([gx+cx_-nx_*.4,gy+sy_-ny_*.4,z2],1)],1),mat('nd8',hexc(c_),.7))
+    # spruce: scales of bark with dark seams, runs of resin, moss at the foot; paler the further away
+    bk=mat('brk8',G8(.08),.92,Specular_IOR_Level=.25); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(bk); oi=A('ShaderNodeObjectInfo'); cb=A('ShaderNodeCombineXYZ'); L(math_('MULTIPLY',oi.outputs['Random'],31.0),cb.inputs[2]); va=A('ShaderNodeVectorMath'); va.operation='ADD'; L(co.outputs['Object'],va.inputs[0]); L(cb.outputs[0],va.inputs[1]); V=va.outputs[0]
+    def mp(x,y,z): k=A('ShaderNodeMapping'); k.inputs['Scale'].default_value=(x,y,z); L(V,k.inputs[0]); return k.outputs[0]
+    wv=A('ShaderNodeTexNoise'); wv.inputs['Scale'].default_value=1.6; wv.inputs['Detail'].default_value=5; L(mp(1,1,3),wv.inputs['Vector']); vm=A('ShaderNodeMix'); vm.data_type='VECTOR'; vm.inputs[0].default_value=.20; L(mp(2.3,2.3,6.2),vm.inputs[4]); L(wv.outputs[1],vm.inputs[5])
+    vo=A('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; L(vm.outputs[1],vo.inputs['Vector']); vo.inputs['Scale'].default_value=1.25; seam=ramp(vo.outputs[0],(0,G8(.03)),(.045,G8(.38)),(.13,G8(1))); vc=A('ShaderNodeTexVoronoi'); vc.inputs['Scale'].default_value=1.25; L(vm.outputs[1],vc.inputs['Vector']); sp_=A('ShaderNodeSeparateColor'); L(vc.outputs['Color'],sp_.inputs[0]); fl_=noise(1.0,9,.66,.4,mp(7,7,11)); fi=noise(1.0,6,.6,.0,mp(26,26,60))
+    col=ramp(math_('ADD',math_('MULTIPLY',sp_.outputs[0],.45),math_('MULTIPLY',fl_,.62)),(.20,G8(.022)),(.40,G8(.060)),(.56,G8(.120)),(.72,G8(.215)),(.90,G8(.34))); col=mixc(.55,col,ramp(fi,(.34,G8(.35)),(.66,G8(1))),'MULTIPLY'); col=mixc(.94,col,seam,'MULTIPLY')
+    rs=ramp(noise(1.0,4,.5,.1,mp(9,9,.45)),(.665,G8(0)),(.690,G8(1))); col=mixc(math_('MULTIPLY',rs,.55),col,G8(.46)); li=ramp(noise(1.0,8,.7,.5,mp(2.1,2.1,3.0)),(.60,G8(0)),(.66,G8(1))); col=mixc(math_('MULTIPLY',li,.50),col,G8(.30))
+    sz=A('ShaderNodeSeparateXYZ'); L(co.outputs['Object'],sz.inputs[0]); ms=ramp(math_('ADD',sz.outputs[2],math_('MULTIPLY',noise(1.0,7,.65,.3,mp(1.6,1.6,2.0)),-1.15)),(.0,G8(1)),(.16,G8(0))); col=mixc(math_('MULTIPLY',ms,.85),col,ramp(fi,(.35,G8(.035)),(.65,G8(.155)))); ao=A('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.16; ao.samples=5; col=mixc(.9,col,ramp(ao.outputs['AO'],(.2,G8(.08)),(.9,G8(1))),'MULTIPLY')
+    L(ramp(rs,(0,G8(.93)),(1,G8(.34))),q.inputs['Roughness']); n=bmp(seam,.050); n=bmp(sp_.outputs[0],.022,n); n=bmp(fl_,.030,n); n=bmp(rs,.010,n); L(bmp(fi,.010,n),q.inputs['Normal'])
+    cd=A('ShaderNodeCameraData'); mr=A('ShaderNodeMapRange'); mr.inputs[1].default_value=12.5; mr.inputs[2].default_value=27; mr.inputs[3].default_value=0; mr.inputs[4].default_value=.80; L(cd.outputs['View Distance'],mr.inputs[0]); L(mixc(mr.outputs[0],col,G8(.0)),q.inputs['Base Color']); q.inputs['Emission Color'].default_value=G8(.235); L(mr.outputs[0],q.inputs['Emission Strength'])
+    def trunk(sd): # one unit thick, seven high: roots, bends, lumps where a branch broke
+        nz_,na=230,64; S_=Vector((sd*7.3,sd*3.1,sd*5.7)); V_=[]; kn=[(r8.uniform(.6,6.4),r8.uniform(0,6.28),r8.uniform(.05,.13)) for _ in range(9)]; ph=[r8.uniform(0,6.28) for _ in range(5)]
+        for j in range(nz_+1):
+            u=j/nz_; z=-.3+7.6*u**1.15; tp=1.02-.075*z; root=.95*math.exp(-max(0,z+.05)/.26); bx,by=.30*math.sin(z*.9+ph[0])+.12*math.sin(z*2.3+ph[1]),.30*math.sin(z*.8+ph[2])+.12*math.sin(z*2.6+ph[3])
+            for i in range(na):
+                a=2*math.pi*i/na; c_,s_=math.cos(a),math.sin(a); p=Vector((c_*1.3,s_*1.3,z*2.0))+S_; D_,_p=NO.voronoi(Vector((c_*2.3+.25*NO.noise(p),s_*2.3+.25*NO.noise(p*1.3),z*5.6))+S_); e=min(1,(D_[1]-D_[0])/.28); h_=NO.noise(_p[0]*4.1+S_); r_=tp+root*(.55+.45*max(0,math.cos(a*4+ph[4]+.5*math.sin(a))))+.055*NO.noise(p*.8)+.06*(e-1)+.045*h_+.018*NO.noise(p*5)
+                for zk,ak,hk in kn: r_+=hk*math.exp(-((z-zk)/.07)**2-((math.remainder(a-ak,2*math.pi))/.42)**2)
+                V_.append((bx+r_*c_,by+r_*s_,z))
+        i_=np.arange(nz_)[:,None]*na; k_=np.arange(na)[None]; F=np.stack([(i_+k_).ravel(),(i_+(k_+1)%na).ravel(),(i_+na+(k_+1)%na).ravel(),(i_+na+k_).ravel()],1); me=bpy.data.meshes.new('spruce'); me.from_pydata(V_,[],F.tolist()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.materials.append(bk); return me,ph
+    TR=[trunk(k) for k in range(5)]; br8=mat('br8',G8(.045),.9); t,A,L,q,co,noise,ramp,mixc,math_,bmp=nodes_(br8); L(ramp(noise(24,7,.65,.4),(.30,G8(.012)),(.52,G8(.045)),(.75,G8(.15))),q.inputs['Base Color']); L(bmp(noise(60,5),.006),q.inputs['Normal']); cd=A('ShaderNodeCameraData'); mr=A('ShaderNodeMapRange'); mr.inputs[1].default_value=12.5; mr.inputs[2].default_value=27; mr.inputs[3].default_value=0; mr.inputs[4].default_value=.80; L(cd.outputs['View Distance'],mr.inputs[0]); q.inputs['Emission Color'].default_value=G8(.235); L(mr.outputs[0],q.inputs['Emission Strength'])
+    for kt in range(46):
+        y=rn.uniform(4.6,19); x=rn.uniform(-.22,.22)*(y+6.2)+.2; y+=3.4*(abs(x)<2.0 and y<8); r_=rn.uniform(.07,.19); rx_,ry_=rn.uniform(-.03,.03),rn.uniform(-.06,.06); [(rn.uniform(1.6,5),rn.choice((-1,1)),rn.uniform(.5,1.4)) for _ in range(3)]
+        me,ph=TR[kt%5]; o=bpy.data.objects.new('spruce',me); C.objects.link(o); tw=r8.uniform(0,6.28); o.location=(x,y,float(gzf(x,y))+.05); o.rotation_euler=(rx_,ry_,tw); o.scale=(r_,r_,1); M_=Matrix.Translation(o.location)@__import__('mathutils').Euler((rx_,ry_,tw)).to_matrix().to_4x4()@Matrix.Diagonal((r_,r_,1,1))
+        cu=bpy.data.curves.new('dead','CURVE'); cu.dimensions='3D'; cu.bevel_depth=1; cu.bevel_resolution=2; cu.use_fill_caps=True
+        def limb(P,ra,rb):
+            s_=cu.splines.new('POLY'); s_.points.add(len(P)-1)
+            for k_,(p_,v_) in enumerate(zip(s_.points,P)): u=k_/(len(P)-1); p_.co=(*v_,1); p_.radius=(ra+(rb-ra)*u**.8)*(1+.16*math.sin(k_*2.1+ra*900))
+        for _ in range(r8.randint(13,20)): # dead lower branches: they start inside the wood and end broken
+            z=.55+5.6*r8.random()**.85; a=r8.uniform(0,6.28); bx,by=.30*math.sin(z*.9+ph[0])+.12*math.sin(z*2.3+ph[1]),.30*math.sin(z*.8+ph[2])+.12*math.sin(z*2.6+ph[3]); P0=M_@Vector((bx+.55*math.cos(a),by+.55*math.sin(a),z)); P1=M_@Vector((bx+1.0*math.cos(a),by+1.0*math.sin(a),z)); d=(P1-P0).normalized(); ln=r8.uniform(.10,.30) if r8.random()<.45 else r8.uniform(.30,.85); ra=min(r_*.17,.010+.016*ln+r8.uniform(0,.005)); dr=r8.uniform(.10,.55); P=[P0,P1]
+            for k_ in range(1,8): u=k_/7; P.append(P1+d*ln*u+Vector((r8.gauss(0,.010)*(1+ln),r8.gauss(0,.010)*(1+ln),-dr*ln*(u-.55*u*u)+r8.gauss(0,.007))))
+            limb(P,ra*1.25,ra*.42)
+            for _ in range(r8.randint(0,3) if ln>.3 else 0): k_=r8.randint(3,7); q0=P[k_]; e_d=(d+Vector((r8.gauss(0,.7),r8.gauss(0,.7),r8.uniform(-.5,.3)))).normalized(); l2=ln*r8.uniform(.15,.40); limb([q0,q0+e_d*l2*.5+Vector((0,0,-.01)),q0+e_d*l2+Vector((0,0,-.03*l2))],ra*.42,ra*.16)
+        o=bpy.data.objects.new('dead',cu); cu.materials.append(br8); C.objects.link(o)
     haze(14,20,9,(0,18,4),.10,(.95,.95,.95),.1,.35)
-    def hung(pic_,w_,hh,x,y,z,a,seed): # cloth on the line: a flat shape with real folds
-        n1,n2=90,150; u=np.linspace(0,1,n1); v=np.linspace(0,1,n2); U,V_=np.meshgrid(u,v); q=seed*2.1; Y=(.055*np.sin(U*15+q+1.2*np.sin(V_*3+q))*V_**.7+.030*np.sin(U*31+q*2+V_*4)*V_+.05*np.sin(V_*4+q)*V_+.012*np.sin(U*60+V_*9))*1.1; o=field((U-.5)*w_*(1-.06*V_),Y,-V_*hh,bpy.data.materials.new(pic_)); m=o.data.materials[0]; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); A=t.nodes.new; lay=o.data.uv_layers.new(name='u'); L_=np.zeros(len(o.data.loops),int); o.data.loops.foreach_get('vertex_index',L_); lay.data.foreach_set('uv',np.stack([U.ravel()[L_],1-V_.ravel()[L_]],1).ravel())
-        im=A('ShaderNodeTexImage'); im.image=bpy.data.images.load(OS_.path.abspath(pic_)); im.extension='CLIP'; d1=A('ShaderNodeBsdfDiffuse'); tl=A('ShaderNodeBsdfTranslucent'); mx=A('ShaderNodeMixShader'); mx.inputs[0].default_value=.30; tr=A('ShaderNodeBsdfTransparent'); m2=A('ShaderNodeMixShader'); ou=A('ShaderNodeOutputMaterial'); L=t.links
-        for n_ in(d1,tl): L.new(im.outputs[0],n_.inputs['Color'])
+    def hung(pic_,w_,hh,x,y,z,a,seed,pg): # cloth on the line: held by two pegs, the folds fall from them
+        n1,n2=170,260; u=np.linspace(0,1,n1); v=np.linspace(0,1,n2); U,V_=np.meshgrid(u,v); q=seed*2.1; D0=(.055*np.sin(U*15+q+1.2*np.sin(V_*3+q))*V_**.7+.030*np.sin(U*31+q*2+V_*4)*V_+.05*np.sin(V_*4+q)*V_+.012*np.sin(U*60+V_*9)); p1,p2=pg; f1=np.arctan2(U-p1,V_*1.5+.10); f2=np.arctan2(U-p2,V_*1.5+.10); near=np.exp(-((V_-.10)/.26)**2); Yd=1.45*D0+.030*np.sin(f1*13+q)*near+.030*np.sin(f2*13+q*1.7)*near+.010*np.sin(U*88+2.4*np.sin(V_*7+q))*V_**.5+.006*np.sin(V_*46+5*np.sin(U*9+q))*(1-V_*.4); sag=.022*(np.exp(-((U-p1)/.10)**2)+np.exp(-((U-p2)/.10)**2)-1)*np.exp(-V_*7); o=field((U-.5)*w_*(1-.06*V_)*(1-.05*np.abs(np.sin(V_*3+q))*V_),Yd,-V_*hh+sag,bpy.data.materials.new(pic_)); m=o.data.materials[0]; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); A=t.nodes.new; lay=o.data.uv_layers.new(name='u'); L_=np.zeros(len(o.data.loops),int); o.data.loops.foreach_get('vertex_index',L_); lay.data.foreach_set('uv',np.stack([U.ravel()[L_],1-V_.ravel()[L_]],1).ravel())
+        im=A('ShaderNodeTexImage'); im.image=bpy.data.images.load(OS_.path.abspath(pic_)); im.extension='CLIP'; d1=A('ShaderNodeBsdfDiffuse'); tl=A('ShaderNodeBsdfTranslucent'); mx=A('ShaderNodeMixShader'); mx.inputs[0].default_value=.26; tr=A('ShaderNodeBsdfTransparent'); m2=A('ShaderNodeMixShader'); ou=A('ShaderNodeOutputMaterial'); L=t.links
+        co=A('ShaderNodeTexCoord'); wl=A('ShaderNodeTexNoise'); wl.inputs['Scale'].default_value=5; wl.inputs['Detail'].default_value=9; L.new(co.outputs['Object'],wl.inputs['Vector']); rp=A('ShaderNodeValToRGB'); rp.color_ramp.elements[0].position=.34; rp.color_ramp.elements[0].color=G8(.55); rp.color_ramp.elements[1].position=.60; rp.color_ramp.elements[1].color=G8(1); L.new(wl.outputs[0],rp.inputs[0]); a_=A('ShaderNodeAmbientOcclusion'); a_.inputs['Distance'].default_value=.14; a_.samples=8; ra=A('ShaderNodeValToRGB'); ra.color_ramp.elements[0].position=.20; ra.color_ramp.elements[0].color=G8(.12); ra.color_ramp.elements[1].position=.92; L.new(a_.outputs['AO'],ra.inputs[0]); M1=[]
+        for s_ in(rp,ra): k=A('ShaderNodeMix'); k.data_type='RGBA'; k.blend_type='MULTIPLY'; k.inputs[0].default_value=1; L.new(M1[-1].outputs[2] if M1 else im.outputs[0],k.inputs[6]); L.new(s_.outputs[0],k.inputs[7]); M1.append(k)
+        cn=A('ShaderNodeTexNoise'); cn.inputs['Scale'].default_value=130; cn.inputs['Detail'].default_value=3; L.new(co.outputs['Object'],cn.inputs['Vector']); b1=A('ShaderNodeBump'); b1.inputs['Distance'].default_value=.004; L.new(cn.outputs[0],b1.inputs['Height']); b2=A('ShaderNodeBump'); b2.inputs['Distance'].default_value=.030; L.new(wl.outputs[0],b2.inputs['Height']); L.new(b1.outputs[0],b2.inputs['Normal'])
+        for n_ in(d1,tl): L.new(M1[-1].outputs[2],n_.inputs['Color']); L.new(b2.outputs[0],n_.inputs['Normal'])
         L.new(d1.outputs[0],mx.inputs[1]); L.new(tl.outputs[0],mx.inputs[2]); L.new(im.outputs[1],m2.inputs[0]); L.new(tr.outputs[0],m2.inputs[1]); L.new(mx.outputs[0],m2.inputs[2]); L.new(m2.outputs[0],ou.inputs[0]); o.location=(x,y,z); o.rotation_euler=(0,0,a)
-    hung('s3/t/dress.png',.80,1.30,-1.02,7.02,4.07,.10,1); hung('s3/t/coat.png',.80,1.24,.62,6.98,4.05,-.12,3)
-    wire([(-4.2,7.2,4.45),(-2.4,7.08,4.10),(-1.0,7.02,4.02),(-.2,7.0,3.995),(.62,6.98,4.01),(2.2,6.9,4.16),(4.2,6.8,4.5)],.011,mat('rp',hexc('#a9a9a4'),.9)); pgm=wood('#8b8b87','#5b5b58',2,.6)
-    for x,y in((-1.17,7.02),(-.87,7.02),(.49,6.98),(.76,6.98)):
-        for dx in(-.011,.011): box_(.017,.022,.10,(x+dx,y-.015,4.01),pgm,.003)
-    e_=put(tape('rose',3.5,.6),0,0,h/2-.06,rx=-3,ry=4,rz=18); notfor(sun((.5,.42,-.5),2.0,2,(1,1,1)),e_); soft((-2.2,-4.5,2.8),(0,0,1.0),1.8,105,(1,1,1)); soft((2.7,-3.2,1.7),(.2,0,1),1.6,34,(1,1,1)); notfor(spot((-3.4,1.5,5.6),(-.95,7,3.4),1500,(1,1,1),22,.7,.2),e_); notfor(spot((3.2,1.5,5.2),(.62,7,3.5),900,(1,1,1),20,.7,.2),e_); spot((2.4,24,10.5),(.1,0,.8),60000,(1,1,1),20,.5,.8); lightsheet('s3/t/glowm.png',13,13,(1.1,19,5.6),.42); [setattr(bpy.data.objects[q],'visible_glossy',False) for q in('s3/t/glowm.png',)]; spot((-2.2,3.0,3.4),(-.1,0,1.3),420,(1,1,1),40,.7,.15); spot((2.6,2.6,2.8),(.3,0,1.2),520,(1,1,1),40,.7,.15); view(.95,1.0,12)
+    hung('s3/t/dress.png',.80,1.30,-1.02,7.02,4.07,.10,1,(.315,.685)); hung('s3/t/coat.png',.80,1.24,.62,6.98,4.05,-.12,3,(.34,.66))
+    rp8=mat('rp',hexc('#a9a9a4'),.9); LN_=[(-4.2,7.2,4.45),(-2.4,7.08,4.10),(-1.0,7.02,4.02),(-.2,7.0,3.995),(.62,6.98,4.01),(2.2,6.9,4.16),(4.2,6.8,4.5)]
+    Q_=np.array(LN_); uu=np.linspace(0,1,700); s_=np.linspace(0,1,len(Q_)); cx_=[np.polyfit(s_,Q_[:,k],5) for k in range(3)]; pts=np.stack([np.polyval(c,uu) for c in cx_],1)
+    for k in range(3): wire([(p[0],p[1]+.0055*math.cos(i*1.15+k*2.09),p[2]+.0055*math.sin(i*1.15+k*2.09)) for i,p in enumerate(pts)],.0062,rp8) # three strands, twisted
+    lz=lambda x_: float(np.interp(x_,pts[:,0],pts[:,2])); pgm=wood('#a3a39f','#5b5b58',2,.6); sp8=mat('spr8',G8(.35),.3,1)
+    for x,y in((-1.17,7.02),(-.87,7.02),(.49,6.98),(.76,6.98)): # pegs: two slats, a groove, the spring
+        g=bpy.data.objects.new('peg8',None); C.objects.link(g); g.location=(x,y-.016,lz(x)-.018); g.rotation_euler=(0,r8.uniform(-.14,.14),r8.uniform(-.5,.5))
+        for s_ in(-1,1): o=box_(.026,.013,.150,(0,s_*.0115,0),pgm,.004,g); o.rotation_euler=(s_*.075,0,0)
+        q=lathe([(.010,-.017),(.0135,-.017),(.0135,.017),(.010,.017)],sp8,(0,0,.006),16); q.parent=g; q.rotation_euler=(0,math.radians(90),0)
+    e_=put(tape('rose',3.5,.6),0,0,h/2-.06,rx=-3,ry=4,rz=18); notfor(sun((.5,.42,-.5),1.5,2,(1,1,1)),e_); onlyfor(soft((-2.2,-4.5,2.8),(0,0,1.0),1.8,105,(1,1,1)),e_); notfor(soft((-2.6,-4.2,2.8),(0,0,.4),1.4,52,(1,1,1)),e_); soft((2.7,-3.2,1.7),(.2,0,1),1.6,34,(1,1,1)); notfor(spot((-4.6,3.6,5.4),(-.95,7,3.4),1700,(1,1,1),22,.7,.12),e_); notfor(spot((4.4,3.6,5.2),(.62,7,3.5),1250,(1,1,1),20,.7,.12),e_)
+    spot((2.4,24,10.5),(.1,0,.8),60000,(1,1,1),20,.5,.8); lightsheet('s3/t/glowm.png',13,13,(1.1,19,5.6),.46); [setattr(bpy.data.objects[q],'visible_glossy',False) for q in('s3/t/glowm.png',)]
+    for a,z,rt,w_,k,e,yy in((1.15,5.6,23,1.5,6.6,.15,9.6),(.35,5.7,14,1.0,6.8,.12,10.6),(2.1,5.5,31,1.1,6.4,.11,8.4)): # the light comes through between the trunks
+        lightsheet('s3/t/teamB-beam.png',w_,k,(0,0,0),e); o=[v for v in bpy.data.objects if v.name.startswith('s3/t/teamB-beam')][-1]; q=math.radians(rt); o.rotation_euler=(0,q,0); o.location=(a-k/2*math.sin(q),yy,z-k/2*math.cos(q)); o.visible_glossy=False
+    notfor(spot((2.6,5.0,4.2),(.0,-2.2,0),1100,(1,1,1),50,.8,.25),e_); spot((-2.2,3.0,3.4),(-.1,0,1.3),420,(1,1,1),40,.7,.15); spot((2.6,2.6,2.8),(.3,0,1.2),520,(1,1,1),40,.7,.15); view(.95,1.0,12)
 def e9(): # Obsession: his table. The box is open, the twig is broken, and the phone keeps calling
     world(.004,(1,.45,.40)); rn=random.Random(4); YT=.20
     tb=printed('tbl','s3/t/table9.jpg','X',4.6,6.1,rough=.30,wear=0); t=tb.node_tree; A=t.nodes.new; q=t.nodes['Principled BSDF']; q.inputs['Coat Weight'].default_value=.22; q.inputs['Coat Roughness'].default_value=.20; im=[n_ for n_ in t.nodes if n_.type=='TEX_IMAGE'][0]; h9=A('ShaderNodeTexImage'); h9.image=bpy.data.images.load(OS_.path.abspath('s3/t/table9h.png')); h9.image.colorspace_settings.name='Non-Color'; t.links.new(im.inputs[0].links[0].from_socket,h9.inputs[0]); bp=A('ShaderNodeBump'); bp.inputs['Distance'].default_value=.030; t.links.new(h9.outputs[0],bp.inputs['Height']); t.links.new(bp.outputs[0],q.inputs['Normal']); mr=A('ShaderNodeMapRange'); mr.inputs[3].default_value=.62; mr.inputs[4].default_value=.26; t.links.new(h9.outputs[0],mr.inputs[0]); t.links.new(mr.outputs[0],q.inputs['Roughness']); box_(4.6,.1,6.1,(0,YT+.05,.85),tb,0)
@@ -493,7 +597,7 @@ def ob3(): # Obsession: she comes through the window of the car
     dots([(rn.uniform(-2,2),.48,rn.uniform(-1.2,3.2),rn.uniform(.006,.020)) for _ in range(420)],mat('rn3',(.9,.95,1,1),.03,IOR=1.33,Transmission_Weight=.9),2)
     e_=put(tape('obsession',3.5,.6),0,-.55,h/2+.08,rx=-9,ry=17,rz=-13)
     spot((-2.8,3.4,2.6),(0,0,1.1),1500,'#ff2a14',50,.8,.15); spot((2.9,3.2,1.4),(.1,0,1.1),1500,'#ff3a18',50,.8,.15); spot((.3,4.2,4.0),(0,-.5,1.4),1100,(.75,.86,1),44,.7,.1); soft((-2.1,-4.5,2.9),(0,0,1.0),1.1,92,(.94,.97,1)); soft((2.7,-3.0,.9),(.2,0,1),1.1,36,(1,.24,.14)); cam((.10,-6.2,.95),(0,0,1.0),50,14,(0,-.5,1),-5)
-E_LIST=dict(e1=('wild-horse-nine',4,4,(33,(1,.95,.88)),1),e2=('project-hail-mary',4.5,6,(42,(1,.90,.86)),-1),e3=('debut',4,2,(44,(1,.93,.84)),-1),e4=('possible-love',4,-6,(44,(.97,.98,1)),1),e5=('i-play-rocky',3.5,5,(40,(1,.97,.94)),-1),e6=('elsinore',4,-4,(46,(1,.94,.86)),-1),e7=('obsession',3.5,4,(50,(1,.90,.86)),-1),e8=('rose',3.5,-4,(42,(1,1,1)),1),ob1=('obsession',3.5,-4,(50,(1,.90,.86)),-1),ob2=('obsession',3.5,5,(50,(1,.90,.86)),-1),ob3=('obsession',3.5,-7,(50,(1,.90,.86)),-1),ob4=('project-hail-mary-b',4.5,-4,(42,(1,.90,.86)),-1))
+E_LIST=dict(e1=('wild-horse-nine',4,4,(33,(1,.95,.88)),1),e2=('project-hail-mary-b',4.5,-4,(62,(1,.90,.86)),-1),e3=('debut',4,2,(44,(1,.93,.84)),-1),e4=('possible-love',4,-1.5,(44,(.97,.98,1)),1),e5=('i-play-rocky',3.5,5,(40,(1,.97,.94)),-1),e6=('elsinore',4,-4,(46,(1,.94,.86)),-1),e7=('obsession',3.5,4,(50,(1,.90,.86)),-1),e8=('rose',3.5,-4,(42,(1,1,1)),1),ob1=('obsession',3.5,-4,(50,(1,.90,.86)),-1),ob2=('obsession',3.5,5,(50,(1,.90,.86)),-1),ob3=('obsession',3.5,-7,(50,(1,.90,.86)),-1),ob4=('project-hail-mary-b',4.5,-4,(42,(1,.90,.86)),-1))
 _w9=e1; ob5=_e(_w9,'wild-horse-nine-b',4,4,(33,(1,.95,.88)),sink=0,side=1)
 for _n_,(_s,_v,_r,_k,_d) in E_LIST.items(): globals()[_n_]=_e(globals()[_n_],_s,_v,_r,_k,sink=None if _n_ in('e2','e9','ob2','ob3','ob4') else 0,side=_d)
 _e9=e9; e9=lambda: (globals().__setitem__('e9',_e9),e9_())

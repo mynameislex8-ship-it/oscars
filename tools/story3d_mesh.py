@@ -48,7 +48,7 @@ def peek(e,up=.20):
 SIDE=0
 def aside(e,out=.53):
     "the black tape slides out sideways, on the side away from the drawn spine, with a window and a reel to be seen"
-    g=cassette(e,0); d_=SIDE; g.location=(d_*out,0,0); g.rotation_euler=(0,math.pi if d_>0 else 0,0); f=-.235/2; lab=mat('pl',(.34,.34,.35,1),.5); grey=mat('gry',(.055,.055,.06,1),.35)
+    g=cassette(e,0); d_=SIDE; ky=min(1,(e['d']/2-.012)/(.235/2+.024)); g.scale=(1,ky,1); g.location=(d_*out,0,0); g.rotation_euler=(0,math.pi if d_>0 else 0,0); f=-.235/2*ky; lab=mat('pl',(.34,.34,.35,1),.5); grey=mat('gry',(.055,.055,.06,1),.35)
     def add(bm,m,loc): o=obj('k',bm,[m]); o.parent=e; o.location=loc; return o
     x=d_*(out+1.09/2); add(boxm(.012,.010,1.66,.003,2),grey,(x-d_*.035,f-.002,0)); pass
     for z in(-.82,.82):
@@ -56,13 +56,20 @@ def aside(e,out=.53):
     return e
 STORY=0
 FBOT=.635
+def edge_(e): # how high the cover itself is in the picture, as part of the height
+    from bpy_extras.object_utils import world_to_camera_view as wv
+    bpy.context.view_layer.update(); c=S.camera; sl_=[o for o in e.children_recursive if o.name.startswith('sleeve')][0]; q=[wv(S,c,sl_.matrix_world@Vector((x_,-e['d']/2,z_))) for x_ in(-w/2,w/2) for z_ in(-h/2,h/2)]; return (math.hypot((q[1].x-q[0].x)*9/16,q[1].y-q[0].y)+math.hypot((q[3].x-q[2].x)*9/16,q[3].y-q[2].y))/2
 def frame_story(e,top=None,bottom=None,wide=.90):
     "Instagram covers the upper 14 and the lower 20 hundredths: the tape fills the free part, its middle on the middle of the picture"
     from bpy_extras.object_utils import world_to_camera_view as wv
     top=top or globals().get('TOPS',{}).get(N,.150); bottom=bottom or FBOT; c=S.camera; k=c.data; R_=S.render; R_.resolution_x,R_.resolution_y=1080,1920; k.shift_x=k.shift_y=0
     def box():
         bpy.context.view_layer.update(); P=[wv(S,c,o.matrix_world@Vector(q)) for o in e.children_recursive if o.type=='MESH' and not(o.parent and o.parent.name.startswith(('crown','cam_','scr'))) for q in o.bound_box]; return min(p.x for p in P),max(p.x for p in P),1-max(p.y for p in P),1-min(p.y for p in P)
-    a,b,t,u=box(); k.lens*=min((bottom-top)/(u-t),wide/(b-a)); a,b,t,u=box(); k.shift_x=((a+b)/2-.5)*9/16; k.shift_y=-((t+u)/2-(top+bottom)/2); print('tape',[round(x,3) for x in box()])
+    a,b,t,u=box(); k.lens*=min((bottom-top)/(u-t),wide/(b-a)); a,b,t,u=box()
+    if N not in('o1','o2','o3','o4','o5','w2','p2','p3','e9'): # the cover is as high as in the first eight (.42 to .46); a little less where something important stands above it
+        k.lens*=(.40 if N in globals().get('ROOM',()) else .43)/edge_(e); a,b,t,u=box(); top=bottom-(u-t)
+        if b-a>wide: k.lens*=wide/(b-a); a,b,t,u=box(); top=bottom-(u-t)
+    k.shift_x=((a+b)/2-.5)*9/16; k.shift_y=-((t+u)/2-(top+bottom)/2); print('tape',[round(x,3) for x in box()]); print('edge',round(edge_(e),3))
 def world_of(fn,lens,shift,after,turn_=1.55):
     global tape
     _t=tape; tape=lambda sl,v=0,y=.6,k=.185,hollow=False: _E.append((aside if SIDE else peek)(_t(sl,0))) or _E[-1]; _E=[]; fn(); _E[0].rotation_euler.z*=turn_; _E[0].location.x-=SIDE*.27; tape=_t; k=S.camera.data; k.lens=lens*(.925 if SIDE else 1); k.shift_y=shift; k.dof.aperture_fstop=max(7,k.dof.aperture_fstop); frame_story(_E[0]) if STORY else None; globals()['TAPE']=_E[0]; lift_() if 'lift_' in globals() else None; after()
